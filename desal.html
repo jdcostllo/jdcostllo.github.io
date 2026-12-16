@@ -1,13 +1,12 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
 
 <head>
-    <title>Jeffrey Costello</title>
+    <title>Electrodialysis Desalination | Jeffrey Costello</title>
     <meta charset="utf-8">
-    <meta name="viewport" content="initial-scale=1">
-    <link rel="stylesheet" href="node_modules\bootstrap\dist\css\bootstrap.min.css">
-    <!-- <script src="node_modules\jquery\dist\jquery.min.js"></script> -->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <!-- Import Bootstrap from their reccomended CDN (as of March 21, 2024). Link below. -->
+    <!-- Bootstrap 5.0.2 from its recommended CDN: -->
     <!-- https://getbootstrap.com/docs/5.0/getting-started/download/ -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
@@ -23,7 +22,7 @@
     <!-- https://getbootstrap.com/docs/5.0/components/navbar/ -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
         <div class="container-fluid">
-            <a class="navbar-brand" href="portfolio.html">Go Back to My Portfolio</a>
+            <a class="navbar-brand" href="index.html">Jeffrey Costello</a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup"
                 aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
@@ -32,7 +31,7 @@
                 <div class="navbar-nav">
                     <a class="nav-link" href="index.html">Home</a>
                     <a class="nav-link" href="about.html">About Me</a>
-                    <a class="nav-link" href="portfolio.html">Portfolio</a>
+                    <a class="nav-link active" aria-current="page" href="portfolio.html">Portfolio</a>
                     <a class="nav-link" href="other.html">Noteworthy Projects</a>
                     <a class="nav-link" href="contact.html">Contact / Resume</a>
                 </div>
@@ -40,7 +39,7 @@
         </div>
     </nav>
 
-    <div class="container" style="padding-top: 50px;">
+    <div class="container section-top">
         <div class="row align-items-center">
 
             <h1>Electrodialysis Desalination Around the World</h1>
@@ -56,13 +55,13 @@
 
 
 
-    <div class="container" style="padding-top: 25px; padding-bottom: 25px;">
+    <div class="container section">
         <div class="row align-items-center">
             <h2>Israel, Spring 2018</h2>
             <div class="col pic-col">
-                <img class="portfolio-pic" src="StaticImages\Desal\Desal_Headshot.jpg" alt="Desalination">
+                <img class="portfolio-pic" src="StaticImages/Desal/Desal_Headshot.jpg" alt="Jeffrey at the desalination pilot in Israel">
             </div>
-            <div class="col portfolio-text" style="min-width: 400px;">
+            <div class="col portfolio-text portfolio-text-wide">
 
                 <p>
                     In January 2018, on just my second day working for the MIT <a href="https://www.gear.mit.edu/">Global
@@ -89,15 +88,15 @@
         </div>
     </div>
 
-    <div class="container" style="padding-top: 25px; padding-bottom: 25px;">
+    <div class="container section">
         <div class="row align-items-center">
 
             <div class="col pic-col">
-                <img class="portfolio-pic" src="StaticImages\Desal\Desal_CabinetBad.jpg" alt="Desalination">
+                <img class="portfolio-pic" src="StaticImages/Desal/Desal_CabinetBad.jpg" alt="The control cabinet as it arrived, badly wired">
             </div>
 
             <div class="col pic-col">
-                <img class="portfolio-pic" src="StaticImages\Desal\Desal_CabinetGood.jpg" alt="Desalination">
+                <img class="portfolio-pic" src="StaticImages/Desal/Desal_CabinetGood.jpg" alt="The control cabinet after rewiring">
             </div>
 
 
@@ -119,11 +118,11 @@
         </div>
     </div>
 
-    <div class="container" style="padding-top: 25px; padding-bottom: 25px;">
+    <div class="container section">
         <div class="row align-items-center">
 
             <div class="col pic-col">
-                <img class="portfolio-pic" src="StaticImages\Desal\Desal_RibbonCutting.jpg" alt="Desalination">
+                <img class="portfolio-pic" src="StaticImages/Desal/Desal_RibbonCutting.jpg" alt="Ribbon cutting ceremony for the Israel pilot">
             </div>
 
             <div class="col portfolio-text">
@@ -152,11 +151,11 @@
 
 
 
-    <div class="container" style="padding-top: 25px; padding-bottom: 25px;">
+    <div class="container section">
         <div class="row align-items-center">
             <h2>New Mexico, Summer 2018</h2>
             <div class="col pic-col">
-                <img class="portfolio-pic" src="StaticImages\Desal\Desal_Controls.jpg" alt="Desalination">
+                <img class="portfolio-pic" src="StaticImages/Desal/Desal_Controls.jpg" alt="PLC control system for the summer 2018 New Mexico pilot">
             </div>
             <div class="col portfolio-text">
 
@@ -183,11 +182,11 @@
     </div>
 
 
-    <div class="container" style="padding-top: 25px; padding-bottom: 25px;">
+    <div class="container section">
         <div class="row align-items-center">
 
             <div class="col pic-col">
-                <img class="portfolio-pic" src="StaticImages\Desal\Desal_HighVoltage.jpg" alt="Desalination">
+                <img class="portfolio-pic" src="StaticImages/Desal/Desal_HighVoltage.jpg" alt="High power electrical connections for the New Mexico pilot">
             </div>
             <div class="col portfolio-text">
 
@@ -196,13 +195,14 @@
                     With some advice from my peers, some help from the incredible staff at the <a
                         href="https://www.usbr.gov/research/bgndrf/">Brackish Groundwater
                         National Desalination Research Facility (BGNDRF)</a>, and lots of Googling, I felt confident we
-                    could assemble make these connections safely.
+                    could make these connections safely.
                 </p>
 
                 <p>
                     Although there is <em>much</em> I would change in hindsight, I still felt satisfied having made
                     connections to...
-                <ul>
+</p>
+<ul>
                     <li>
                         Solar Inverter - 240 VAC Split Phase
                     </li>
@@ -219,7 +219,6 @@
                         Two 240 VAC, Three-Phase VFDs and Pumps
                     </li>
                 </ul>
-                </p>
             </div>
 
 
@@ -227,17 +226,17 @@
     </div>
 
 
-    <div class="container" style="padding-top: 25px; padding-bottom: 25px;">
+    <div class="container section">
         <div class="row align-items-center">
 
             <div class="col pic-col">
-                <img class="portfolio-pic" src="StaticImages\Desal\Desal_Trailer.jpg" alt="Desalination">
+                <img class="portfolio-pic" src="StaticImages/Desal/Desal_Trailer.jpg" alt="The summer 2018 pilot system in New Mexico">
             </div>
             <div class="col portfolio-text">
                 <p>
                     While this pilot was ultimately successful, I am the first to admit that I was in over my head. I
                     was never overwhelmed but still realized that I was trying to learn too much at once. Consequently, the
-                    system, though fully-functionaly, had bodges, inefficienies, and hacks that didn't match my expectations for a polished pilot. Still, as with all my
+                    system, though fully functional, had bodges, inefficiencies, and hacks that didn't match my expectations for a polished pilot. Still, as with all my
                     projects, I saw a path forward where I'd my learnings to the next project. Fortunately, I
                     wouldn't have to wait long.
                 </p>
@@ -257,11 +256,11 @@
 
 
 
-    <div class="container" style="padding-top: 25px; padding-bottom: 25px;">
+    <div class="container section">
         <div class="row align-items-center">
             <h2>New Mexico, Fall 2018</h2>
             <div class="col pic-col">
-                <img class="portfolio-pic" src="StaticImages\Desal\Desal_PowerCabinet.jpg" alt="Desalination">
+                <img class="portfolio-pic" src="StaticImages/Desal/Desal_PowerCabinet.jpg" alt="Power supply cabinet for the fall 2018 pilot">
             </div>
             <div class="col portfolio-text">
 
@@ -281,14 +280,14 @@
     </div>
 
 
-    <div class="container" style="padding-top: 25px; padding-bottom: 25px;">
+    <div class="container section">
         <div class="row align-items-center">
 
             <div class="col pic-col">
-                <img class="portfolio-pic" src="StaticImages\Desal\Desal_CAD.jpg" alt="Desalination">
+                <img class="portfolio-pic" src="StaticImages/Desal/Desal_CAD.jpg" alt="CAD model of the fall 2018 pilot hydraulics">
             </div>
             <div class="col pic-col">
-                <img class="portfolio-pic" src="StaticImages\Desal\Desal_Skid.jpg" alt="Desalination">
+                <img class="portfolio-pic" src="StaticImages/Desal/Desal_Skid.jpg" alt="The assembled fall 2018 pilot skid">
             </div>
             <div class="col portfolio-text">
 
@@ -307,11 +306,11 @@
     </div>
 
 
-    <div class="container" style="padding-top: 25px; padding-bottom: 25px;">
+    <div class="container section">
         <div class="row align-items-center">
 
             <div class="col pic-col">
-                <img class="portfolio-pic" src="StaticImages\Desal\Desal_Fall2018.jpg" alt="Desalination">
+                <img class="portfolio-pic" src="StaticImages/Desal/Desal_Fall2018.jpg" alt="Testing the fall 2018 pilot in New Mexico">
             </div>
             <div class="col portfolio-text">
                 <p>
@@ -331,11 +330,11 @@
 
 
 
-    <div class="container" style="padding-top: 25px; padding-bottom: 25px;">
+    <div class="container section">
         <div class="row align-items-center">
             <h2>India, Winter 2018</h2>
-            <div class="col">
-                <img class="portfolio-pic" src="StaticImages\Desal\Desal_FirstIteration.jpg" alt="Desalination">
+            <div class="col pic-col">
+                <img class="portfolio-pic" src="StaticImages/Desal/Desal_FirstIteration.jpg" alt="First CAD iteration of the India commercial prototype">
             </div>
             <div class="col portfolio-text">
 
@@ -347,7 +346,7 @@
                     <b>commercial prototype</b> in Medchal, India.
                 </p>
                 <p>
-                    Every aspect of the New Mexico, Fall 2018 pilot was re-evaluated from pipe siz, to number of power
+                    Every aspect of the New Mexico, Fall 2018 pilot was re-evaluated from pipe size, to number of power
                     supplies, to the
                     placements of the pumps and filters, to the number of valves. <b>My hands-on experiences would help
                         dictate every aspect of the
@@ -361,14 +360,14 @@
     </div>
 
 
-    <div class="container" style="padding-top: 25px; padding-bottom: 25px;">
+    <div class="container section">
         <div class="row align-items-center">
 
-            <div class="col justify-content-center">
-                <img class="portfolio-pic" src="StaticImages\Desal\Desal_FinalIteration.PNG" alt="Desalination">
+            <div class="col pic-col">
+                <img class="portfolio-pic" src="StaticImages/Desal/Desal_FinalIteration.PNG" alt="Final CAD iteration of the India commercial prototype">
             </div>
-            <div class="col justify-content-center">
-                <img class="portfolio-pic" src="StaticImages\Desal\Desal_Frame.jpg" alt="Desalination">
+            <div class="col pic-col">
+                <img class="portfolio-pic" src="StaticImages/Desal/Desal_Frame.jpg" alt="Welded steel frame for the India prototype">
             </div>
             <div class="col portfolio-text">
 
@@ -379,20 +378,20 @@
                     ensuring that even the smallest details were scrutinized.
                 </p>
                 <p>
-                    I raced, quickly as I could, to produce a viable design. Each component of the system was assebmled
+                    I raced, quickly as I could, to produce a viable design. Each component of the system was assembled
                     as fast as I could produce CAD and drawings. I would often receive photos from my coworker, Natasha,
-                    of welders working in India the moment they recieved a drawing.
+                    of welders working in India the moment they received a drawing.
                 </p>
             </div>
         </div>
     </div>
 
 
-    <div class="container" style="padding-top: 25px; padding-bottom: 25px;">
+    <div class="container section">
         <div class="row align-items-center">
 
-            <div class="col justify-content-center">
-                <img class="portfolio-pic" src="StaticImages\Desal\Desal_RealSystem.jpg" alt="Desalination">
+            <div class="col pic-col">
+                <img class="portfolio-pic" src="StaticImages/Desal/Desal_RealSystem.jpg" alt="The completed commercial prototype in India">
             </div>
             <div class="col portfolio-text">
                 <p>
@@ -406,7 +405,7 @@
         </div>
     </div>
 
-    <div class="container" style="padding-top: 25px; padding-bottom: 25px;">
+    <div class="container section">
         <div class="row align-items-center">
 
             <div class="col portfolio-text">
@@ -421,11 +420,11 @@
 
 
 
-    <div class="container" style="padding-top: 25px; padding-bottom: 25px;">
+    <div class="container section">
         <div class="row align-items-center">
             <h2>MIT, 2021-Present</h2>
             <div class="col pic-col">
-                <img class="portfolio-pic" src="StaticImages\Desal\Arizona.png" alt="Desalination">
+                <img class="portfolio-pic" src="StaticImages/Desal/Arizona.png" alt="Desalination research at MIT">
             </div>
             <div class="col portfolio-text">
 
@@ -436,11 +435,11 @@
                 </p>
 
                 <p>
-                    When returned to MIT in 2021, I knew I'd be continuing my work on the desalination team. This time,
-                    I'd have a more initimate role with the scientific modeling and system design. My transition from a
+                    When I returned to MIT in 2021, I knew I'd be continuing my work on the desalination team. This time,
+                    I'd have a more intimate role with the scientific modeling and system design. My transition from a
                     staff member to a student was in September 2022. <b>As a student, I've had the perfect opportunity to
                     lean into my years of hands-on experience while improving my scientific skillset</b>. Presently, I'm
-                    working on design of large, municipal-scale desalination systems. Upon completetion of that work,
+                    working on design of large, municipal-scale desalination systems. Upon completion of that work,
                     which <b>wraps in September 2024</b>, I'll be eager to share it here.
                 </p>
 
@@ -456,9 +455,9 @@
 
 
 
-    <div class="container" style="padding-top: 50px;">
+    <div class="container section-top">
         <div class="row align-items-center">
-            <div class="col porfolio-text" style="text-align: center" ;>
+            <div class="col portfolio-text text-center">
 
                 <h2><a href="portfolio.html">Go Back to Portfolio</a></h2>
 
