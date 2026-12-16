@@ -7,6 +7,12 @@ a {
   color: #5E81AC;
 }
 
+/* Images carry their real width and height so the page reserves space before
+   lazy-loaded images arrive; let CSS widths scale them without stretching */
+img {
+  height: auto;
+}
+
 /* ---------- Page sections ---------- */
 
 /* First block on a page, and the larger gaps between major blocks */
@@ -55,11 +61,6 @@ a {
 
 .headshot-large {
   width: 75%;
-}
-
-.headshot-small {
-  width: 60%;
-  min-width: 400px;
 }
 
 /* Tall (portrait) headshot that always fits on screen: its height is capped to
