@@ -62,6 +62,24 @@ a {
   min-width: 400px;
 }
 
+/* Tall (portrait) headshot that always fits on screen: its height is capped to
+   the window height, less room for the nav bar and top spacing, but never
+   shrinks below 400px. The width follows the height to keep the photo's shape,
+   and the 300px minimum width from .portfolio-pic still stacks it on phones. */
+.headshot-fit {
+  width: auto;
+  max-width: 75%;
+  max-height: max(400px, calc(100vh - 140px));
+}
+
+/* On phones the photo sits above the text, so keep it shorter */
+@media (max-width: 576px) {
+  .headshot-fit {
+    max-width: 90%;
+    max-height: 60vh;
+  }
+}
+
 /* Education list centered under the About page photo: a logo beside each degree */
 .education {
   width: fit-content;
