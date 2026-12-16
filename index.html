@@ -1,101 +1,120 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
+    <head>
+        <title>Jeffrey Costello</title>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-<head>
-  <title>Jeffrey Costello</title>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+        <!-- Bootstrap 5.0.2 from its recommended CDN: -->
+        <!-- https://getbootstrap.com/docs/5.0/getting-started/download/ -->
+        <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css"
+            rel="stylesheet"
+            integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC"
+            crossorigin="anonymous"
+        />
+        <script
+            src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM"
+            crossorigin="anonymous"
+        ></script>
 
-  <!-- Bootstrap 5.0.2 from its recommended CDN: -->
-  <!-- https://getbootstrap.com/docs/5.0/getting-started/download/ -->
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
-    integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
-    integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM"
-    crossorigin="anonymous"></script>
+        <link rel="stylesheet" href="jdcostllo.css" />
+    </head>
 
-  <link rel="stylesheet" href="jdcostllo.css">
-</head>
+    <body>
+        <!-- https://getbootstrap.com/docs/5.0/components/navbar/ -->
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="index.html">Jeffrey Costello</a>
+                <button
+                    class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#navbarNavAltMarkup"
+                    aria-controls="navbarNavAltMarkup"
+                    aria-expanded="false"
+                    aria-label="Toggle navigation"
+                >
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+                    <div class="navbar-nav">
+                        <a class="nav-link active" aria-current="page" href="index.html">Home</a>
+                        <a class="nav-link" href="about.html">About Me</a>
+                        <a class="nav-link" href="portfolio.html">Portfolio</a>
+                        <a class="nav-link" href="other.html">Noteworthy Projects</a>
+                        <a class="nav-link" href="contact.html">Contact / Resume</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
 
-<body>
+        <!-- https://getbootstrap.com/docs/5.0/layout/grid/ -->
+        <div class="container section-top">
+            <div class="row align-items-center">
+                <div class="col pic-col">
+                    <img
+                        class="portfolio-pic"
+                        src="StaticImages/index_Headshot.JPG"
+                        alt="Jeffrey Costello"
+                    />
+                </div>
+                <div class="col portfolio-text">
+                    <h1>Jeffrey Costello</h1>
 
-  <!-- https://getbootstrap.com/docs/5.0/components/navbar/ -->
-  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-    <div class="container-fluid">
-      <a class="navbar-brand" href="index.html">Jeffrey Costello</a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup"
-        aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
-        <div class="navbar-nav">
-          <a class="nav-link active" aria-current="page" href="index.html">Home</a>
-          <a class="nav-link" href="about.html">About Me</a>
-          <a class="nav-link" href="portfolio.html">Portfolio</a>
-          <a class="nav-link" href="other.html">Noteworthy Projects</a>
-          <a class="nav-link" href="contact.html">Contact / Resume</a>
+                    <h3>MS Mechanical Engineering</h3>
+                    <h4>Somerville, MA</h4>
+
+                    <br />
+
+                    <p>
+                        I am a
+                        <b
+                            >Senior Mechanical Engineer at
+                            <a href="https://www.edengeopower.com/">Eden GeoPower</a></b
+                        >, supporting a team of engineers and scientists in our shared quest to
+                        break rock using electricity!
+                    </p>
+
+                    <p>
+                        In September 2024 I completed my
+                        <b>Master of Science in Mechanical Engineering at MIT.</b> I have nearly
+                        <b
+                            >9 years of extensive, practical experience with software, hardware, and
+                            electronics</b
+                        >. I'm adaptable to nearly any technical problem and I'm oh-so-eager to
+                        apply my skills to deliver solutions to complex problems with thoughtful,
+                        detailed strategies. I'm a former university-level technical instructor too,
+                        so I'm always excited to apply my experience to teach, learn, listen, and
+                        collaborate.
+                    </p>
+                    <p>
+                        I feel right at home writing documentation, preparing presentations, talking
+                        with stakeholders, traveling abroad, mentoring other engineers, programming
+                        a CNC mill, writing ladder logic for programmable logic controllers,
+                        programming in MATLAB and Python, iterating on CAD, troubleshooting
+                        electronics, making extensive parametric models, and just about anything in
+                        between.
+                    </p>
+                    <p>
+                        Send me an email if you'd like to connect -
+                        <a href="mailto:jdcostllo@gmail.com">jdcostllo@gmail.com</a>
+                    </p>
+                </div>
+            </div>
         </div>
-      </div>
-    </div>
-  </nav>
 
-
-  <!-- https://getbootstrap.com/docs/5.0/layout/grid/ -->
-  <div class="container section-top">
-    <div class="row align-items-center">
-      <div class="col pic-col">
-        <img class="portfolio-pic" src="StaticImages/index_Headshot.JPG" alt="Jeffrey Costello">
-      </div>
-      <div class="col portfolio-text">
-
-        <h1>Jeffrey Costello</h1>
-
-          <h3>MS Mechanical Engineering</h3>
-          <h4>Somerville, MA</h4>
-
-          <br>
-
-          <p>I am a <b>Senior Mechanical Engineer at <a href="https://www.edengeopower.com/">Eden GeoPower</a></b>,
-            supporting a team of engineers and scientists in our shared quest to break rock using electricity!</p>
-
-          <p>
-            In September 2024 I completed my <b>Master of Science in Mechanical Engineering at MIT.</b>
-            I have nearly <b>9 years of extensive, practical experience
-              with
-              software, hardware, and electronics</b>. I'm adaptable to nearly any technical problem and I'm oh-so-eager
-            to apply my skills to deliver solutions to complex problems with thoughtful, detailed
-            strategies. I'm a former university-level technical instructor too, so I'm always excited to apply my
-            experience to
-            teach, learn, listen, and collaborate.
-          </p>
-          <p>I feel right at home writing documentation, preparing presentations, talking with stakeholders, traveling
-            abroad,
-            mentoring other engineers, programming a CNC mill,
-            writing ladder logic for programmable logic
-            controllers,
-            programming in MATLAB and Python, iterating on CAD, troubleshooting electronics,
-            making extensive parametric models, and just about
-            anything in between.
-          </p>
-          <p>
-            Send me an email if you'd like to connect - <a href="mailto:jdcostllo@gmail.com">jdcostllo@gmail.com</a>
-          </p>
-
-
-
-      </div>
-    </div>
-  </div>
-
-  <div class="container site-footer">
-  <div class="row align-items-center">
-    <div class="col text-center">
-      <p><br>I built this site myself!<br>If you have any issues viewing content, please, let me know!</p>
-      <p>Last Updated: June 16, 2026.</p>
-    </div>
-  </div>
-  </div>
-
-</body>
-
+        <div class="container site-footer">
+            <div class="row align-items-center">
+                <div class="col text-center">
+                    <p>
+                        <br />I built this site myself!<br />If you have any issues viewing content,
+                        please, let me know!
+                    </p>
+                    <p>Last Updated: June 16, 2026.</p>
+                </div>
+            </div>
+        </div>
+    </body>
 </html>
