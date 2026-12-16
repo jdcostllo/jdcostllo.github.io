@@ -54,7 +54,7 @@ a {
 }
 
 .headshot-large {
-  width: 85%;
+  width: 75%;
 }
 
 .headshot-small {
@@ -62,9 +62,47 @@ a {
   min-width: 400px;
 }
 
-.school-logo {
-  width: 35%;
-  min-width: 200px;
+/* Education list centered under the About page photo: a logo beside each degree */
+.education {
+  width: fit-content;
+  max-width: 100%;
+  margin: 25px auto 0;
+  text-align: left;
+}
+
+.edu-item {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 15px;
+}
+
+.edu-logo {
+  flex-shrink: 0;
+  width: 100px;
+  height: 62px;
+  object-fit: contain;
+}
+
+.edu-item h5 {
+  margin-bottom: 2px;
+  font-size: 1.1rem;
+}
+
+.edu-item p {
+  margin-bottom: 0;
+  color: #4C566A;
+  font-size: 0.9rem;
+}
+
+/* On phones, stack each logo above its degree and center both under the photo */
+@media (max-width: 576px) {
+  .edu-item {
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 20px;
+    text-align: center;
+  }
 }
 
 /* ---------- Navigation ---------- */
