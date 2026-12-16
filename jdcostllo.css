@@ -69,9 +69,63 @@ a {
 
 /* ---------- Navigation ---------- */
 
-/* Indented links in the "Jump to Section" list */
-.jump-link {
-  margin-left: 15px;
+/* "Jump to" bar on the Noteworthy Projects page: a row of small,
+   rounded-square buttons that stick to the top of the screen while scrolling */
+.jump-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  padding: 8px 0;
+  background-color: rgba(255, 255, 255, 0.95);
+  border-bottom: 1px solid #D8DEE9;
+}
+
+.jump-bar .container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.jump-label {
+  color: #4C566A;
+  font-weight: 600;
+}
+
+.jump-bar a {
+  padding: 2px 12px;
+  border: 1px solid #5E81AC;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+
+.jump-bar a:hover,
+.jump-bar a:focus {
+  background-color: #5E81AC;
+  color: #ECEFF4;
+}
+
+/* Leave room for the jump bar when a link scrolls to a section heading */
+h2[id] {
+  scroll-margin-top: 70px;
+}
+
+/* On phones, drop the label and shorten each button (Personal, Coursework,
+   Work) so the bar fits on one line and takes less of the screen */
+@media (max-width: 576px) {
+  .jump-label,
+  .jump-long {
+    display: none;
+  }
+
+  .jump-bar .container {
+    gap: 6px;
+  }
+
+  .jump-bar a {
+    padding: 2px 10px;
+  }
 }
 
 /* Footer note on the home page */
