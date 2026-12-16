@@ -1,121 +1,138 @@
-<html>
+<!doctype html>
+<html lang="en">
+    <head>
+        <title>About Me | Jeffrey Costello</title>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-<head>
-    <title>Jeffrey Costello</title>
-    <meta charset="utf-8">
-    <meta name="viewport" content="initial-scale=1">
-    <link rel="stylesheet" href="node_modules\bootstrap\dist\css\bootstrap.min.css">
-    <!-- <script src="node_modules\jquery\dist\jquery.min.js"></script> -->
+        <!-- Bootstrap 5.0.2 from its recommended CDN: -->
+        <!-- https://getbootstrap.com/docs/5.0/getting-started/download/ -->
+        <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css"
+            rel="stylesheet"
+            integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC"
+            crossorigin="anonymous"
+        />
+        <script
+            src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM"
+            crossorigin="anonymous"
+        ></script>
 
-    <!-- Import Bootstrap from their reccomended CDN (as of March 21, 2024). Link below. -->
-    <!-- https://getbootstrap.com/docs/5.0/getting-started/download/ -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
-        integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM"
-        crossorigin="anonymous"></script>
+        <link rel="stylesheet" href="jdcostllo.css" />
+    </head>
 
-    <link rel="stylesheet" href="jdcostllo.css">
-</head>
+    <body>
+        <!-- https://getbootstrap.com/docs/5.0/components/navbar/ -->
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="index.html">Jeffrey Costello</a>
+                <button
+                    class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#navbarNavAltMarkup"
+                    aria-controls="navbarNavAltMarkup"
+                    aria-expanded="false"
+                    aria-label="Toggle navigation"
+                >
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+                    <div class="navbar-nav">
+                        <a class="nav-link" href="index.html">Home</a>
+                        <a class="nav-link active" aria-current="page" href="about.html"
+                            >About Me</a
+                        >
+                        <a class="nav-link" href="portfolio.html">Portfolio</a>
+                        <a class="nav-link" href="other.html">Noteworthy Projects</a>
+                        <a class="nav-link" href="contact.html">Contact / Resume</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
 
-<body>
+        <!-- https://getbootstrap.com/docs/5.0/layout/grid/ -->
+        <div class="container section-top">
+            <div class="row align-items-center">
+                <div class="col pic-col">
+                    <img
+                        class="portfolio-pic headshot-large"
+                        src="StaticImages/about_Headshot.png"
+                        alt="Jeffrey Costello"
+                    />
+                </div>
+                <div class="col portfolio-text">
+                    <h1>About Me</h1>
 
-    <!-- https://getbootstrap.com/docs/5.0/components/navbar/ -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-        <div class="container-fluid">
-            <a class="navbar-brand" href="index.html">Jeffrey Costello</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup"
-                aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
-                <div class="navbar-nav">
-                    <a class="nav-link" href="index.html">Home</a>
-                    <a class="nav-link" href="about.html">About Me</a>
-                    <a class="nav-link" href="portfolio.html">Portfolio</a>
-                    <a class="nav-link" href="other.html">Noteworthy Projects</a>
-                    <a class="nav-link" href="contact.html">Contact / Resume</a>
+                    <p>
+                        I was born and raised in a suburb of Philadelphia, Pennsylvania. In the fall
+                        of 2013, I began my undergraduate education at Boston University. Since
+                        2013, I've called Boston and its suburbs home.
+                    </p>
+
+                    <p>
+                        Not long after graduating, I found myself fortunate to secure a role as part
+                        of the engineering staff at the
+                        <a href="https://www.gear.mit.edu/"
+                            >Global Engineering and Research (GEAR) Lab</a
+                        >, a mechanical engineering research group at MIT. At the GEAR Lab, I spent
+                        years surrounded by brilliant researchers, engineers, and scientists helping
+                        them advance their research and design field pilots. Like those researchers,
+                        I was deeply motivated by the opportunity to work on projects which sought
+                        to bring tangible, beneficial, global change to irrigation, desalination,
+                        prosthetics, and more.
+                    </p>
+
+                    <p>
+                        During my time as a technician, I never considered that I'd become a student
+                        again, let alone at MIT. In fact, I briefly left MIT to pursue a new
+                        teaching role at another local university. However, through a series of
+                        fortunate events (and with the help of my peers and mentors!), I had the
+                        opportunity to attend MIT, where I completed my
+                        <b>Master of Science in Mechanical Engineering</b> in the GEAR Lab (now the
+                        GEAR Center). I couldn't have been more fortunate or more grateful for this
+                        magical opportunity.
+                    </p>
+                    <p>
+                        Today, I am a Senior Mechanical Engineer at
+                        <a href="https://www.edengeopower.com/">Eden GeoPower</a>. Here, I work
+                        closely with seasoned electrical engineers, geochemists, geomechanical
+                        engineers, and mathematicians on our collective goal to break rocks with
+                        electricity for resource extraction, geo-hydrogen, and geothermal
+                        applications.
+                    </p>
                 </div>
             </div>
         </div>
-    </nav>
 
-
-
-
-    <!-- https://getbootstrap.com/docs/4.0/layout/grid/ -->
-    <div class="container" style="padding-top: 50px;">
-        <div class="row align-items-center">
-            <div class="col pic-col" align="center">
-                <img class="portfolio-pic" src="StaticImages\about_Headshot.png" alt="Jeffrey Costello"
-                    style="width:85%; min-width:300px;">
-            </div>
-            <div class="col" style="min-width:300px;">
-
-                <h1>About Me</h1>
-
-                <p>
-                    I was born and raised in a suburb of Philadelphia, Pennsylvania. In the fall of 2013, I began my
-                    undergraduate education at Boston University. Since 2013, I've called Boston and its suburbs home.
-                </p>
-
-                <p>
-                    Not long after graduating, I found myself fortunate to secure a role as part of the engineering
-                    staff at the the <a href="https://www.gear.mit.edu/">Global
-                        Engineering and Research (GEAR) Lab</a>, a
-                    mechanical engineering research group at MIT. At the GEAR Lab, I
-                    spent years surrounded by brilliant researchers, engineers, and scientists helping them advance
-                    their research and design field pilots. Like those researchers, I was deeply motivated by
-                    the opportunity to work on projects which sought to bring tangible, beneficial, global change to
-                    irrigation, desalination, prosthetics, and more.
-                </p>
-
-                <p>
-                    During my time as a technician, I never considered that I'd become a student again, let
-                    alone at MIT. In fact, I briefly left MIT to pursue a new teaching role at another local university.
-                    However, through a series of
-                    fortunate events (and with the help of my peers and mentors!), I had the opportunity to attend MIT,
-                    where I completed my <b>Master of
-                        Science in Mechanical Engineering</b> in the GEAR Lab (now the GEAR Center). I couldn't
-                    have been more
-                    fortunate or more grateful for this
-                    magical
-                    opportunity.</p>
-                <p>Today, I am a Senior Mechanical Engineer at <a href="https://www.edengeopower.com/">Eden
-                        GeoPower</a>. Here, I work closely with seasoned electrical engineers, geochemists,
-                    geomechanical engineers, and mathemeticians on our collective goal to break rocks with electricity
-                    for resource extraction, geo-hydrogen, and geothermal applications.
-                </p>
-
+        <!-- https://getbootstrap.com/docs/5.0/layout/grid/ -->
+        <div class="container section-top">
+            <!-- <h1>Education</h1> -->
+            <div class="row align-items-center">
+                <div class="col portfolio-text text-center">
+                    <img
+                        src="Logos/mit_logo_std_cmyk_mit-red (Small).jpg"
+                        alt="MIT Logo"
+                        class="school-logo"
+                    />
+                    <h4>MS Mechanical Engineering</h4>
+                    <p>Massachusetts Institute of Technology (MIT)<br />2022 - September 2024</p>
+                </div>
+                <div class="col portfolio-text text-center">
+                    <img
+                        src="Logos/Boston-University-Logo (Small).png"
+                        alt="BU Logo"
+                        class="school-logo"
+                    />
+                    <h4>BS Mechanical Engineering</h4>
+                    <h6>Concentration in Manufacturing Engineering</h6>
+                    <p>
+                        Boston University College of Engineering<br />
+                        2013 - May 2017
+                    </p>
+                </div>
             </div>
         </div>
-    </div>
-
-    <!-- https://getbootstrap.com/docs/4.0/layout/grid/ -->
-    <div class="container" style="padding-top: 50px;">
-        <!-- <h1>Education</h1> -->
-        <div class="row align-items-center">
-
-            <div class="col porfolio-text" align="center">
-                <img src="Logos\mit_logo_std_cmyk_mit-red (Small).jpg" alt="MIT Logo"
-                    style="width:35%; min-width:200px;">
-                <h4>MS Mechanical Engineering</h4>
-                <p>Massachusetts Institute of Technology (MIT)<br>2022 - September 2024</p>
-            </div>
-            <div class="col porfolio-text" align="center">
-                <img src="Logos\Boston-University-Logo (Small).png" alt="BU Logo" style="width:35%; min-width:200px;">
-                <h4>BS Mechanical Engineering</h4>
-                <h6>Concentration in Manufacturing Engineering</h6>
-                <p>Boston University College of Engineering<br> 2013 - May 2017</p>
-            </div>
-        </div>
-    </div>
-
-
-
-
-
-
-</body>
-
+    </body>
 </html>

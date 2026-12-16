@@ -1,217 +1,237 @@
-<html>
+<!doctype html>
+<html lang="en">
+    <head>
+        <title>Portfolio | Jeffrey Costello</title>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-<head>
-    <title>Jeffrey Costello</title>
-    <meta charset="utf-8">
-    <meta name="viewport" content="initial-scale=1">
-    <link rel="stylesheet" href="node_modules\bootstrap\dist\css\bootstrap.min.css">
-    <!-- <script src="node_modules\jquery\dist\jquery.min.js"></script> -->
+        <!-- Bootstrap 5.0.2 from its recommended CDN: -->
+        <!-- https://getbootstrap.com/docs/5.0/getting-started/download/ -->
+        <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css"
+            rel="stylesheet"
+            integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC"
+            crossorigin="anonymous"
+        />
+        <script
+            src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM"
+            crossorigin="anonymous"
+        ></script>
 
-    <!-- Import Bootstrap from their reccomended CDN (as of March 21, 2024). Link below. -->
-    <!-- https://getbootstrap.com/docs/5.0/getting-started/download/ -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
-        integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM"
-        crossorigin="anonymous"></script>
+        <link rel="stylesheet" href="jdcostllo.css" />
+    </head>
 
-    <link rel="stylesheet" href="jdcostllo.css">
-</head>
+    <body>
+        <!-- https://getbootstrap.com/docs/5.0/components/navbar/ -->
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="index.html">Jeffrey Costello</a>
+                <button
+                    class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#navbarNavAltMarkup"
+                    aria-controls="navbarNavAltMarkup"
+                    aria-expanded="false"
+                    aria-label="Toggle navigation"
+                >
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+                    <div class="navbar-nav">
+                        <a class="nav-link" href="index.html">Home</a>
+                        <a class="nav-link" href="about.html">About Me</a>
+                        <a class="nav-link active" aria-current="page" href="portfolio.html"
+                            >Portfolio</a
+                        >
+                        <a class="nav-link" href="other.html">Noteworthy Projects</a>
+                        <a class="nav-link" href="contact.html">Contact / Resume</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
 
-<body>
+        <!-- https://getbootstrap.com/docs/5.0/layout/grid/ -->
+        <div class="container section-top">
+            <div class="row align-items-center">
+                <div class="col pic-col">
+                    <img
+                        class="portfolio-pic"
+                        src="StaticImages/portfolio_Headshot.jpg"
+                        alt="Jeffrey Costello"
+                    />
+                </div>
+                <div class="col portfolio-text">
+                    <h1>Portfolio</h1>
 
-    <!-- https://getbootstrap.com/docs/5.0/components/navbar/ -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-        <div class="container-fluid">
-            <a class="navbar-brand" href="index.html">Jeffrey Costello</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup"
-                aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
-                <div class="navbar-nav">
-                    <a class="nav-link" href="index.html">Home</a>
-                    <a class="nav-link" href="about.html">About Me</a>
-                    <a class="nav-link" href="portfolio.html">Portfolio</a>
-                    <a class="nav-link" href="other.html">Noteworthy Projects</a>
-                    <a class="nav-link" href="contact.html">Contact / Resume</a>
+                    <p>
+                        On this page, you'll find some of the bigger projects I've taken on
+                        recently, each with its own dedicated web page. These projects are a
+                        combination of classwork and professional work.
+                    </p>
+
+                    <p>
+                        If you want to check out some of my smaller projects, older projects, or
+                        personal projects, check out my
+                        <a href="other.html">Noteworthy Projects</a> page.
+                    </p>
                 </div>
             </div>
         </div>
-    </nav>
 
-    <!-- https://getbootstrap.com/docs/4.0/layout/grid/ -->
-    <div class="container" style="padding-top: 50px;">
-        <div class="row align-items-center">
-            <div class="col pic-col" align="center">
-                <img class="portfolio-pic" src="StaticImages\portfolio_Headshot.jpg" alt="Jeffrey Costello"
-                    style="width:75%; min-width:300px;">
-            </div>
-            <div class="col porfolio-text">
+        <div class="container section-top">
+            <div class="row align-items-center">
+                <div class="col pic-col">
+                    <a href="desal.html">
+                        <img
+                            class="portfolio-pic"
+                            src="StaticImages/portfolio_splashIamge_Desal.png"
+                            alt="Electrodialysis Desalination Around the World"
+                        />
+                    </a>
+                </div>
+                <div class="col portfolio-text">
+                    <a href="desal.html">
+                        <h2>Electrodialysis Desalination Around the World</h2>
+                    </a>
 
-                <h1>Portfolio</h1>
+                    <h3>Learnings from four, field-deployed pilot desalination systems.</h3>
 
-                <p>
-                    On this page, you'll find some of the bigger projects I've taken on recently, each with its own dedicated web page. These projects
-                    are a combination of classwork and professional work.
-                </p>
+                    <p>
+                        Pilot, Troubleshooting, Programmable Logic Controller (PLC), Automation,
+                        Fabrication, CAD
+                    </p>
 
-                <p>
-                    If you want to see check out some of my smaller
-                    projects, older projects, or personal projects, check out my <a href="other.html">Noteworthy
-                        Projects</a> page.
-                </p>
-
-            </div>
-        </div>
-    </div>
-
-    <div class="container" style="padding-top: 50px;">
-        <div class="row align-items-center">
-            <div class="col pic-col" align="center">
-                <a href="desal.html">
-                    <img class="portfolio-pic" src="StaticImages\portfolio_splashIamge_Desal.png" alt="Desalination"
-                        style="width:75%; min-width:300px;">
-                </a>
-            </div>
-            <div class="col porfolio-text">
-
-                <a href="desal.html">
-                    <h2>Electrodialysis Desalination Around the World</h2>
-                </a>
-
-                <h3>Learnings from four, field-deployed pilot desalination systems.</h3>
-
-                <p>
-                    Pilot, Troubleshooting, Programmable Logic Controller (PLC), Automation, Fabrication, CAD
-                </p>
-
-                <p>2018-2024</p>
-
+                    <p>2018-2024</p>
+                </div>
             </div>
         </div>
-    </div>
 
-    <div class="container" style="padding-top: 50px;">
-        <div class="row align-items-center">
-            <div class="col pic-col" align="center">
-                <a href="automation.html">
-                    <img class="portfolio-pic" src="StaticImages\portfolio_splashIamge_BUMES.jpg" alt="Automated Mfg"
-                        style="width:75%; min-width:300px;">
-                </a>
-            </div>
-            <div class="col porfolio-text">
+        <div class="container section-top">
+            <div class="row align-items-center">
+                <div class="col pic-col">
+                    <a href="automation.html">
+                        <img
+                            class="portfolio-pic"
+                            src="StaticImages/portfolio_splashIamge_BUMES.jpg"
+                            alt="Teaching Principles of Automated Manufacturing"
+                        />
+                    </a>
+                </div>
+                <div class="col portfolio-text">
+                    <a href="automation.html">
+                        <h2>Teaching Principles of Automated Manufacturing</h2>
+                    </a>
 
-                <a href="automation.html">
-                    <h2>Teaching Principles of Automated Manufacturing</h2>
-                </a>
+                    <h3>
+                        Developing custom industrial automation software to teach university
+                        students.
+                    </h3>
 
-                <h3>Developing custom industrial automation software to teach university students.</h3>
+                    <p>
+                        Teaching, Team Management, Python, MQTT, SQL, HTML/CSS/Javascript,
+                        Collaborative Robotics, CNC, CAN, PLC, Queue Theory, Linux
+                    </p>
 
-                <p>
-                    Teaching, Team Management, Python, MQTT, SQL, HTML/CSS/Javascript, Collaborative Robotics, CNC, CAN,
-                    PLC, Queue Theory, Linux
-                </p>
-
-                <p>2019-2021</p>
-
-            </div>
-        </div>
-    </div>
-
-    <div class="container" style="padding-top: 50px;">
-        <div class="row align-items-center">
-            <div class="col pic-col" align="center">
-                <a href="fishfeed.html">
-                    <img class="portfolio-pic" src="StaticImages\portfolio_splashIamge_FishFeed.png" alt="Fish Feeder"
-                        style="width:75%; min-width:300px;"></a>
-            </div>
-            <div class="col porfolio-text">
-
-                <a href="fishfeed.html">
-                    <h2>Automated, Effective Fish Feeding</h2>
-                </a>
-
-                <h3>Developing and prototyping a manifold selector valve for automated waterborne fish feeding.</h3>
-
-                <p>
-                    Team, Industry Partner, PLC, Automation, Market Analysis, Global Engineering
-                </p>
-
-                <p>Fall 2023</p>
-
+                    <p>2019-2021</p>
+                </div>
             </div>
         </div>
-    </div>
 
+        <div class="container section-top">
+            <div class="row align-items-center">
+                <div class="col pic-col">
+                    <a href="fishfeed.html">
+                        <img
+                            class="portfolio-pic"
+                            src="StaticImages/portfolio_splashIamge_FishFeed.png"
+                            alt="Automated, Effective Fish Feeding"
+                    /></a>
+                </div>
+                <div class="col portfolio-text">
+                    <a href="fishfeed.html">
+                        <h2>Automated, Effective Fish Feeding</h2>
+                    </a>
 
-    <div class="container" style="padding-top: 50px;">
-        <div class="row align-items-center">
-            <div class="col pic-col" align="center">
-                <a href="lathe.html">
-                    <img class="portfolio-pic" src="StaticImages\portfolio_splashIamge_Lathe.png" alt="Lathe"
-                        style="width:75%; min-width:300px;">
-                </a>
-            </div>
-            <div class="col porfolio-text">
+                    <h3>
+                        Developing and prototyping a manifold selector valve for automated
+                        waterborne fish feeding.
+                    </h3>
 
-                <a href="lathe.html">
-                    <h2>Blazing Fast Turning</h2>
-                </a>
+                    <p>
+                        Team, Industry Partner, PLC, Automation, Market Analysis, Global Engineering
+                    </p>
 
-                <h3>Engineering a lathe with a clever autofeed mechanism.</h3>
-
-                <p>
-                    Team, Fabrication, Machining, Mathematics, Functional Requirements,Testing
-                </p>
-
-                <p>Spring 2023</p>
-
-            </div>
-        </div>
-    </div>
-
-
-    <div class="container" style="padding-top: 50px;">
-        <div class="row align-items-center">
-            <div class="col pic-col" align="center">
-                <a href="camera.html">
-                    <img class="portfolio-pic" src="StaticImages\portfolio_splashIamge_CameraSlide.png"
-                        alt="Camera Slide" style="width:75%; min-width:300px;"></a>
-            </div>
-            <div class="col porfolio-text">
-
-                <a href="camera.html">
-                    <h2>Sliding for the Perfect Shot</h2>
-                </a>
-
-                <h3>Using principles of power electronics to prototype a camera slide.</h3>
-
-                <p>
-                    Power Electronics, Buck Converter, Boost Converter, Switched Capacitor, Stepper Motor, H-Bridge,
-                    Programmable System on Chip
-                </p>
-
-                <p>Fall 2023</p>
-
+                    <p>Fall 2023</p>
+                </div>
             </div>
         </div>
-    </div>
 
-    <div class="container" style="padding-top: 50px;">
-        <div class="row align-items-center">
-            <div class="col porfolio-text" style="text-align: center" ;>
+        <div class="container section-top">
+            <div class="row align-items-center">
+                <div class="col pic-col">
+                    <a href="lathe.html">
+                        <img
+                            class="portfolio-pic"
+                            src="StaticImages/portfolio_splashIamge_Lathe.png"
+                            alt="Blazing Fast Turning"
+                        />
+                    </a>
+                </div>
+                <div class="col portfolio-text">
+                    <a href="lathe.html">
+                        <h2>Blazing Fast Turning</h2>
+                    </a>
 
-                <h2>Looking for more? Find my other noteworthy projects <a href="other.html">here!</a></h2>
-                <h4>Including personal projects, more work projects, and class projects.</h4>
+                    <h3>Engineering a lathe with a clever autofeed mechanism.</h3>
 
+                    <p>
+                        Team, Fabrication, Machining, Mathematics, Functional Requirements, Testing
+                    </p>
+
+                    <p>Spring 2023</p>
+                </div>
             </div>
         </div>
-    </div>
 
+        <div class="container section-top">
+            <div class="row align-items-center">
+                <div class="col pic-col">
+                    <a href="camera.html">
+                        <img
+                            class="portfolio-pic"
+                            src="StaticImages/portfolio_splashIamge_CameraSlide.png"
+                            alt="Sliding for the Perfect Shot"
+                    /></a>
+                </div>
+                <div class="col portfolio-text">
+                    <a href="camera.html">
+                        <h2>Sliding for the Perfect Shot</h2>
+                    </a>
 
+                    <h3>Using principles of power electronics to prototype a camera slide.</h3>
 
+                    <p>
+                        Power Electronics, Buck Converter, Boost Converter, Switched Capacitor,
+                        Stepper Motor, H-Bridge, Programmable System on Chip
+                    </p>
 
+                    <p>Fall 2023</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="container section-top">
+            <div class="row align-items-center">
+                <div class="col portfolio-text text-center">
+                    <h2>
+                        Looking for more? Find my other noteworthy projects
+                        <a href="other.html">here!</a>
+                    </h2>
+                    <h4>Including personal projects, more work projects, and class projects.</h4>
+                </div>
+            </div>
+        </div>
     </body>
-
 </html>

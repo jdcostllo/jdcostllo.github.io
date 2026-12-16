@@ -1,13 +1,49 @@
-/* color palette https://www.nordtheme.com/ */
+/*
+  Site styles for jdcostllo.github.io, layered on top of Bootstrap 5.
+  Color palette: https://www.nordtheme.com/
+*/
 
 a {
-  color: #5E81AC
+  color: #5E81AC;
 }
 
+/* ---------- Page sections ---------- */
+
+/* First block on a page, and the larger gaps between major blocks */
+.section-top {
+  padding-top: 50px;
+}
+
+/* A standard block of images and text within a page */
+.section {
+  padding-top: 25px;
+  padding-bottom: 25px;
+}
+
+/* One project entry on the Noteworthy Projects page */
+.project-row {
+  padding: 20px;
+}
+
+/* ---------- Columns ---------- */
+
+/* Column holding an image, centered */
 .pic-col {
   text-align: center;
   padding: 5px;
 }
+
+/* Column holding body text */
+.portfolio-text {
+  min-width: 300px;
+}
+
+/* Text column that needs more room beside a large image */
+.portfolio-text-wide {
+  min-width: 400px;
+}
+
+/* ---------- Images ---------- */
 
 .portfolio-pic {
   justify-content: center;
@@ -17,6 +53,28 @@ a {
   border-radius: 5px;
 }
 
-.porfolio-text {
-  min-width: 300px;
+.headshot-large {
+  width: 85%;
+}
+
+.headshot-small {
+  width: 60%;
+  min-width: 400px;
+}
+
+.school-logo {
+  width: 35%;
+  min-width: 200px;
+}
+
+/* ---------- Navigation ---------- */
+
+/* Indented links in the "Jump to Section" list */
+.jump-link {
+  margin-left: 15px;
+}
+
+/* Footer note on the home page */
+.site-footer {
+  padding: 20px;
 }

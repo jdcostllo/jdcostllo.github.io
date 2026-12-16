@@ -1,494 +1,489 @@
-<html>
+<!doctype html>
+<html lang="en">
+    <head>
+        <title>Electrodialysis Desalination | Jeffrey Costello</title>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-<head>
-    <title>Jeffrey Costello</title>
-    <meta charset="utf-8">
-    <meta name="viewport" content="initial-scale=1">
-    <link rel="stylesheet" href="node_modules\bootstrap\dist\css\bootstrap.min.css">
-    <!-- <script src="node_modules\jquery\dist\jquery.min.js"></script> -->
+        <!-- Bootstrap 5.0.2 from its recommended CDN: -->
+        <!-- https://getbootstrap.com/docs/5.0/getting-started/download/ -->
+        <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css"
+            rel="stylesheet"
+            integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC"
+            crossorigin="anonymous"
+        />
+        <script
+            src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM"
+            crossorigin="anonymous"
+        ></script>
 
-    <!-- Import Bootstrap from their reccomended CDN (as of March 21, 2024). Link below. -->
-    <!-- https://getbootstrap.com/docs/5.0/getting-started/download/ -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
-        integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM"
-        crossorigin="anonymous"></script>
+        <link rel="stylesheet" href="jdcostllo.css" />
+    </head>
 
-    <link rel="stylesheet" href="jdcostllo.css">
-</head>
+    <body>
+        <!-- https://getbootstrap.com/docs/5.0/components/navbar/ -->
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="index.html">Jeffrey Costello</a>
+                <button
+                    class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#navbarNavAltMarkup"
+                    aria-controls="navbarNavAltMarkup"
+                    aria-expanded="false"
+                    aria-label="Toggle navigation"
+                >
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+                    <div class="navbar-nav">
+                        <a class="nav-link" href="index.html">Home</a>
+                        <a class="nav-link" href="about.html">About Me</a>
+                        <a class="nav-link active" aria-current="page" href="portfolio.html"
+                            >Portfolio</a
+                        >
+                        <a class="nav-link" href="other.html">Noteworthy Projects</a>
+                        <a class="nav-link" href="contact.html">Contact / Resume</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
 
-<body>
+        <div class="container section-top">
+            <div class="row align-items-center">
+                <h1>Electrodialysis Desalination Around the World</h1>
+                <h3>Learnings from four, field-deployed pilot desalination systems.</h3>
+            </div>
+        </div>
 
-    <!-- https://getbootstrap.com/docs/5.0/components/navbar/ -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-        <div class="container-fluid">
-            <a class="navbar-brand" href="portfolio.html">Go Back to My Portfolio</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup"
-                aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
-                <div class="navbar-nav">
-                    <a class="nav-link" href="index.html">Home</a>
-                    <a class="nav-link" href="about.html">About Me</a>
-                    <a class="nav-link" href="portfolio.html">Portfolio</a>
-                    <a class="nav-link" href="other.html">Noteworthy Projects</a>
-                    <a class="nav-link" href="contact.html">Contact / Resume</a>
+        <div class="container section">
+            <div class="row align-items-center">
+                <h2>Israel, Spring 2018</h2>
+                <div class="col pic-col">
+                    <img
+                        class="portfolio-pic"
+                        src="StaticImages/Desal/Desal_Headshot.jpg"
+                        alt="Jeffrey at the desalination pilot in Israel"
+                    />
+                </div>
+                <div class="col portfolio-text portfolio-text-wide">
+                    <p>
+                        In January 2018, on just my second day working for the MIT
+                        <a href="https://www.gear.mit.edu/"
+                            >Global Engineering and Research (GEAR) Lab</a
+                        >, I was on a flight to Israel. Just one day before, I had started a new
+                        role as a <b>research specialist</b>. With my new colleagues, I'd be helping
+                        to commission one of their village-scale, desalination pilot systems its
+                        shipment into Gaza. I never could have predicted the magnitude of the
+                        challenges I would face on this trip nor could I predict how
+                        <b
+                            >critically important this trip was to my career and my attitude toward
+                            engineering</b
+                        >.
+                    </p>
+                    <p>
+                        The system arrived in shambles from our partner in India - they had
+                        disassembled it almost completely. After a month of nonstop tinkering, we
+                        faked a ribbon cutting ceremony for sponsors at the United Nations.
+                        Fortunately, our sponsors were well-aware of the situation and prepared to
+                        help in any way they could. After the ribbons were cut and the banners were
+                        removed, my MIT colleagues left. I was left <b>mostly alone</b>, stuck in a
+                        shipping container in the desert of Israel. My task was to
+                        <b>finalize and test the system before its shipment</b>.
+                    </p>
                 </div>
             </div>
         </div>
-    </nav>
 
-    <div class="container" style="padding-top: 50px;">
-        <div class="row align-items-center">
+        <div class="container section">
+            <div class="row align-items-center">
+                <div class="col pic-col">
+                    <img
+                        class="portfolio-pic"
+                        src="StaticImages/Desal/Desal_CabinetBad.jpg"
+                        alt="The control cabinet as it arrived, badly wired"
+                    />
+                </div>
 
-            <h1>Electrodialysis Desalination Around the World</h1>
-            <h3>Learnings from four, field-deployed pilot desalination systems.</h3>
+                <div class="col pic-col">
+                    <img
+                        class="portfolio-pic"
+                        src="StaticImages/Desal/Desal_CabinetGood.jpg"
+                        alt="The control cabinet after rewiring"
+                    />
+                </div>
 
-        </div>
-    </div>
-
-
-
-
-
-
-
-
-    <div class="container" style="padding-top: 25px; padding-bottom: 25px;">
-        <div class="row align-items-center">
-            <h2>Israel, Spring 2018</h2>
-            <div class="col pic-col">
-                <img class="portfolio-pic" src="StaticImages\Desal\Desal_Headshot.jpg" alt="Desalination">
-            </div>
-            <div class="col portfolio-text" style="min-width: 400px;">
-
-                <p>
-                    In January 2018, on just my second day working for the MIT <a href="https://www.gear.mit.edu/">Global
-                        Engineering and Research (GEAR) Lab</a>, I was on a flight to Israel. Just one day before, I had started a new role as a
-                    <b>research specialist</b>. With my new colleagues, I'd be helping to commission one of their
-                    village-scale, desalination pilot systems its shipment into Gaza. I never could have
-                    predicted the magnitude of
-                    the challenges I would face on this trip nor could I
-                    predict how <b>critically important this trip was to my career and my attitude toward
-                        engineering</b>.
-                </p>
-                <p>
-                    The system arrived in shambles from our partner
-                    in India - they had disassembled it almost completely. After a month of nonstop tinkering, we faked a ribbon cutting ceremony for
-                    sponsors at the United Nations. Fortunately, our sponsors were well-aware of the situation and
-                    prepared to help in any way they could. After the ribbons were cut and
-                    the banners were removed, my MIT colleagues left. I was left <b>mostly alone</b>, stuck in a
-                    shipping
-                    container in the desert of Israel. My task was to <b>finalize and test the system before its
-                        shipment</b>.
-                </p>
-
+                <div class="col portfolio-text">
+                    <p>
+                        For fear of being stuck alone any longer, I quickly
+                        <b>learned a host of new skills</b> to expedite the process and fix this
+                        badly broken system. <b>Success was my only option</b>. I spent hours in the
+                        stinking fumes of solder and PVC cement as I rewired the entire control
+                        cabinet and repaired the faulty hydraulics. From this experience, I
+                        developed a newfound confidence designing
+                        <b
+                            >relay logic circuits, using a multimeter, soldering, assembling PVC
+                            hydraulics, and debugging electronics</b
+                        >
+                        in the harshest conditions.
+                    </p>
+                </div>
             </div>
         </div>
-    </div>
 
-    <div class="container" style="padding-top: 25px; padding-bottom: 25px;">
-        <div class="row align-items-center">
+        <div class="container section">
+            <div class="row align-items-center">
+                <div class="col pic-col">
+                    <img
+                        class="portfolio-pic"
+                        src="StaticImages/Desal/Desal_RibbonCutting.jpg"
+                        alt="Ribbon cutting ceremony for the Israel pilot"
+                    />
+                </div>
 
-            <div class="col pic-col">
-                <img class="portfolio-pic" src="StaticImages\Desal\Desal_CabinetBad.jpg" alt="Desalination">
-            </div>
-
-            <div class="col pic-col">
-                <img class="portfolio-pic" src="StaticImages\Desal\Desal_CabinetGood.jpg" alt="Desalination">
-            </div>
-
-
-            <div class="col portfolio-text">
-                <p>
-                    For fear of being stuck alone any longer, I quickly <b>learned a host of new
-                        skills</b> to expedite the process and fix this badly broken system. <b>Success was my only
-                        option</b>. I spent hours in the stinking
-                    fumes of solder and PVC cement as I rewired the entire control cabinet and repaired the faulty
-                    hydraulics. From this experience, I developed a newfound confidence designing <b>relay logic
-                        circuits, using a
-                        multimeter, soldering, assembling PVC hydraulics, and debugging electronics</b> in the harshest
-                    conditions.
-                </p>
-            </div>
-
-
-
-        </div>
-    </div>
-
-    <div class="container" style="padding-top: 25px; padding-bottom: 25px;">
-        <div class="row align-items-center">
-
-            <div class="col pic-col">
-                <img class="portfolio-pic" src="StaticImages\Desal\Desal_RibbonCutting.jpg" alt="Desalination">
-            </div>
-
-            <div class="col portfolio-text">
-
-                <p>
-                    Ultimately, the system was repaired, packed tight, and shipped just one month after the original
-                    shipment date. I returned to Cambridge shaken, tired, and sore - but certainly not broken. <b>I had
-                        a new goal: I'd design our control systems, not our industry partners. These
-                        systems would be ours, from conception to commissioning.</b>
-                </p>
+                <div class="col portfolio-text">
+                    <p>
+                        Ultimately, the system was repaired, packed tight, and shipped just one
+                        month after the original shipment date. I returned to Cambridge shaken,
+                        tired, and sore - but certainly not broken.
+                        <b
+                            >I had a new goal: I'd design our control systems, not our industry
+                            partners. These systems would be ours, from conception to
+                            commissioning.</b
+                        >
+                    </p>
+                </div>
             </div>
         </div>
-    </div>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    <div class="container" style="padding-top: 25px; padding-bottom: 25px;">
-        <div class="row align-items-center">
-            <h2>New Mexico, Summer 2018</h2>
-            <div class="col pic-col">
-                <img class="portfolio-pic" src="StaticImages\Desal\Desal_Controls.jpg" alt="Desalination">
+        <div class="container section">
+            <div class="row align-items-center">
+                <h2>New Mexico, Summer 2018</h2>
+                <div class="col pic-col">
+                    <img
+                        class="portfolio-pic"
+                        src="StaticImages/Desal/Desal_Controls.jpg"
+                        alt="PLC control system for the summer 2018 New Mexico pilot"
+                    />
+                </div>
+                <div class="col portfolio-text">
+                    <p>
+                        Work began quickly to develop the
+                        <b>next generation GEAR Lab desalination pilot</b>. This system design was
+                        born from the idea that electrodialysis desalination, an area of focus in
+                        the GEAR Lab, was uniquely well equipped for
+                        <b>renewable power</b> applications. This pilot, unlike the Israel pilot,
+                        would closely track the irradiance curve from a solar power system,
+                        operating slow in the morning and evening when the sun was low and operating
+                        fast when the sun was at its peak.
+                    </p>
+                    <p>
+                        With my newfound goal of bringing system design in house, I was set to
+                        <b>design and construct the control system</b>. In just a matter of months,
+                        I taught myself
+                        <b
+                            >Python, built a user interface, and configured a programmable logic
+                            controller (PLC) to manage all of the sensors, VFDs, relays, and other
+                            important subsystems</b
+                        >.
+                    </p>
+                </div>
             </div>
-            <div class="col portfolio-text">
+        </div>
 
-                <p>
-                    Work began quickly to develop the <b>next generation GEAR Lab desalination pilot</b>. This system design was born
-                    from the
-                    idea that electrodialysis desalination, an area of focus in the GEAR Lab, was uniquely well equipped
-                    for <b>renewable power</b> applications. This pilot, unlike the Israel pilot, would closely track the irradiance curve from a solar power
-                    system,
-                    operating slow in the morning and evening when the sun was low and operating fast when the sun was
-                    at its peak.
-                </p>
-                <p>
-                    With my newfound goal of bringing system design in house, I was set
-                    to <b>design and construct the control system</b>. In just a matter of months, I taught myself
-                    <b>Python,
-                        built a user interface, and configured a programmable logic controller (PLC) to manage all of
+        <div class="container section">
+            <div class="row align-items-center">
+                <div class="col pic-col">
+                    <img
+                        class="portfolio-pic"
+                        src="StaticImages/Desal/Desal_HighVoltage.jpg"
+                        alt="High power electrical connections for the New Mexico pilot"
+                    />
+                </div>
+                <div class="col portfolio-text">
+                    <p>
+                        Somehow, I also found myself responsible for <b>high power</b> connections
+                        too. With some advice from my peers, some help from the incredible staff at
                         the
-                        sensors, VFDs, relays, and other important subsystems</b>.
-                </p>
+                        <a href="https://www.usbr.gov/research/bgndrf/"
+                            >Brackish Groundwater National Desalination Research Facility
+                            (BGNDRF)</a
+                        >, and lots of Googling, I felt confident we could make these connections
+                        safely.
+                    </p>
 
+                    <p>
+                        Although there is <em>much</em> I would change in hindsight, I still felt
+                        satisfied having made connections to...
+                    </p>
+                    <ul>
+                        <li>Solar Inverter - 240 VAC Split Phase</li>
+                        <li>PLC Control System - 120 VAC / 24 VDC</li>
+                        <li>Lab Grade Power Supply - 120 VAC to 48 VDC</li>
+                        <li>American Rotary Phase Converter</li>
+                        <li>Two 240 VAC, Three-Phase VFDs and Pumps</li>
+                    </ul>
+                </div>
             </div>
         </div>
-    </div>
 
-
-    <div class="container" style="padding-top: 25px; padding-bottom: 25px;">
-        <div class="row align-items-center">
-
-            <div class="col pic-col">
-                <img class="portfolio-pic" src="StaticImages\Desal\Desal_HighVoltage.jpg" alt="Desalination">
-            </div>
-            <div class="col portfolio-text">
-
-                <p>
-                    Somehow, I also found myself responsible for <b>high power</b> connections too.
-                    With some advice from my peers, some help from the incredible staff at the <a
-                        href="https://www.usbr.gov/research/bgndrf/">Brackish Groundwater
-                        National Desalination Research Facility (BGNDRF)</a>, and lots of Googling, I felt confident we
-                    could assemble make these connections safely.
-                </p>
-
-                <p>
-                    Although there is <em>much</em> I would change in hindsight, I still felt satisfied having made
-                    connections to...
-                <ul>
-                    <li>
-                        Solar Inverter - 240 VAC Split Phase
-                    </li>
-                    <li>
-                        PLC Control System - 120 VAC / 24 VDC 
-                    </li>
-                    <li>
-                        Lab Grade Power Supply - 120 VAC to 48 VDC 
-                    </li>
-                    <li>
-                        American Rotary Phase Converter
-                    </li>
-                    <li>
-                        Two 240 VAC, Three-Phase VFDs and Pumps
-                    </li>
-                </ul>
-                </p>
-            </div>
-
-
-        </div>
-    </div>
-
-
-    <div class="container" style="padding-top: 25px; padding-bottom: 25px;">
-        <div class="row align-items-center">
-
-            <div class="col pic-col">
-                <img class="portfolio-pic" src="StaticImages\Desal\Desal_Trailer.jpg" alt="Desalination">
-            </div>
-            <div class="col portfolio-text">
-                <p>
-                    While this pilot was ultimately successful, I am the first to admit that I was in over my head. I
-                    was never overwhelmed but still realized that I was trying to learn too much at once. Consequently, the
-                    system, though fully-functionaly, had bodges, inefficienies, and hacks that didn't match my expectations for a polished pilot. Still, as with all my
-                    projects, I saw a path forward where I'd my learnings to the next project. Fortunately, I
-                    wouldn't have to wait long.
-                </p>
+        <div class="container section">
+            <div class="row align-items-center">
+                <div class="col pic-col">
+                    <img
+                        class="portfolio-pic"
+                        src="StaticImages/Desal/Desal_Trailer.jpg"
+                        alt="The summer 2018 pilot system in New Mexico"
+                    />
+                </div>
+                <div class="col portfolio-text">
+                    <p>
+                        While this pilot was ultimately successful, I am the first to admit that I
+                        was in over my head. I was never overwhelmed but still realized that I was
+                        trying to learn too much at once. Consequently, the system, though fully
+                        functional, had bodges, inefficiencies, and hacks that didn't match my
+                        expectations for a polished pilot. Still, as with all my projects, I saw a
+                        path forward where I'd my learnings to the next project. Fortunately, I
+                        wouldn't have to wait long.
+                    </p>
+                </div>
             </div>
         </div>
-    </div>
 
-
-
-
-
-
-
-
-
-
-
-
-
-    <div class="container" style="padding-top: 25px; padding-bottom: 25px;">
-        <div class="row align-items-center">
-            <h2>New Mexico, Fall 2018</h2>
-            <div class="col pic-col">
-                <img class="portfolio-pic" src="StaticImages\Desal\Desal_PowerCabinet.jpg" alt="Desalination">
-            </div>
-            <div class="col portfolio-text">
-
-                <p>
-                    Work hadn't wrapped on the summer pilot system before the next pilot was already underway. This
-                    system would be a special showcase of our electrodialysis technology preempting a demonstration in
-                    India, where our
-                    industry sponsor was located.
-                </p>
-                <p>
-                    For this project, I was assigned the role of <b>hydraulics and power systems</b>. Using the functional requirements for the power system set by the student leading this research activity, I set about putting four large power
-                    supplies in a cabinet along with some smaller supplies and a collection of relays and contactors.
-                </p>
-
+        <div class="container section">
+            <div class="row align-items-center">
+                <h2>New Mexico, Fall 2018</h2>
+                <div class="col pic-col">
+                    <img
+                        class="portfolio-pic"
+                        src="StaticImages/Desal/Desal_PowerCabinet.jpg"
+                        alt="Power supply cabinet for the fall 2018 pilot"
+                    />
+                </div>
+                <div class="col portfolio-text">
+                    <p>
+                        Work hadn't wrapped on the summer pilot system before the next pilot was
+                        already underway. This system would be a special showcase of our
+                        electrodialysis technology preempting a demonstration in India, where our
+                        industry sponsor was located.
+                    </p>
+                    <p>
+                        For this project, I was assigned the role of
+                        <b>hydraulics and power systems</b>. Using the functional requirements for
+                        the power system set by the student leading this research activity, I set
+                        about putting four large power supplies in a cabinet along with some smaller
+                        supplies and a collection of relays and contactors.
+                    </p>
+                </div>
             </div>
         </div>
-    </div>
 
-
-    <div class="container" style="padding-top: 25px; padding-bottom: 25px;">
-        <div class="row align-items-center">
-
-            <div class="col pic-col">
-                <img class="portfolio-pic" src="StaticImages\Desal\Desal_CAD.jpg" alt="Desalination">
-            </div>
-            <div class="col pic-col">
-                <img class="portfolio-pic" src="StaticImages\Desal\Desal_Skid.jpg" alt="Desalination">
-            </div>
-            <div class="col portfolio-text">
-
-                <p>
-                    During this pilot, we still had unanswered questions about the final hydraulic configuration of this
-                    system. I
-                    meticulously modeled every hose, fitting, and tube in <b>CAD</b> to ensure every possible hydraulic
-                    connection was possible. A simple flip of a valve or two easily managed this flexibility. Better
-                    still, I never had to fumble when cutting a part or gluing a connection. <b>I find CAD is a
-                        convenient and fast way to convey my engineering intentions with my coworkers</b>.
-                </p>
-            </div>
-
-
-        </div>
-    </div>
-
-
-    <div class="container" style="padding-top: 25px; padding-bottom: 25px;">
-        <div class="row align-items-center">
-
-            <div class="col pic-col">
-                <img class="portfolio-pic" src="StaticImages\Desal\Desal_Fall2018.jpg" alt="Desalination">
-            </div>
-            <div class="col portfolio-text">
-                <p>
-                    Upon completing the system fabrication, I remained in New Mexico for two months, <b>testing</b>
-                    every aspect of the
-                    system and <b>troubleshooting</b> every <b>hardware and software</b> bug.
-                </p>
-                <p>
-                    Just as before, the development cycle for these desalination systems was relentless. Myself, and the
-                    rest of the team, took
-                    every lesson to heart in preparation for our next design, which was right around the corner.
-                </p>
+        <div class="container section">
+            <div class="row align-items-center">
+                <div class="col pic-col">
+                    <img
+                        class="portfolio-pic"
+                        src="StaticImages/Desal/Desal_CAD.jpg"
+                        alt="CAD model of the fall 2018 pilot hydraulics"
+                    />
+                </div>
+                <div class="col pic-col">
+                    <img
+                        class="portfolio-pic"
+                        src="StaticImages/Desal/Desal_Skid.jpg"
+                        alt="The assembled fall 2018 pilot skid"
+                    />
+                </div>
+                <div class="col portfolio-text">
+                    <p>
+                        During this pilot, we still had unanswered questions about the final
+                        hydraulic configuration of this system. I meticulously modeled every hose,
+                        fitting, and tube in <b>CAD</b> to ensure every possible hydraulic
+                        connection was possible. A simple flip of a valve or two easily managed this
+                        flexibility. Better still, I never had to fumble when cutting a part or
+                        gluing a connection.
+                        <b
+                            >I find CAD is a convenient and fast way to convey my engineering
+                            intentions with my coworkers</b
+                        >.
+                    </p>
+                </div>
             </div>
         </div>
-    </div>
 
-
-
-
-    <div class="container" style="padding-top: 25px; padding-bottom: 25px;">
-        <div class="row align-items-center">
-            <h2>India, Winter 2018</h2>
-            <div class="col">
-                <img class="portfolio-pic" src="StaticImages\Desal\Desal_FirstIteration.jpg" alt="Desalination">
-            </div>
-            <div class="col portfolio-text">
-
-                <p>
-                    After three and a half months in New Mexico working two major desalination pilots, the MIT team
-                    resolved to not send me to India for the next
-                    pilot. I was relieved, but that did not stop my <b>commitment to the success of the next pilot</b>:
-                    a
-                    <b>commercial prototype</b> in Medchal, India.
-                </p>
-                <p>
-                    Every aspect of the New Mexico, Fall 2018 pilot was re-evaluated from pipe siz, to number of power
-                    supplies, to the
-                    placements of the pumps and filters, to the number of valves. <b>My hands-on experiences would help
-                        dictate every aspect of the
-                        new design</b>. This first CAD screenshot was taken on December 7th at 2am, in preparation for a
-                    design
-                    review taking place remotely, in India.
-                </p>
-
+        <div class="container section">
+            <div class="row align-items-center">
+                <div class="col pic-col">
+                    <img
+                        class="portfolio-pic"
+                        src="StaticImages/Desal/Desal_Fall2018.jpg"
+                        alt="Testing the fall 2018 pilot in New Mexico"
+                    />
+                </div>
+                <div class="col portfolio-text">
+                    <p>
+                        Upon completing the system fabrication, I remained in New Mexico for two
+                        months, <b>testing</b> every aspect of the system and
+                        <b>troubleshooting</b> every <b>hardware and software</b> bug.
+                    </p>
+                    <p>
+                        Just as before, the development cycle for these desalination systems was
+                        relentless. Myself, and the rest of the team, took every lesson to heart in
+                        preparation for our next design, which was right around the corner.
+                    </p>
+                </div>
             </div>
         </div>
-    </div>
 
-
-    <div class="container" style="padding-top: 25px; padding-bottom: 25px;">
-        <div class="row align-items-center">
-
-            <div class="col justify-content-center">
-                <img class="portfolio-pic" src="StaticImages\Desal\Desal_FinalIteration.PNG" alt="Desalination">
-            </div>
-            <div class="col justify-content-center">
-                <img class="portfolio-pic" src="StaticImages\Desal\Desal_Frame.jpg" alt="Desalination">
-            </div>
-            <div class="col portfolio-text">
-
-                <p>
-                    By December 13th, I had completely re-engineered the design of this system three times, considering
-                    the feedback from the engineering team in India. This design met specific size constraints and
-                    considered the mobility of each welded steel structure. As always, every nut and bolt was modeled
-                    ensuring that even the smallest details were scrutinized.
-                </p>
-                <p>
-                    I raced, quickly as I could, to produce a viable design. Each component of the system was assebmled
-                    as fast as I could produce CAD and drawings. I would often receive photos from my coworker, Natasha,
-                    of welders working in India the moment they recieved a drawing.
-                </p>
-            </div>
-        </div>
-    </div>
-
-
-    <div class="container" style="padding-top: 25px; padding-bottom: 25px;">
-        <div class="row align-items-center">
-
-            <div class="col justify-content-center">
-                <img class="portfolio-pic" src="StaticImages\Desal\Desal_RealSystem.jpg" alt="Desalination">
-            </div>
-            <div class="col portfolio-text">
-                <p>
-                    Just a few late nights later, the system was built in its entirety. Our <b>sponsor was thoroughly
-                        impressed</b>. After a year of exhausting work that began in the desert of Israel, I felt that
-                    this
-                    final system was a perfect showcase of everything the rest of the team and I had learned. I couldn't
-                    be more proud of this showcase.
-                </p>
+        <div class="container section">
+            <div class="row align-items-center">
+                <h2>India, Winter 2018</h2>
+                <div class="col pic-col">
+                    <img
+                        class="portfolio-pic"
+                        src="StaticImages/Desal/Desal_FirstIteration.jpg"
+                        alt="First CAD iteration of the India commercial prototype"
+                    />
+                </div>
+                <div class="col portfolio-text">
+                    <p>
+                        After three and a half months in New Mexico working two major desalination
+                        pilots, the MIT team resolved to not send me to India for the next pilot. I
+                        was relieved, but that did not stop my
+                        <b>commitment to the success of the next pilot</b>: a
+                        <b>commercial prototype</b> in Medchal, India.
+                    </p>
+                    <p>
+                        Every aspect of the New Mexico, Fall 2018 pilot was re-evaluated from pipe
+                        size, to number of power supplies, to the placements of the pumps and
+                        filters, to the number of valves.
+                        <b
+                            >My hands-on experiences would help dictate every aspect of the new
+                            design</b
+                        >. This first CAD screenshot was taken on December 7th at 2am, in
+                        preparation for a design review taking place remotely, in India.
+                    </p>
+                </div>
             </div>
         </div>
-    </div>
 
-    <div class="container" style="padding-top: 25px; padding-bottom: 25px;">
-        <div class="row align-items-center">
-
-            <div class="col portfolio-text">
-                <p>
-                    Somehow, in this short year, I had traveled over 50% of the time. I started as a naive, young
-                    engineer fumbling a multimeter in a shipping container in Israel and ended up hardened by the
-                    experience building substantial systems and subsystems in multiple desalination pilots.
-                </p>
+        <div class="container section">
+            <div class="row align-items-center">
+                <div class="col pic-col">
+                    <img
+                        class="portfolio-pic"
+                        src="StaticImages/Desal/Desal_FinalIteration.PNG"
+                        alt="Final CAD iteration of the India commercial prototype"
+                    />
+                </div>
+                <div class="col pic-col">
+                    <img
+                        class="portfolio-pic"
+                        src="StaticImages/Desal/Desal_Frame.jpg"
+                        alt="Welded steel frame for the India prototype"
+                    />
+                </div>
+                <div class="col portfolio-text">
+                    <p>
+                        By December 13th, I had completely re-engineered the design of this system
+                        three times, considering the feedback from the engineering team in India.
+                        This design met specific size constraints and considered the mobility of
+                        each welded steel structure. As always, every nut and bolt was modeled
+                        ensuring that even the smallest details were scrutinized.
+                    </p>
+                    <p>
+                        I raced, quickly as I could, to produce a viable design. Each component of
+                        the system was assembled as fast as I could produce CAD and drawings. I
+                        would often receive photos from my coworker, Natasha, of welders working in
+                        India the moment they received a drawing.
+                    </p>
+                </div>
             </div>
         </div>
-    </div>
 
-
-
-    <div class="container" style="padding-top: 25px; padding-bottom: 25px;">
-        <div class="row align-items-center">
-            <h2>MIT, 2021-Present</h2>
-            <div class="col pic-col">
-                <img class="portfolio-pic" src="StaticImages\Desal\Arizona.png" alt="Desalination">
-            </div>
-            <div class="col portfolio-text">
-
-                <p>
-                    In 2019, I left MIT, and started a new role as a technical instructor at Boston University. You can
-                    see some of my work at BU here, in another Portfolio entry: <a href="automation.html">Teaching
-                        Principles of Automated Manufacturing</a>.
-                </p>
-
-                <p>
-                    When returned to MIT in 2021, I knew I'd be continuing my work on the desalination team. This time,
-                    I'd have a more initimate role with the scientific modeling and system design. My transition from a
-                    staff member to a student was in September 2022. <b>As a student, I've had the perfect opportunity to
-                    lean into my years of hands-on experience while improving my scientific skillset</b>. Presently, I'm
-                    working on design of large, municipal-scale desalination systems. Upon completetion of that work,
-                    which <b>wraps in September 2024</b>, I'll be eager to share it here.
-                </p>
-
-                <p>
-                    2025 Update: Forgive me - looks like this page needs an update. I'll try to get to it soon!
-                </p>
-
-
+        <div class="container section">
+            <div class="row align-items-center">
+                <div class="col pic-col">
+                    <img
+                        class="portfolio-pic"
+                        src="StaticImages/Desal/Desal_RealSystem.jpg"
+                        alt="The completed commercial prototype in India"
+                    />
+                </div>
+                <div class="col portfolio-text">
+                    <p>
+                        Just a few late nights later, the system was built in its entirety. Our
+                        <b>sponsor was thoroughly impressed</b>. After a year of exhausting work
+                        that began in the desert of Israel, I felt that this final system was a
+                        perfect showcase of everything the rest of the team and I had learned. I
+                        couldn't be more proud of this showcase.
+                    </p>
+                </div>
             </div>
         </div>
-    </div>
 
-
-
-
-    <div class="container" style="padding-top: 50px;">
-        <div class="row align-items-center">
-            <div class="col porfolio-text" style="text-align: center" ;>
-
-                <h2><a href="portfolio.html">Go Back to Portfolio</a></h2>
-
+        <div class="container section">
+            <div class="row align-items-center">
+                <div class="col portfolio-text">
+                    <p>
+                        Somehow, in this short year, I had traveled over 50% of the time. I started
+                        as a naive, young engineer fumbling a multimeter in a shipping container in
+                        Israel and ended up hardened by the experience building substantial systems
+                        and subsystems in multiple desalination pilots.
+                    </p>
+                </div>
             </div>
         </div>
-    </div>
 
+        <div class="container section">
+            <div class="row align-items-center">
+                <h2>MIT, 2021-Present</h2>
+                <div class="col pic-col">
+                    <img
+                        class="portfolio-pic"
+                        src="StaticImages/Desal/Arizona.png"
+                        alt="Desalination research at MIT"
+                    />
+                </div>
+                <div class="col portfolio-text">
+                    <p>
+                        In 2019, I left MIT, and started a new role as a technical instructor at
+                        Boston University. You can see some of my work at BU here, in another
+                        Portfolio entry:
+                        <a href="automation.html">Teaching Principles of Automated Manufacturing</a
+                        >.
+                    </p>
 
+                    <p>
+                        When I returned to MIT in 2021, I knew I'd be continuing my work on the
+                        desalination team. This time, I'd have a more intimate role with the
+                        scientific modeling and system design. My transition from a staff member to
+                        a student was in September 2022.
+                        <b
+                            >As a student, I've had the perfect opportunity to lean into my years of
+                            hands-on experience while improving my scientific skillset</b
+                        >. Presently, I'm working on design of large, municipal-scale desalination
+                        systems. Upon completion of that work, which <b>wraps in September 2024</b>,
+                        I'll be eager to share it here.
+                    </p>
 
+                    <p>
+                        2025 Update: Forgive me - looks like this page needs an update. I'll try to
+                        get to it soon!
+                    </p>
+                </div>
+            </div>
+        </div>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        <div class="container section-top">
+            <div class="row align-items-center">
+                <div class="col portfolio-text text-center">
+                    <h2><a href="portfolio.html">Go Back to Portfolio</a></h2>
+                </div>
+            </div>
+        </div>
     </body>
-
 </html>

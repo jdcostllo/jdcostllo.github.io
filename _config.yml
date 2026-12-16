@@ -1,3 +1,8 @@
-theme: jekyll-theme-minimal
-title: Octocat's homepage
-description: Bookmark this to keep an eye on my project updates!
+# GitHub Pages settings for jdcostllo.github.io
+# The site is hand-written HTML, so no theme is used.
+title: Jeffrey Costello
+description: Mechanical engineering portfolio of Jeffrey Costello.
+
+# Files in the repo that should not be published to the site
+exclude:
+  - README.md
