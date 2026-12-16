@@ -375,3 +375,123 @@ h2[id] {
   padding: 4px 20px;
   margin-top: 5px;
 }
+
+/* ---------- Catch tray: rows pinned from the tap drill chart ---------- */
+
+/* Chart rows can be clicked to pin them */
+.tap-chart tbody tr {
+  cursor: pointer;
+}
+
+.tap-chart tbody tr:hover td {
+  background-color: #FFF6D6;
+}
+
+.tap-chart tbody tr.pinned td {
+  background-color: #FFE08A;
+}
+
+.tap-chart tbody tr:focus-visible {
+  outline: 2px solid #5E81AC;
+  outline-offset: -2px;
+}
+
+.chart-hint {
+  text-align: center;
+  font-style: italic;
+  color: #4C566A;
+  margin: 8px 0 0 0;
+}
+
+/* The tray is fixed to the bottom of the window and grows up to 40% of it */
+.catch-tray {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  background-color: #EEEFF0;
+  border-top: 3px solid #C8102E;
+  box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.catch-tray-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background-color: #C8102E;
+  color: #FFFFFF;
+  padding: 4px 15px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.catch-tray-header span {
+  flex-grow: 1;
+}
+
+.catch-tray-header button {
+  background-color: #FFFFFF;
+  color: #C8102E;
+  border: none;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 2px 10px;
+}
+
+.catch-tray-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-height: 40vh;
+  overflow-y: auto;
+  padding: 10px 15px;
+}
+
+.catch-tray.collapsed .catch-tray-items {
+  display: none;
+}
+
+/* One pinned row, shown as a card of labeled values */
+.tray-card {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  background-color: #FFFFFF;
+  border: 1px solid #A9ADB2;
+  border-radius: 5px;
+  padding: 6px 30px 6px 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.tray-card.sixteenth {
+  color: #C8102E;
+}
+
+.tray-field small {
+  display: block;
+  font-size: 0.65rem;
+  font-weight: 400;
+  color: #4C566A;
+  text-transform: uppercase;
+}
+
+.tray-remove {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  border: none;
+  background: none;
+  color: #4C566A;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.tray-remove:hover {
+  color: #C8102E;
+}

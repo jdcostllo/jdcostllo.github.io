@@ -97,6 +97,10 @@
                     <span class="chart-tagline">Shop Reference</span>
                 </div>
                 <h2 class="chart-title">Inch / Metric Tap Drill Sizes &amp; Decimal Equivalents</h2>
+                <p class="chart-hint">
+                    Click any row to pin it to the catch tray at the bottom of the window. Click it
+                    again to unpin.
+                </p>
 
                 <div class="row g-3 chart-body">
                 <div class="col-lg-4">
@@ -387,5 +391,17 @@
         </div>
 
         <br />
+
+        <!-- Catch tray: rows pinned from the chart collect here (see resources.js) -->
+        <div class="catch-tray" id="catch-tray" hidden>
+            <div class="catch-tray-header">
+                <span>Catch Tray (<span id="catch-tray-count">0</span>)</span>
+                <button type="button" id="catch-tray-toggle" aria-expanded="true">Hide</button>
+                <button type="button" id="catch-tray-clear">Clear</button>
+            </div>
+            <div class="catch-tray-items" id="catch-tray-items"></div>
+        </div>
+
+        <script src="resources.js"></script>
     </body>
 </html>
