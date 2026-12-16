@@ -78,3 +78,51 @@ a {
 .site-footer {
   padding: 20px;
 }
+
+/* AI disclosure in the home page footer, kept to a narrower, centered column */
+.ai-note {
+  max-width: 75%;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Image with a caption that appears when you hover over it */
+.hover-caption {
+  position: relative;
+  display: inline-block;
+  width: 75%;
+  min-width: 300px;
+  margin: 0;
+}
+
+.hover-caption .portfolio-pic {
+  width: 100%;
+  min-width: 0;
+}
+
+.hover-caption figcaption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 8px 12px;
+  border-radius: 0 0 5px 5px;
+  background-color: rgba(46, 52, 64, 0.85);
+  color: #ECEFF4;
+  font-size: 0.9rem;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.hover-caption:hover figcaption {
+  opacity: 1;
+}
+
+/* Skills line under each project page's subtitle */
+.skills {
+  color: #4C566A;
+}
+
+.skills-label {
+  font-weight: 600;
+}
