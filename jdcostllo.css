@@ -85,3 +85,12 @@ a {
   margin-left: auto;
   margin-right: auto;
 }
+
+/* Skills line under each project page's subtitle */
+.skills {
+  color: #4C566A;
+}
+
+.skills-label {
+  font-weight: 600;
+}
