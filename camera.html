@@ -5,6 +5,24 @@
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
 
+        <!-- Search results and link previews (LinkedIn, Slack, texts) -->
+        <meta name="description" content="Using power electronics to prototype a motorized camera slide, for MIT&#x27;s power electronics course 6.2222." />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Jeffrey Costello" />
+        <meta property="og:title" content="Camera Slide | Jeffrey Costello" />
+        <meta property="og:description" content="Using power electronics to prototype a motorized camera slide, for MIT&#x27;s power electronics course 6.2222." />
+        <meta property="og:url" content="https://jdcostllo.github.io/camera.html" />
+        <meta property="og:image" content="https://jdcostllo.github.io/StaticImages/og_Preview.jpg" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="629" />
+        <meta property="og:image:alt" content="Jeffrey Costello smiling in a lab" />
+        <meta name="twitter:card" content="summary_large_image" />
+
+        <!-- Browser tab and home-screen icons -->
+        <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+        <link rel="icon" href="favicon.png" type="image/png" sizes="48x48" />
+        <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+
         <!-- Bootstrap 5.0.2 from its recommended CDN: -->
         <!-- https://getbootstrap.com/docs/5.0/getting-started/download/ -->
         <link
@@ -73,8 +91,10 @@
                     <figure class="hover-caption">
                         <img
                             class="portfolio-pic"
-                            src="StaticImages/Camera/UglyCircuit.png"
+                            src="StaticImages/Camera/UglyCircuit.jpg"
                             alt="An early, tangled breadboard power converter"
+                            width="614"
+                            height="768"
                         />
                         <figcaption>My first power converters: An absolute mess of wires desperately needing more organization.</figcaption>
                     </figure>
@@ -112,8 +132,11 @@
                     <figure class="hover-caption">
                         <img
                             class="portfolio-pic"
-                            src="StaticImages/Camera/Totem.png"
+                            src="StaticImages/Camera/Totem.jpg"
                             alt="A Totem card with MOSFETs, drivers, heat sinks and capacitors"
+                            width="614"
+                            height="768"
+                            loading="lazy"
                         />
                         <figcaption>A "totem" card, provided by the class, containing some MOSFETs and drivers, along with the requisite heat sinks and capacitors.</figcaption>
                     </figure>
@@ -137,8 +160,11 @@
                     <figure class="hover-caption">
                         <img
                             class="portfolio-pic"
-                            src="StaticImages/Camera/Delay.png"
+                            src="StaticImages/Camera/Delay.jpg"
                             alt="A delay timing circuit on a breadboard"
+                            width="614"
+                            height="768"
+                            loading="lazy"
                         />
                         <figcaption>A delay circuit for driving the Totem.</figcaption>
                     </figure>
@@ -149,6 +175,9 @@
                             class="portfolio-pic"
                             src="StaticImages/Camera/DelayOsc.png"
                             alt="Oscilloscope capture of the delay circuit showing the break period"
+                            width="1221"
+                            height="768"
+                            loading="lazy"
                         />
                         <figcaption>A timing circuit with its corresponding oscilloscope screenshot. To prevent shorts between high voltage and low voltage sides of the circuit, a small "break" period was required.</figcaption>
                     </figure>
@@ -192,6 +221,9 @@
                             class="portfolio-pic"
                             src="StaticImages/Camera/schematic.png"
                             alt="Schematic of the audio amplifier with its buck and boost power supplies"
+                            width="1005"
+                            height="768"
+                            loading="lazy"
                         />
                         <figcaption>My schematic for the audio amplifier and its buck and boost power supplies.</figcaption>
                     </figure>
@@ -200,8 +232,11 @@
                     <figure class="hover-caption">
                         <img
                             class="portfolio-pic"
-                            src="StaticImages/Camera/buckBoost.png"
+                            src="StaticImages/Camera/buckBoost.jpg"
                             alt="Buck and boost converters built on a Totem card"
+                            width="960"
+                            height="768"
+                            loading="lazy"
                         />
                         <figcaption>Buck and boost converters from one of the course exercises.</figcaption>
                     </figure>
@@ -215,8 +250,11 @@
                     <figure class="hover-caption">
                         <img
                             class="portfolio-pic"
-                            src="StaticImages/Camera/lamp.png"
+                            src="StaticImages/Camera/lamp.jpg"
                             alt="Fluorescent lamp ballast circuit"
+                            width="960"
+                            height="768"
+                            loading="lazy"
                         />
                         <figcaption>The fluorescent lamp ballast.</figcaption>
                     </figure>
@@ -227,6 +265,9 @@
                             class="portfolio-pic"
                             src="StaticImages/Camera/code.png"
                             alt="MATLAB code for a lab calculation"
+                            width="1132"
+                            height="768"
+                            loading="lazy"
                         />
                         <figcaption>MATLAB I wrote for one of the lab calculations.</figcaption>
                     </figure>
@@ -240,8 +281,11 @@
                     <figure class="hover-caption">
                         <img
                             class="portfolio-pic"
-                            src="StaticImages/Camera/MotorDrive.png"
+                            src="StaticImages/Camera/MotorDrive.jpg"
                             alt="Testing a circuit at the lab bench with an oscilloscope"
+                            width="960"
+                            height="768"
+                            loading="lazy"
                         />
                         <figcaption>Testing the motor controller at my lab bench.</figcaption>
                     </figure>
@@ -250,8 +294,11 @@
                     <figure class="hover-caption">
                         <img
                             class="portfolio-pic"
-                            src="StaticImages/Camera/barkingDog.png"
+                            src="StaticImages/Camera/barkingDog.jpg"
                             alt="A hand-built brushed DC motor"
+                            width="614"
+                            height="768"
+                            loading="lazy"
                         />
                         <figcaption>A hand-built brushed DC motor.</figcaption>
                     </figure>
@@ -265,8 +312,11 @@
                     <figure class="hover-caption">
                         <img
                             class="portfolio-pic"
-                            src="StaticImages/Camera/Camera_Final.png"
+                            src="StaticImages/Camera/Camera_Final.jpg"
                             alt="The finished camera slide: an aluminum extrusion with 3D printed end caps"
+                            width="960"
+                            height="768"
+                            loading="lazy"
                         />
                         <figcaption>The camera slide: an aluminum extrusion with 3D printed end caps.</figcaption>
                     </figure>
