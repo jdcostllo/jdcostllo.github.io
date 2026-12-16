@@ -78,3 +78,10 @@ a {
 .site-footer {
   padding: 20px;
 }
+
+/* AI disclosure in the home page footer, kept to a narrower, centered column */
+.ai-note {
+  max-width: 75%;
+  margin-left: auto;
+  margin-right: auto;
+}
