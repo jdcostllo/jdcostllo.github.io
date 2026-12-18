@@ -191,10 +191,21 @@ h2[id] {
 }
 
 /* AI disclosure in the home page footer, kept to a narrower, centered column */
+/* The home page's AI disclosure: an .ai-disclaimer box, centered in the
+   footer with its text left-aligned like the Tech Resources notice */
 .ai-note {
   max-width: 75%;
+  margin-top: 20px;
   margin-left: auto;
   margin-right: auto;
+  text-align: left;
+}
+
+/* On phones, let the disclosure box use the full width */
+@media (max-width: 576px) {
+  .ai-note {
+    max-width: 100%;
+  }
 }
 
 /* Image with a caption that appears when you hover over it */
@@ -236,4 +247,329 @@ h2[id] {
 
 .skills-label {
   font-weight: 600;
+}
+
+/* ---------- Technical Resources page ---------- */
+
+/* AI-generated content disclaimer, shown at the very top of the page */
+.ai-disclaimer {
+  border: 1px solid #D8DEE9;
+  border-left: 5px solid #4C566A;
+  border-radius: 5px;
+  background-color: #ECEFF4;
+  padding: 12px 16px;
+  margin-bottom: 25px;
+}
+
+/* The Tech Resources notice collapses to its headline; click to open it */
+details.ai-disclaimer {
+  padding: 8px 16px;
+}
+
+details.ai-disclaimer summary {
+  cursor: pointer;
+}
+
+details.ai-disclaimer p {
+  margin: 8px 0 4px 0;
+}
+
+.ai-more {
+  margin-left: 6px;
+  color: #5E81AC;
+  text-decoration: underline;
+}
+
+details[open] .ai-more {
+  display: none;
+}
+
+/* Tap drill chart, styled after a classic red-and-gray machine-shop wall chart */
+.chart-sheet {
+  background-color: #EEEFF0;
+  border: 2px solid #C8102E;
+  border-radius: 5px;
+  box-shadow: 2px 2px 4px #000000;
+  overflow: hidden;
+  scroll-margin-top: 20px;
+}
+
+/* On computer screens, shrink the whole chart by 20% - narrower and with
+   smaller type, keeping its proportions - so more rows fit in the window.
+   Its text is sized in em, so everything scales from this one font size.
+   It stays at least 900px wide so tap sizes don't wrap onto two lines. */
+@media (min-width: 992px) {
+  .chart-sheet {
+    font-size: 0.8rem;
+    max-width: max(80%, 900px);
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+.chart-banner {
+  background-color: #C8102E;
+  color: #FFFFFF;
+  text-align: right;
+  padding: 8px 20px;
+}
+
+.chart-tagline {
+  font-size: 1.1em;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.chart-title {
+  font-weight: 900;
+  text-transform: uppercase;
+  text-align: center;
+  font-size: 1.6em;
+  padding: 12px 10px;
+  margin: 0;
+  border-bottom: 2px solid #C8102E;
+}
+
+.chart-body {
+  padding: 15px 20px 0 20px;
+}
+
+.chart-subtitle {
+  background-color: #C8102E;
+  color: #FFFFFF;
+  font-size: 1em;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-align: center;
+  padding: 4px;
+  margin: 0;
+}
+
+/* The chart tables: bold figures that line up, gray column headers */
+.tap-chart {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: #FFFFFF;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 15px;
+}
+
+.tap-chart th {
+  background-color: #C9CCD0;
+  font-size: 0.7em;
+  text-transform: uppercase;
+  text-align: center;
+  padding: 4px 2px;
+  border: 1px solid #A9ADB2;
+}
+
+.tap-chart td {
+  padding: 1px 6px;
+  border-left: 1px solid #C9CCD0;
+  border-right: 1px solid #C9CCD0;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Fractional drills are shaded and sixteenths are red, like the wall chart */
+.tap-chart tr.fraction td {
+  background-color: #F2F3F4;
+  border-top: 1px solid #C9CCD0;
+}
+
+.tap-chart tr.sixteenth td {
+  color: #C8102E;
+  background-color: #F2F3F4;
+  border-top: 1px solid #C9CCD0;
+}
+
+/* The last column (tap sizes, closest drill) may wrap onto two lines */
+.tap-chart td:last-child {
+  white-space: normal;
+}
+
+/* On phones, tighten the chart so every column fits */
+@media (max-width: 576px) {
+  .chart-body {
+    padding: 10px 8px 0 8px;
+  }
+
+  .tap-chart {
+    font-size: 0.85em;
+  }
+
+  .tap-chart td {
+    padding: 1px 3px;
+  }
+}
+
+.chart-red {
+  color: #C8102E;
+  font-weight: 700;
+}
+
+.chart-notes {
+  background-color: #FFFFFF;
+  padding: 10px 10px 10px 30px;
+  margin-bottom: 15px;
+}
+
+.chart-footer {
+  background-color: #C8102E;
+  color: #FFFFFF;
+  font-size: 0.85em;
+  padding: 4px 20px;
+  margin-top: 5px;
+}
+
+/* ---------- Catch tray: rows pinned from the tap drill chart ---------- */
+
+/* Chart rows can be clicked to pin them */
+.tap-chart tbody tr {
+  cursor: pointer;
+}
+
+.tap-chart tbody tr:hover td {
+  background-color: #FFF6D6;
+}
+
+.tap-chart tbody tr.pinned td {
+  background-color: #FFE08A;
+}
+
+/* A small pushpin in each row's top-left corner: it appears tilted when you
+   hover over a row, to show the row can be pinned, and stands upright once the
+   row is pinned. The pin is a tiny SVG drawing (red head, gray needle). */
+.tap-chart tbody td:first-child {
+  position: relative;
+  padding-left: 16px; /* room for the pin, so it never covers the drill size */
+}
+
+.tap-chart tbody td:first-child::before {
+  content: "";
+  position: absolute;
+  top: 1px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 9.5V15.5' stroke='%234C566A' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M4.5 0.8H11.5V3.2H10.5L11 7.6H5L5.5 3.2H4.5Z' fill='%23C8102E'/%3E%3Crect x='2.8' y='7.6' width='10.4' height='2' rx='0.6' fill='%23C8102E'/%3E%3C/svg%3E") no-repeat center / contain;
+  opacity: 0;
+  transform: rotate(45deg);
+  transition: opacity 0.15s, transform 0.15s;
+}
+
+.tap-chart tbody tr:hover td:first-child::before,
+.tap-chart tbody tr:focus-visible td:first-child::before {
+  opacity: 0.8;
+}
+
+.tap-chart tbody tr.pinned td:first-child::before {
+  opacity: 1;
+  transform: rotate(0deg);
+}
+
+.tap-chart tbody tr:focus-visible {
+  outline: 2px solid #5E81AC;
+  outline-offset: -2px;
+}
+
+.chart-hint {
+  text-align: center;
+  font-style: italic;
+  color: #4C566A;
+  margin: 8px 0 0 0;
+}
+
+/* The tray is fixed to the bottom of the window and grows up to 40% of it */
+.catch-tray {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  background-color: #EEEFF0;
+  border-top: 3px solid #C8102E;
+  box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.catch-tray-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background-color: #C8102E;
+  color: #FFFFFF;
+  padding: 4px 15px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.catch-tray-header span {
+  flex-grow: 1;
+}
+
+.catch-tray-header button {
+  background-color: #FFFFFF;
+  color: #C8102E;
+  border: none;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 2px 10px;
+}
+
+.catch-tray-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-height: 40vh;
+  overflow-y: auto;
+  padding: 10px 15px;
+}
+
+.catch-tray.collapsed .catch-tray-items {
+  display: none;
+}
+
+/* One pinned row, shown as a card of labeled values */
+.tray-card {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  background-color: #FFFFFF;
+  border: 1px solid #A9ADB2;
+  border-radius: 5px;
+  padding: 6px 30px 6px 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.tray-card.sixteenth {
+  color: #C8102E;
+}
+
+.tray-field small {
+  display: block;
+  font-size: 0.65rem;
+  font-weight: 400;
+  color: #4C566A;
+  text-transform: uppercase;
+}
+
+.tray-remove {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  border: none;
+  background: none;
+  color: #4C566A;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.tray-remove:hover {
+  color: #C8102E;
 }
