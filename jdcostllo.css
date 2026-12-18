@@ -260,6 +260,19 @@ h2[id] {
   scroll-margin-top: 20px;
 }
 
+/* On computer screens, shrink the whole chart by 20% - narrower and with
+   smaller type, keeping its proportions - so more rows fit in the window.
+   Its text is sized in em, so everything scales from this one font size.
+   It stays at least 900px wide so tap sizes don't wrap onto two lines. */
+@media (min-width: 992px) {
+  .chart-sheet {
+    font-size: 0.8rem;
+    max-width: max(80%, 900px);
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
 .chart-banner {
   background-color: #C8102E;
   color: #FFFFFF;
@@ -268,7 +281,7 @@ h2[id] {
 }
 
 .chart-tagline {
-  font-size: 1.1rem;
+  font-size: 1.1em;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -277,7 +290,7 @@ h2[id] {
   font-weight: 900;
   text-transform: uppercase;
   text-align: center;
-  font-size: 1.6rem;
+  font-size: 1.6em;
   padding: 12px 10px;
   margin: 0;
   border-bottom: 2px solid #C8102E;
@@ -290,7 +303,7 @@ h2[id] {
 .chart-subtitle {
   background-color: #C8102E;
   color: #FFFFFF;
-  font-size: 1rem;
+  font-size: 1em;
   font-weight: 700;
   text-transform: uppercase;
   text-align: center;
@@ -310,7 +323,7 @@ h2[id] {
 
 .tap-chart th {
   background-color: #C9CCD0;
-  font-size: 0.7rem;
+  font-size: 0.7em;
   text-transform: uppercase;
   text-align: center;
   padding: 4px 2px;
@@ -349,7 +362,7 @@ h2[id] {
   }
 
   .tap-chart {
-    font-size: 0.85rem;
+    font-size: 0.85em;
   }
 
   .tap-chart td {
@@ -371,7 +384,7 @@ h2[id] {
 .chart-footer {
   background-color: #C8102E;
   color: #FFFFFF;
-  font-size: 0.85rem;
+  font-size: 0.85em;
   padding: 4px 20px;
   margin-top: 5px;
 }
