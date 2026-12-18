@@ -415,6 +415,37 @@ h2[id] {
   background-color: #FFE08A;
 }
 
+/* A small pushpin in each row's top-left corner: it appears tilted when you
+   hover over a row, to show the row can be pinned, and stands upright once the
+   row is pinned. The pin is a tiny SVG drawing (red head, gray needle). */
+.tap-chart tbody td:first-child {
+  position: relative;
+  padding-left: 16px; /* room for the pin, so it never covers the drill size */
+}
+
+.tap-chart tbody td:first-child::before {
+  content: "";
+  position: absolute;
+  top: 1px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 9.5V15.5' stroke='%234C566A' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M4.5 0.8H11.5V3.2H10.5L11 7.6H5L5.5 3.2H4.5Z' fill='%23C8102E'/%3E%3Crect x='2.8' y='7.6' width='10.4' height='2' rx='0.6' fill='%23C8102E'/%3E%3C/svg%3E") no-repeat center / contain;
+  opacity: 0;
+  transform: rotate(45deg);
+  transition: opacity 0.15s, transform 0.15s;
+}
+
+.tap-chart tbody tr:hover td:first-child::before,
+.tap-chart tbody tr:focus-visible td:first-child::before {
+  opacity: 0.8;
+}
+
+.tap-chart tbody tr.pinned td:first-child::before {
+  opacity: 1;
+  transform: rotate(0deg);
+}
+
 .tap-chart tbody tr:focus-visible {
   outline: 2px solid #5E81AC;
   outline-offset: -2px;
