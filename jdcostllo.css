@@ -191,10 +191,21 @@ h2[id] {
 }
 
 /* AI disclosure in the home page footer, kept to a narrower, centered column */
+/* The home page's AI disclosure: an .ai-disclaimer box, centered in the
+   footer with its text left-aligned like the Tech Resources notice */
 .ai-note {
   max-width: 75%;
+  margin-top: 20px;
   margin-left: auto;
   margin-right: auto;
+  text-align: left;
+}
+
+/* On phones, let the disclosure box use the full width */
+@media (max-width: 576px) {
+  .ai-note {
+    max-width: 100%;
+  }
 }
 
 /* Image with a caption that appears when you hover over it */
@@ -243,9 +254,9 @@ h2[id] {
 /* AI-generated content disclaimer, shown at the very top of the page */
 .ai-disclaimer {
   border: 1px solid #D8DEE9;
-  border-left: 5px solid #C8102E;
+  border-left: 5px solid #4C566A;
   border-radius: 5px;
-  background-color: #FDF3F4;
+  background-color: #ECEFF4;
   padding: 12px 16px;
   margin-bottom: 25px;
 }
