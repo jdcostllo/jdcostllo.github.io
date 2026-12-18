@@ -261,6 +261,29 @@ h2[id] {
   margin-bottom: 25px;
 }
 
+/* The Tech Resources notice collapses to its headline; click to open it */
+details.ai-disclaimer {
+  padding: 8px 16px;
+}
+
+details.ai-disclaimer summary {
+  cursor: pointer;
+}
+
+details.ai-disclaimer p {
+  margin: 8px 0 4px 0;
+}
+
+.ai-more {
+  margin-left: 6px;
+  color: #5E81AC;
+  text-decoration: underline;
+}
+
+details[open] .ai-more {
+  display: none;
+}
+
 /* Tap drill chart, styled after a classic red-and-gray machine-shop wall chart */
 .chart-sheet {
   background-color: #EEEFF0;
