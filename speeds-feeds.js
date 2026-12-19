@@ -160,6 +160,7 @@ function calculate(v) {
   out.vc = v.vc;
   if (v.maxRpm > 0 && out.rpm > v.maxRpm) {
     out.rpm = v.maxRpm;
+    out.limited = true;
     out.vc = (out.rpm * Math.PI * v.d) / 1000; // the speed you actually get
     out.notes.push(
       "Limited by the machine's max RPM, so the cutting speed drops to " +
@@ -199,10 +200,11 @@ function calculate(v) {
   return out;
 }
 
-// One result box. "key" boxes are the numbers you set on the machine.
-function resultBox(label, value, unit, key) {
+// One result box. "kind" is "key" for the numbers you set on the machine, or
+// "limited" for the cutting speed you get when the max RPM caps the spindle.
+function resultBox(label, value, unit, kind) {
   const box = document.createElement("div");
-  box.className = "calc-result" + (key ? " key" : "");
+  box.className = "calc-result" + (kind ? " " + kind : "");
   const small = document.createElement("small");
   small.textContent = label;
   const strong = document.createElement("strong");
@@ -226,8 +228,8 @@ function update() {
   const boxes = [];
 
   if (!out) {
-    boxes.push(resultBox("Spindle speed", "-", "RPM", true));
-    boxes.push(resultBox("Feed rate", "-", L.feedRate, true));
+    boxes.push(resultBox("Spindle speed", "-", "RPM", "key"));
+    boxes.push(resultBox("Feed rate", "-", L.feedRate, "key"));
     warning.hidden = false;
     warning.textContent = "Enter a cutting speed, diameter and feed to see results.";
     results.replaceChildren.apply(results, boxes);
@@ -239,10 +241,10 @@ function update() {
     return isFinite(value) ? formatted(fromMetric(quantity, value), decimals) : "-";
   };
 
-  boxes.push(resultBox("Spindle speed", formatted(out.rpm, 0), "RPM", true));
+  boxes.push(resultBox("Spindle speed", formatted(out.rpm, 0), "RPM", "key"));
   boxes.push(
     resultBox(mode === "drilling" ? "Feed rate (plunge)" : "Feed rate",
-      show("length", out.feedRate, metric ? 0 : 2), L.feedRate, true)
+      show("length", out.feedRate, metric ? 0 : 2), L.feedRate, "key")
   );
   // Removal rate: mm³ -> in³ is a cube of 25.4, and cm³ -> in³ is 16.387
   boxes.push(
@@ -265,7 +267,13 @@ function update() {
       resultBox("Finished diameter",
         out.finishDia > 0 ? show("length", out.finishDia, metric ? 2 : 3) : "-", L.length)
     );
-  } else {
+  }
+
+  // Drilling always shows the cutting speed; milling and turning show it only
+  // when the max RPM lowers it from what was entered
+  if (out.limited) {
+    boxes.push(resultBox("Actual cutting speed", show("speed", out.vc, 0), L.speed, "limited"));
+  } else if (mode === "drilling") {
     boxes.push(resultBox("Cutting speed", show("speed", out.vc, 0), L.speed));
   }
 

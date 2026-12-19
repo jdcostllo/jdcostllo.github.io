@@ -271,3 +271,10 @@
     display: none;
   }
 }
+
+/* The cutting speed you actually get when the max RPM caps the spindle,
+   in the same orange as the warning note */
+.calc-result.limited {
+  border-left-color: #D08770;
+  background-color: #FFF4E5;
+}
