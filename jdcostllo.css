@@ -29,6 +29,12 @@ img {
   padding-top: 50px;
 }
 
+/* Tech Resources pages: less space under the navbar and between the intro
+   and the first card (pair with .section-top) */
+.section-top.section-snug {
+  padding-top: 20px;
+}
+
 /* A standard block of images and text within a page */
 .section {
   padding-top: 25px;
