@@ -1,0 +1,573 @@
+/* Styles used only by the speeds and feeds calculator (speeds-feeds.html).
+   The red-and-gray "wall chart" look (.chart-sheet, .chart-banner,
+   .chart-subtitle, .chart-notes, .chart-footer) comes from jdcostllo.css. */
+
+.calc-back {
+  margin-bottom: 4px;
+}
+
+/* Slightly larger type than the tap drill chart, so the inputs are easy to use */
+@media (min-width: 992px) {
+  .calc-sheet {
+    font-size: 0.9rem;
+    max-width: 1100px;
+  }
+}
+
+/* ---------- Operation tabs and the inch / metric switch ---------- */
+
+.calc-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 20px 0 20px;
+}
+
+.calc-tabs,
+.calc-units {
+  display: flex;
+  border: 2px solid #C8102E;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.calc-tabs button,
+.calc-units button {
+  background-color: #FFFFFF;
+  color: #C8102E;
+  border: none;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 6px 16px;
+}
+
+.calc-tabs button + button,
+.calc-units button + button {
+  border-left: 2px solid #C8102E;
+}
+
+.calc-tabs button[aria-selected="true"],
+.calc-units button[aria-checked="true"] {
+  background-color: #C8102E;
+  color: #FFFFFF;
+}
+
+.calc-tabs button:focus-visible,
+.calc-units button:focus-visible,
+.calc-button:focus-visible {
+  outline: 3px solid #5E81AC;
+  outline-offset: 2px;
+}
+
+/* ---------- Inputs ---------- */
+
+.calc-panel {
+  background-color: #FFFFFF;
+  padding: 12px;
+  margin-bottom: 15px;
+}
+
+.calc-form label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  padding: 5px 0;
+  border-bottom: 1px solid #E5E7EA;
+}
+
+.calc-form label small {
+  font-weight: 400;
+  color: #6C7178;
+}
+
+.calc-form select,
+.calc-input {
+  flex: 0 0 52%;
+  max-width: 52%;
+}
+
+.calc-form select {
+  border: 1px solid #A9ADB2;
+  border-radius: 3px;
+  padding: 3px 4px;
+}
+
+/* A number box with its unit tucked on the right */
+.calc-input {
+  display: flex;
+  border: 1px solid #A9ADB2;
+  border-radius: 3px;
+  overflow: hidden;
+  background-color: #FFFFFF;
+}
+
+.calc-input:focus-within {
+  border-color: #C8102E;
+  box-shadow: 0 0 0 2px rgba(200, 16, 46, 0.2);
+}
+
+.calc-input input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: none;
+  outline: none;
+  padding: 3px 6px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.calc-input .unit {
+  flex: 0 0 auto;
+  background-color: #EEEFF0;
+  color: #4C566A;
+  font-weight: 400;
+  font-size: 0.85em;
+  padding: 3px 6px;
+  border-left: 1px solid #C9CCD0;
+  min-width: 4.2em;
+  text-align: center;
+}
+
+.calc-button {
+  background-color: #C8102E;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 5px;
+  font-weight: 700;
+  padding: 6px 14px;
+}
+
+.calc-button:hover {
+  background-color: #A00D25;
+}
+
+#calc-suggest {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.calc-small {
+  font-size: 0.85em;
+  color: #4C566A;
+  margin: 8px 0 0 0;
+}
+
+/* ---------- Results ---------- */
+
+.calc-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  background-color: #FFFFFF;
+  padding: 12px;
+  margin-bottom: 15px;
+}
+
+.calc-result {
+  border: 1px solid #C9CCD0;
+  border-left: 4px solid #4C566A;
+  padding: 6px 10px;
+}
+
+/* The two numbers you set on the machine get the red edge */
+.calc-result.key {
+  border-left-color: #C8102E;
+}
+
+.calc-result small {
+  display: block;
+  font-size: 0.75em;
+  text-transform: uppercase;
+  color: #4C566A;
+}
+
+.calc-result strong {
+  font-size: 1.35em;
+  font-variant-numeric: tabular-nums;
+}
+
+.calc-result.key strong {
+  color: #C8102E;
+}
+
+.calc-result span {
+  font-size: 0.85em;
+  color: #4C566A;
+  margin-left: 3px;
+}
+
+.calc-warning {
+  background-color: #FFF4E5;
+  border-left: 4px solid #D08770;
+  padding: 6px 10px;
+  margin: -8px 0 15px 0;
+}
+
+/* ---------- Visualizer ---------- */
+
+.calc-viz {
+  background-color: #FFFFFF;
+  padding: 12px;
+  margin-bottom: 15px;
+}
+
+#calc-canvas {
+  display: block;
+  width: 100%;
+  height: 320px;
+  border-radius: 4px;
+  background-color: #2E3440;
+  cursor: grab;
+  touch-action: none; /* the canvas handles its own dragging and pinching */
+}
+
+#calc-canvas.dragging {
+  cursor: grabbing;
+}
+
+#calc-canvas:focus-visible {
+  outline: 3px solid #5E81AC;
+  outline-offset: 2px;
+}
+
+.calc-viz-hint {
+  margin: 4px 0 0 0;
+}
+
+/* ---------- View controls above the canvas ---------- */
+
+.calc-viz-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.calc-tool {
+  background-color: #FFFFFF;
+  color: #C8102E;
+  border: 2px solid #C8102E;
+  border-radius: 5px;
+  font-weight: 700;
+  padding: 2px 10px;
+  min-width: 2.2em;
+}
+
+.calc-tool:hover,
+.calc-tool[aria-expanded="true"] {
+  background-color: #C8102E;
+  color: #FFFFFF;
+}
+
+.calc-tool:focus-visible {
+  outline: 3px solid #5E81AC;
+  outline-offset: 2px;
+}
+
+.calc-viz-zoom {
+  font-size: 0.85em;
+  color: #4C566A;
+  font-variant-numeric: tabular-nums;
+  margin-right: auto; /* pushes Calibrate to the right */
+}
+
+/* The calibration panel: a red bar for each axis to match against a ruler */
+.calc-calibrate,
+.calc-debug {
+  border: 1px dashed #A9ADB2;
+  border-radius: 4px;
+  padding: 10px;
+  margin-bottom: 8px;
+}
+
+.calc-calibrate .calc-small,
+.calc-debug .calc-small {
+  margin: 0;
+}
+
+.calc-cal-title {
+  font-size: 0.85em;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #C8102E;
+  margin: 12px 0 4px 0;
+}
+
+.calc-cal-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+
+.calc-cal-row label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85em;
+  font-weight: 700;
+}
+
+.calc-cal-row .calc-input {
+  flex: 0 0 8em;
+  max-width: 8em;
+}
+
+.calc-cal-row .calc-input .unit {
+  min-width: 0;
+}
+
+/* The across bar can be wider than the panel; it scrolls rather than squeezes */
+.calc-cal-across {
+  overflow-x: auto;
+  padding: 10px 0 4px 0;
+}
+
+.calc-cal-down {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding-top: 8px;
+}
+
+/* A bar with a short tick across each end, like a dimension line */
+.calc-cal-bar {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.calc-cal-bar.across {
+  height: 0;
+  border-top: 3px solid #C8102E;
+  margin: 8px 0;
+}
+
+.calc-cal-bar.down {
+  width: 0;
+  border-left: 3px solid #C8102E;
+  margin: 0 8px;
+}
+
+.calc-cal-bar::before,
+.calc-cal-bar::after {
+  content: "";
+  position: absolute;
+  background-color: #C8102E;
+}
+
+.calc-cal-bar.across::before,
+.calc-cal-bar.across::after {
+  top: -10px;
+  width: 1px;
+  height: 17px;
+}
+
+.calc-cal-bar.across::before {
+  left: 0;
+}
+
+.calc-cal-bar.across::after {
+  right: 0;
+}
+
+.calc-cal-bar.down::before,
+.calc-cal-bar.down::after {
+  left: -10px;
+  height: 1px;
+  width: 17px;
+}
+
+.calc-cal-bar.down::before {
+  top: 0;
+}
+
+.calc-cal-bar.down::after {
+  bottom: 0;
+}
+
+.calc-cal-slider {
+  display: block;
+  width: 100%;
+  accent-color: #C8102E;
+}
+
+/* The down slider stands upright; drag it down to make the bar longer */
+.calc-cal-slider.vertical {
+  writing-mode: vertical-lr;
+  width: auto;
+  height: 220px;
+}
+
+.calc-calibrate-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.calc-calibrate-row .calc-small {
+  margin-right: auto;
+}
+
+/* Debug mode's table of defaults, and the text to copy */
+.calc-debug {
+  border-color: #5E81AC;
+  background-color: #F4F7FB;
+}
+
+.calc-debug-table {
+  width: 100%;
+  font-size: 0.85em;
+  margin-top: 8px;
+}
+
+.calc-debug-table th {
+  text-align: left;
+  font-weight: 700;
+}
+
+.calc-debug-table input {
+  width: 6em;
+}
+
+.calc-debug-table .this-screen td {
+  font-weight: 700;
+  color: #C8102E;
+}
+
+.calc-debug-out {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  font-family: monospace;
+  font-size: 0.8em;
+}
+
+/* ---------- Playback controls under the canvas ---------- */
+
+.calc-viz-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+#viz-pause {
+  flex: 0 0 5.5em;
+}
+
+/* The slider with its scale bar stacked on top, the same width */
+.calc-slider {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.calc-slider canvas {
+  display: block;
+  width: 100%;
+  height: 40px;
+}
+
+.calc-slider input {
+  display: block;
+  width: 100%;
+  margin: 0;
+  accent-color: #C8102E;
+}
+
+/* The typed-in percent box, narrower than the boxes in the form */
+#viz-percent-box {
+  flex: 0 0 6.5em;
+  max-width: 6.5em;
+  align-self: flex-end;
+}
+
+#viz-percent-box .unit {
+  min-width: 0;
+}
+
+/* On phones, tighten the toolbar and shorten the visualizer */
+@media (max-width: 576px) {
+  .calc-toolbar {
+    padding: 10px 8px 0 8px;
+  }
+
+  .calc-tabs button,
+  .calc-units button {
+    padding: 6px 10px;
+  }
+
+  #calc-canvas {
+    height: 260px;
+  }
+
+  /* Pause and the percent box share a row, with the slider full width below */
+  .calc-viz-controls {
+    flex-wrap: wrap;
+  }
+
+  .calc-slider {
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  #viz-percent-box {
+    align-self: center;
+    margin-left: auto;
+  }
+}
+
+/* The cutting speed you actually get when the max RPM caps the spindle,
+   in the same orange as the warning note */
+.calc-result.limited {
+  border-left-color: #D08770;
+  background-color: #FFF4E5;
+}
+
+/* A pointing hand over the arrow that leads to the cut */
+#calc-canvas.over-arrow {
+  cursor: pointer;
+}
+
+/* ---------- Formulas & Notes: collapsed to its heading bar ---------- */
+
+.calc-notes {
+  margin-bottom: 15px;
+}
+
+.calc-notes summary {
+  cursor: pointer;
+  list-style: none; /* hide the browser's own triangle... */
+}
+
+.calc-notes summary::-webkit-details-marker {
+  display: none; /* ...including Safari's */
+}
+
+/* ...and draw a white one that turns when it opens */
+.calc-notes summary::before {
+  content: "\25B6";
+  display: inline-block;
+  font-size: 0.7em;
+  margin-right: 8px;
+  transition: transform 0.15s;
+}
+
+.calc-notes[open] summary::before {
+  transform: rotate(90deg);
+}
+
+.calc-notes summary:focus-visible {
+  outline: 3px solid #5E81AC;
+  outline-offset: 2px;
+}
+
+.calc-notes .chart-notes {
+  margin-bottom: 0;
+}
