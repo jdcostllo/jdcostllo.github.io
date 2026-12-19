@@ -98,8 +98,9 @@
                 Make <a href="https://gridfinity.xyz">Gridfinity</a> bins and baseplates to fit
                 your drawers. Set the size and options, turn the model around in the preview, and
                 download an STL that's ready to slice. Like a design? Add it to the catch tray at the
-                bottom of the window, and click it later to bring it back. Everything runs in your
-                browser - nothing is uploaded.
+                bottom of the window, and click it later to bring it back. Save Tray keeps the whole
+                tray as a text file; drop that file on this page to bring the tray back. Everything
+                runs in your browser - nothing is uploaded.
             </p>
         </div>
 
@@ -215,6 +216,8 @@
                         <!-- Keep this design: pin it to the catch tray (see gridfinity-tray.js) -->
                         <div class="calc-actions gf-actions">
                             <button type="button" class="calc-button" id="gf-pin"><span class="pin-icon" aria-hidden="true"></span>Add to Catch Tray</button>
+                            <button type="button" class="calc-tool" id="gf-tray-load" title="Load a tray file saved with Save Tray (or drop it on the page)">Load Tray File</button>
+                            <input type="file" id="gf-tray-file" accept=".txt,text/plain" hidden />
                             <span class="calc-small" id="gf-pin-status" aria-live="polite"></span>
                         </div>
                         <p class="calc-small">Drag to turn the model, right-drag or shift-drag (two fingers on a phone) to pan, and scroll or pinch to zoom. The home button puts the view back. Grid lines are 42 mm apart.</p>
@@ -263,7 +266,8 @@
         <div class="catch-tray" id="catch-tray" hidden>
             <div class="catch-tray-header">
                 <span>Catch Tray (<span id="catch-tray-count">0</span>)</span>
-                <button type="button" id="catch-tray-download" title="Download an STL for every pinned design">Download</button>
+                <button type="button" id="catch-tray-download" title="Download an STL for every pinned design">Download STL(s)</button>
+                <button type="button" id="catch-tray-save" title="Save the whole tray as a text file you can load again later">Save Tray</button>
                 <button type="button" id="catch-tray-toggle" aria-expanded="true">Hide</button>
                 <button type="button" id="catch-tray-clear">Clear</button>
             </div>
@@ -274,6 +278,9 @@
                 <button type="button" class="tray-scroll down" id="catch-tray-down" aria-label="Scroll the tray down" hidden></button>
             </div>
         </div>
+
+        <!-- Shown while a file is dragged over the page -->
+        <div class="gf-drop" id="gf-drop" hidden>Drop a tray file to load it</div>
 
         <!-- The geometry, then the generator and its viewer, then the catch tray -->
         <script src="gridfinity-geometry.js"></script>

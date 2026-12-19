@@ -8,7 +8,13 @@
 // tray.
 //
 // Each card's arrow downloads that design as an STL, and the tray's Download
-// button downloads an STL for every pinned design.
+// STL(s) button downloads an STL for every pinned design.
+//
+// Save Tray writes the whole tray to a .txt file: a few readable # lines,
+// then the designs as JSON. Load Tray File, or dropping that file anywhere on
+// the page, brings the tray back. The file is only ever read as data: it is
+// parsed with JSON.parse (never run), each value is checked against the
+// form's own fields and limits, and anything unknown is dropped.
 //
 // Loaded after gridfinity-geometry.js and gridfinity.js. It reads and fills
 // the form by itself, and sends the form an "input" event so gridfinity.js
@@ -29,6 +35,10 @@
   const trayDown = document.getElementById("catch-tray-down");
   const pinButton = document.getElementById("gf-pin");
   const pinStatus = document.getElementById("gf-pin-status");
+  const traySave = document.getElementById("catch-tray-save");
+  const loadButton = document.getElementById("gf-tray-load");
+  const fileInput = document.getElementById("gf-tray-file");
+  const dropZone = document.getElementById("gf-drop");
 
   // ---------- Capturing a design ----------
   //
@@ -390,6 +400,174 @@
 
   trayDownload.addEventListener("click", function () {
     if (pins.length) downloadAll(pins);
+  });
+
+  // ---------- Tray file: save and load ----------
+
+  const FILE_FORMAT = "gridfinity-catch-tray";
+  const MAX_FILE_BYTES = 1024 * 1024;
+  const MAX_DESIGNS = 200;
+
+  function saveTrayFile() {
+    const lines = [
+      "# Gridfinity catch tray - https://jdcostllo.github.io/gridfinity.html",
+      "# Saved " + new Date().toLocaleString(),
+      "# To load it, drop this file on the generator page or use Load Tray File.",
+      "#",
+    ];
+    pins.forEach(function (design, i) {
+      lines.push("# " + (i + 1) + ". " + cardFields(design).map(function (f) {
+        return f.label + " " + f.value;
+      }).join(", "));
+    });
+    lines.push("");
+    lines.push(JSON.stringify({
+      format: FILE_FORMAT,
+      version: 1,
+      designs: pins.map(function (design) {
+        return { values: design.values, saved: design.saved };
+      }),
+    }, null, 2));
+    lines.push("");
+
+    const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "gridfinity-tray-" + new Date().toISOString().slice(0, 10) + ".txt";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(function () {
+      URL.revokeObjectURL(link.href);
+    }, 1000);
+  }
+
+  // Rebuild one design from untrusted values: only the form's own fields,
+  // only allowed choices, numbers kept inside each field's min and max. A
+  // missing or bad value falls back to the field's default.
+  function cleanDesign(raw) {
+    if (!raw || typeof raw !== "object" || !raw.values || typeof raw.values !== "object") return null;
+    const values = {};
+    form.querySelectorAll("input, select").forEach(function (el) {
+      if (!el.name) return;
+      const v = raw.values[el.name];
+      if (el.type === "checkbox") {
+        values[el.name] = typeof v === "boolean" ? v : el.defaultChecked;
+      } else if (el.type === "number") {
+        const def = parseFloat(el.defaultValue);
+        let n = typeof v === "number" && isFinite(v) ? v : def;
+        if (el.min !== "") n = Math.max(parseFloat(el.min), n);
+        if (el.max !== "") n = Math.min(parseFloat(el.max), n);
+        values[el.name] = n;
+      } else if (el.tagName === "SELECT") {
+        const options = Array.from(el.options);
+        const ok = options.some(function (o) { return o.value === v; });
+        const def = options.find(function (o) { return o.defaultSelected; }) || options[0];
+        values[el.name] = ok ? v : def.value;
+      }
+    });
+    const saved = typeof raw.saved === "string" && !isNaN(Date.parse(raw.saved))
+      ? raw.saved : new Date().toISOString();
+    return { values: values, saved: saved };
+  }
+
+  // Lines starting with # are notes for people; the rest is JSON
+  function parseTrayFile(text) {
+    const json = text.split(/\r?\n/).filter(function (line) {
+      return line.trim().charAt(0) !== "#";
+    }).join("\n");
+    const data = JSON.parse(json);
+    if (!data || data.format !== FILE_FORMAT || !Array.isArray(data.designs)) {
+      throw new Error("not a tray file");
+    }
+    return data.designs.slice(0, MAX_DESIGNS).map(cleanDesign).filter(Boolean);
+  }
+
+  function loadTrayFile(file) {
+    if (!file) return;
+    if (file.size > MAX_FILE_BYTES) {
+      showStatus("That file is too big to be a tray file.");
+      return;
+    }
+    file.text().then(function (text) {
+      let designs;
+      try {
+        designs = parseTrayFile(text);
+      } catch (error) {
+        showStatus("That isn't a Gridfinity tray file.");
+        return;
+      }
+      if (!designs.length) {
+        showStatus("That tray file is empty.");
+        return;
+      }
+
+      // Replace the tray, or add to it; duplicates are skipped either way
+      let replace = true;
+      if (pins.length) {
+        replace = window.confirm(
+          "Replace the " + pins.length + " design" + (pins.length === 1 ? "" : "s") +
+          " in the tray with the " + designs.length + " from this file?\n\n" +
+          "Cancel adds them to the tray instead."
+        );
+      }
+      const next = replace ? [] : pins.slice();
+      let added = 0;
+      designs.forEach(function (design) {
+        if (next.some(function (pin) { return sameDesign(pin, design); })) return;
+        next.push(design);
+        added++;
+      });
+      pins = next;
+      savePins();
+      tray.classList.remove("collapsed");
+      render();
+      showStatus("Loaded " + added + " design" + (added === 1 ? "" : "s") + " from the file.");
+    }, function () {
+      showStatus("Couldn't read that file.");
+    });
+  }
+
+  traySave.addEventListener("click", function () {
+    if (pins.length) saveTrayFile();
+  });
+
+  loadButton.addEventListener("click", function () {
+    fileInput.click();
+  });
+  fileInput.addEventListener("change", function () {
+    loadTrayFile(fileInput.files[0]);
+    fileInput.value = ""; // so the same file can be loaded again
+  });
+
+  // Drop a tray file anywhere on the page. Only file drags show the overlay,
+  // so reordering cards in the tray is unaffected.
+  function isFileDrag(event) {
+    return Array.from(event.dataTransfer ? event.dataTransfer.types : []).indexOf("Files") >= 0;
+  }
+
+  let dragDepth = 0;
+  window.addEventListener("dragenter", function (event) {
+    if (!isFileDrag(event)) return;
+    dragDepth++;
+    dropZone.hidden = false;
+  });
+  window.addEventListener("dragleave", function (event) {
+    if (!isFileDrag(event)) return;
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (!dragDepth) dropZone.hidden = true;
+  });
+  window.addEventListener("dragover", function (event) {
+    if (!isFileDrag(event)) return;
+    event.preventDefault(); // allow the drop instead of opening the file
+    event.dataTransfer.dropEffect = "copy";
+  });
+  window.addEventListener("drop", function (event) {
+    if (!isFileDrag(event)) return;
+    event.preventDefault();
+    dragDepth = 0;
+    dropZone.hidden = true;
+    loadTrayFile(event.dataTransfer.files[0]);
   });
 
   window.addEventListener("resize", render);
