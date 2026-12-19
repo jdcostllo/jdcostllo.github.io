@@ -2,7 +2,7 @@
 //
 // "Add to Catch Tray" pins the cut on screen (the operation, units, every
 // input and the results) to a tray fixed to the bottom of the window, like the
-// tap drill chart's tray on resources.html, and uses the same styles. Click a
+// tap drill chart's tray on tap-drill-chart.html, and uses the same styles. Click a
 // card to load its values back into the calculator. Pins are saved in this
 // browser (localStorage), so they survive a page reload. Drag a card by its
 // six-dot handle to reorder the tray.

@@ -2,10 +2,6 @@
    The red-and-gray "wall chart" look (.chart-sheet, .chart-banner,
    .chart-subtitle, .chart-notes, .chart-footer) comes from jdcostllo.css. */
 
-.calc-back {
-  margin-bottom: 4px;
-}
-
 /* Slightly larger type than the tap drill chart, so the inputs are easy to use */
 @media (min-width: 992px) {
   .calc-sheet {

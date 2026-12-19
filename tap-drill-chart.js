@@ -1,4 +1,4 @@
-// Catch tray for the tap drill chart on resources.html
+// Catch tray for the tap drill chart on tap-drill-chart.html
 //
 // Click (or press Enter on) any row in a .tap-chart table to pin it. Pinned
 // rows are copied into a tray fixed to the bottom of the window, so the values
@@ -151,7 +151,7 @@ function drillListText() {
     lines.push("");
   });
   lines.push("-".repeat(60));
-  lines.push("From the Tap Drill Chart: https://jdcostllo.github.io/resources.html");
+  lines.push("From the Tap Drill Chart: https://jdcostllo.github.io/tap-drill-chart.html");
   lines.push("AI generated - verify before use.");
   lines.push("");
   return lines.join("\n");

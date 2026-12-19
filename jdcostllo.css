@@ -293,6 +293,11 @@ details[open] .ai-more {
   display: none;
 }
 
+/* "← Tech Resources" link above each tool's heading */
+.calc-back {
+  margin-bottom: 4px;
+}
+
 /* Tap drill chart, styled after a classic red-and-gray machine-shop wall chart */
 .chart-sheet {
   background-color: #EEEFF0;
