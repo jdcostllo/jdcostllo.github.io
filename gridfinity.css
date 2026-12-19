@@ -83,3 +83,31 @@
 [data-show][hidden] {
   display: none !important;
 }
+
+/* The Add to Catch Tray row sits right under the preview, and the tray
+   itself uses the speeds and feeds styles */
+.gf-actions {
+  margin: 0;
+  padding-top: 0;
+}
+
+.gf-actions .calc-tool {
+  padding: 4px 12px;
+}
+
+/* Shown while a tray file is dragged over the page */
+.gf-drop {
+  position: fixed;
+  inset: 12px;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 4px dashed #C8102E;
+  border-radius: 10px;
+  background-color: rgba(255, 255, 255, 0.88);
+  color: #C8102E;
+  font-size: 1.5rem;
+  font-weight: 700;
+  pointer-events: none; /* the drop lands on the page underneath */
+}
