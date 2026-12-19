@@ -609,11 +609,13 @@ details[open] .ai-more {
   display: none;
 }
 
-/* The chevron is two white borders of a small square, turned 45 degrees */
+/* The chevron is two white borders of a small square, turned 45 degrees.
+   The square is centered across the 22px circle (left 8px), and set 1px off
+   center vertically, because only half of the turned square (the V) shows. */
 .tray-scroll::before {
   content: "";
   position: absolute;
-  left: 7px;
+  left: 8px;
   width: 6px;
   height: 6px;
   border-right: 2px solid #FFFFFF;
@@ -626,7 +628,7 @@ details[open] .ai-more {
 }
 
 .tray-scroll.up::before {
-  top: 8px;
+  top: 9px;
   transform: rotate(-135deg);
 }
 
@@ -635,7 +637,7 @@ details[open] .ai-more {
 }
 
 .tray-scroll.down::before {
-  top: 5px;
+  top: 7px;
   transform: rotate(45deg);
 }
 
