@@ -7,16 +7,16 @@
  *   - sweep:  a 2D profile (inset, height) swept around a rounded rectangle.
  *             The bin walls, stacking lip, base feet and baseplate openings
  *             are all sweeps, so their corners stay round at every height.
- *             The bin's body can be inset by a different amount on each
- *             side, which is how its finger scoop runs along the front only
- *             while the floor fillet runs along the other three walls.
- *   - prism:  a 2D polygon pushed along x (label tabs, scoops past the first
- *             row) or z (the fillet at a label tab's end), and plain boxes
- *             (dividers). A prism's ends can follow a curved wall.
+ *   - liner:  one per compartment. A solid filling the compartment's share of
+ *             the bin's inside, with a rounded pocket swept into it: rounded
+ *             corners, floor fillets and a finger scoop. Dividers are where
+ *             neighbouring liners meet.
+ *   - prism:  a 2D polygon pushed along x (label tabs) or z (the fillet at a
+ *             label tab's end). A prism's ends can follow a curved wall.
  *   - caps:   flat faces, including a foot's bottom face with magnet holes
  *             cut in it (triangulated by ear clipping, below).
  *
- * Without boolean operations, extra parts (dividers, tabs, scoops, the feet
+ * Without boolean operations, extra parts (compartment liners, tabs, the feet
  * under the body) are separate closed solids that overlap the body. Slicers
  * merge overlapping solids in one object when they slice it, so the print
  * comes out as one piece. Holes (the bin's cavity, magnet holes, baseplate
@@ -41,7 +41,7 @@
     const UNIT = 7; // height unit
     const Z_FEET_TOP = 4.75; // top of the stepped base profile
     const Z_FLOOR = 6.95; // top of the bin's floor inside the cavity
-    const DIVIDER = 1.2; // divider wall thickness
+    const DIVIDER = 1.22; // divider wall thickness
 
     // Inside the bin, measured from a Gridfinity Rebuilt bin
     const LIP_FILLET = 2.4; // where the lip's 45-degree support meets the wall
@@ -165,6 +165,22 @@
         const pts = [];
         for (let k = 0; k < 4; k++) {
             const r = Math.max(Math.min(0.3, lim), Math.min(lim, R - Math.min(ins[k], ins[(k + 1) % 4])));
+            const c = [k === 0 || k === 3 ? x1 - r : x0 + r, k < 2 ? y1 - r : y0 + r];
+            for (let j = 0; j <= seg; j++) {
+                const cs = cosSin(k, j, seg);
+                pts.push([c[0] + r * cs[0], c[1] + r * cs[1]]);
+            }
+        }
+        return pts;
+    }
+
+    /* A rounded rectangle from x0..x1, y0..y1 with its own radius at each
+     * corner (in roundedRect order: +x+y, -x+y, -x-y, +x-y). A radius of 0
+     * gives a square corner (its seg + 1 points all land on the corner). */
+    function rectRing(x0, x1, y0, y1, radii, seg) {
+        const pts = [];
+        for (let k = 0; k < 4; k++) {
+            const r = radii[k];
             const c = [k === 0 || k === 3 ? x1 - r : x0 + r, k < 2 ? y1 - r : y0 + r];
             for (let j = 0; j <= seg; j++) {
                 const cs = cosSin(k, j, seg);
@@ -313,19 +329,6 @@
             if (up) mesh.tri(c, a, b);
             else mesh.tri(c, b, a);
         }
-    }
-
-    function box(mesh, x0, x1, y0, y1, z0, z1) {
-        mesh.solid();
-        const p = (x, y, z) => [x, y, z];
-        const v = [p(x0, y0, z0), p(x1, y0, z0), p(x1, y1, z0), p(x0, y1, z0),
-                   p(x0, y0, z1), p(x1, y0, z1), p(x1, y1, z1), p(x0, y1, z1)];
-        mesh.quad(v[0], v[3], v[2], v[1]); // bottom
-        mesh.quad(v[4], v[5], v[6], v[7]); // top
-        mesh.quad(v[0], v[1], v[5], v[4]); // -y
-        mesh.quad(v[1], v[2], v[6], v[5]); // +x
-        mesh.quad(v[2], v[3], v[7], v[6]); // +y
-        mesh.quad(v[3], v[0], v[4], v[7]); // -x
     }
 
     // Split every edge of a polygon into pieces no longer than `step`, so a
@@ -508,22 +511,18 @@
             }
         }
 
-        // Body: walls, stacking lip, floor, floor fillet and the first row's
-        // finger scoop, in one sweep
+        // Body: outside walls, stacking lip and floor, in one sweep. Inside it,
+        // each compartment gets a liner with its own rounded, filleted pocket.
         const A = (gx * PITCH) / 2 - GAP; // half sizes of the outside
         const B = (gy * PITCH) / 2 - GAP;
         const zTop = u * UNIT; // the height the bin is named for
-        const ny = Math.round(clamp(o.divY, 1, 20));
-        // Scoop radius grows with the bin's height, up to about half the first row's depth
-        const rowDepth = (2 * (B - t)) / ny - (ny > 1 ? DIVIDER / 2 : 0) - SCOOP_WALL;
-        const scoopR = solid ? 0 : clamp(o.scoop, 0, 1) * Math.min(SCOOP_RATIO * (zTop - Z_FLOOR), 0.45 * rowDepth);
-        const levels = bodyLevels(t, zTop, o.lip, solid, scoopR > 0.5 ? scoopR : 0);
+        const zLiner = o.lip ? zTop : zTop - 0.1; // top of the liners (and dividers)
         mesh.solid();
-        const rings = sweepLevels(mesh, A, B, R_OUT, levels);
+        const rings = sweepLevels(mesh, A, B, R_OUT, bodyLevels(t, zTop, o.lip, solid));
         fanCap(mesh, rings[0], false);
         fanCap(mesh, rings[rings.length - 1], true);
 
-        if (!solid) compartments(mesh, o, A, B, t, zTop);
+        if (!solid) compartments(mesh, o, A, B, t, zTop, zLiner);
 
         const top = o.lip ? zTop + 3.55 : zTop;
         return { mesh: mesh, size: [2 * A, 2 * B, top], name: "gridfinity-bin-" + gx + "x" + gy + "x" + u };
@@ -531,12 +530,15 @@
 
     /* The body's profile, as levels {z, ins: [right, back, left, front]}:
      * up the outside, over the rounded rim, down the inside of the stacking
-     * lip, down the inner walls and out across the floor fillets (or the
-     * finger scoop, on the front) to the floor. */
-    function bodyLevels(t, zTop, lip, solid, scoopR) {
+     * lip and its filleted support, then down the inner wall to the floor.
+     * Below the lip, the compartment liners make the surfaces you see, so
+     * there the body's wall steps back 0.1 mm behind them, and its floor sits
+     * 0.1 mm under theirs (no two solids share a face). */
+    function bodyLevels(t, zTop, lip, solid) {
         const L = [];
-        const add = (d, z) => L.push({ z: z, ins: Array.isArray(d) ? d : [d, d, d, d] });
+        const add = (d, z) => L.push({ z: z, ins: [d, d, d, d] });
         add(0, Z_FEET_TOP);
+        let jog;
         if (lip) {
             // Rounded rim (0.6 mm), then a pocket that matches the base profile:
             // 45-degree chamfer, 1.8 mm straight, 0.7 mm chamfer, 1.2 mm straight
@@ -547,37 +549,33 @@
             add(1.9, zTop + 0.7);
             add(2.6, zTop);
             if (solid) return L;
-            add(2.6, zTop - 1.2);
+            const zStart = zTop - 1.2;
+            add(2.6, zStart);
+            const sp = lipSupport(t, zStart);
+            sp.zs.filter((z) => z < zStart - 1e-3 && z > sp.wallTop + 1e-3)
+                .sort((a, b) => b - a)
+                .forEach((z, i, zs) => { if (i === 0 || zs[i - 1] - z >= 1e-3) add(sp.d(z), z); });
+            add(t, sp.wallTop);
+            jog = sp.wallTop;
         } else {
             add(0, zTop);
             if (solid) return L;
+            add(t, zTop);
+            jog = zTop - 0.1; // the liners' top
+            add(t, jog);
         }
-        const zStart = lip ? zTop - 1.2 : zTop;
-        const front = scoopR > 0 ? t + SCOOP_WALL : t;
-        const sides = [t, t, t, front].map((w, k) =>
-            sideProfile(w, lip, zStart, k === 3 && scoopR > 0 ? scoopR : FLOOR_FILLET, k === 3 && scoopR > 0 ? 24 : 12)
-        );
-        // Sample every side at the same heights, so the rings line up
-        // (with a lip, the ring at zStart is already there, at inset 2.6 on every side)
-        const zMax = lip ? zStart - 1e-3 : zStart;
-        let zs = [zMax, Z_FLOOR];
-        sides.forEach((sd) => { zs = zs.concat(sd.zs); });
-        zs = zs.filter((z) => z <= zMax && z >= Z_FLOOR).sort((a, b) => b - a);
-        zs.forEach(function (z, i) {
-            if (i > 0 && zs[i - 1] - z < 1e-3) return; // merge near-equal heights (no slivers)
-            add(sides.map((sd) => sd.d(z)), z);
-        });
+        add(t - 0.1, jog - 0.1);
+        add(t - 0.1, Z_FLOOR - 0.1);
         return L;
     }
 
-    /* One inner wall of the body, as its inset d(z) from the outside, from
-     * the bottom of the lip (zStart) down to the floor: the lip's 45-degree
-     * support and its fillet, the wall (thickness w), then a fillet of radius
-     * rBot into the floor. zs are the heights where its curves need points. */
-    function sideProfile(w, lip, zStart, rBot, seg) {
-        const zf = Z_FLOOR;
+    /* The lip's 45-degree support under its pocket, filleted into a wall of
+     * thickness w, as the inset d(z) from the outside, from the bottom of the
+     * pocket (zStart) down to wallTop, where it meets the wall. zs are the
+     * heights where its curve needs points. */
+    function lipSupport(w, zStart) {
         let support = null;
-        if (lip && w < 2.6) {
+        if (w < 2.6) {
             const zInt = zStart - (2.6 - w); // where the support would meet the wall
             const tan = Math.tan(Math.PI / 8);
             const r = Math.min(LIP_FILLET, ((2.6 - w) * Math.SQRT2) / tan);
@@ -586,85 +584,118 @@
         }
         // A wall thicker than the lip's pocket steps in under it with a 45-degree
         // chamfer (printable, and no flat ledge level with the pocket's bottom)
-        const ledge = lip && w > 2.6 ? zStart - (w - 2.6) : null;
+        const ledge = w > 2.6 ? zStart - (w - 2.6) : null;
         const wallTop = support ? support.zB : ledge !== null ? ledge : zStart;
-        rBot = Math.min(rBot, wallTop - zf - 0.1);
         const zs = [];
         if (support) {
             zs.push(support.zA);
             for (let k = 0; k <= 6; k++) zs.push(support.zB + support.r * Math.sin(((Math.PI / 4) * k) / 6));
         }
-        if (ledge !== null) zs.push(ledge);
-        for (let k = 0; k <= seg; k++) zs.push(zf + rBot * (1 - Math.cos(((Math.PI / 2) * k) / seg)));
         function d(z) {
-            if (ledge !== null && z > ledge) return 2.6 + (zStart - z);
-            if (support && z >= support.zA) return 2.6 - (zStart - z);
-            if (support && z > support.zB) {
-                const dz = z - support.zB;
-                return w + support.r - Math.sqrt(Math.max(0, support.r * support.r - dz * dz));
-            }
-            if (z < zf + rBot) {
-                const dz = zf + rBot - z;
-                return w + rBot - Math.sqrt(Math.max(0, rBot * rBot - dz * dz));
-            }
-            return w;
+            if (ledge !== null) return 2.6 + (zStart - z);
+            if (z >= support.zA) return 2.6 - (zStart - z);
+            const dz = z - support.zB;
+            return w + support.r - Math.sqrt(Math.max(0, support.r * support.r - dz * dz));
         }
-        return { d: d, zs: zs };
+        return { d: d, zs: zs, wallTop: wallTop };
     }
 
-    // Dividers, label tabs, and finger scoops past the first row
-    function compartments(mesh, o, A, B, t, zTop) {
-        const nx = Math.round(clamp(o.divX, 1, 20));
-        const ny = Math.round(clamp(o.divY, 1, 20));
-        const zDiv = zTop - 0.5; // dividers stop below where the next bin's base reaches
+    /* Compartments: one liner each (pocket, floor fillets, scoop), and label tabs.
+     * The inside of the bin is split evenly; a divider is centered on each split.
+     * Each compartment's cell runs from the middle of the outer wall, or from a
+     * split (plus 0.01 mm, so neighbours overlap rather than touch). */
+    function compartments(mesh, o, A, B, t, zTop, zLiner) {
+        const ix = A - t, iy = B - t; // half sizes of the bin's inside
+        // At least 4 mm per compartment
+        const nx = Math.round(clamp(o.divX, 1, Math.max(1, Math.floor((2 * ix) / 4))));
+        const ny = Math.round(clamp(o.divY, 1, Math.max(1, Math.floor((2 * iy) / 4))));
         const scoop = clamp(o.scoop, 0, 1);
-        const front = scoop > 0 ? t + SCOOP_WALL : t; // first row's front wall
-        const ov = t / 2; // how far parts reach into the outer wall
-        // Mid-wall outline: parts may reach this far and stay inside the wall
-        const mx = A - ov, my = B - ov, mr = R_OUT - ov;
-        const wallX = (y) => halfWidthAt(mx, my, mr, y);
+        const hd = DIVIDER / 2, ov = t / 2, ovl = 0.01;
+        const rc = Math.max(0.3, R_OUT - t); // pocket corner radius, as the bin's inside corners
+        const mr = R_OUT - ov; // mid-wall corner radius
+        const wallX = (y) => halfWidthAt(A - ov, B - ov, mr, y);
+        const zTab = zLiner - 0.01; // just under the divider tops, so no faces coincide
 
-        const xs = [], ys = []; // compartment edges (cavity walls and divider faces)
-        for (let i = 0; i <= nx; i++) xs.push(-(A - t) + (2 * (A - t) * i) / nx);
-        for (let j = 0; j <= ny; j++) ys.push(-(B - front) + ((2 * B - t - front) * j) / ny);
-        const hd = DIVIDER / 2;
-
-        for (let i = 1; i < nx; i++) {
-            const x = xs[i];
-            const reach = Math.min(halfWidthAt(my, mx, mr, x - hd), halfWidthAt(my, mx, mr, x + hd));
-            box(mesh, x - hd, x + hd, -reach, reach, Z_FLOOR - 0.2, zDiv);
-        }
-        for (let j = 1; j < ny; j++) {
-            const y = ys[j];
-            const reach = Math.min(wallX(y - hd), wallX(y + hd));
-            box(mesh, -reach, reach, y - hd, y + hd, Z_FLOOR - 0.2, zDiv);
-        }
+        const xs = [], ys = [];
+        for (let i = 0; i <= nx; i++) xs.push(-ix + (2 * ix * i) / nx);
+        for (let j = 0; j <= ny; j++) ys.push(-iy + (2 * iy * j) / ny);
 
         for (let i = 0; i < nx; i++) {
             for (let j = 0; j < ny; j++) {
-                // Cavity edges of this compartment, and how far each side may overlap
-                const x0 = xs[i] + (i === 0 ? 0 : hd), x1 = xs[i + 1] - (i === nx - 1 ? 0 : hd);
-                const y0 = ys[j] + (j === 0 ? 0 : hd), y1 = ys[j + 1] - (j === ny - 1 ? 0 : hd);
-                // Ends that reach the outer side walls follow their rounded corners
-                const end0 = i === 0 ? (y) => -wallX(y) : x0 - hd;
-                const end1 = i === nx - 1 ? (y) => wallX(y) : x1 + hd;
-                const depth = y1 - y0;
-
-                // Finger scoop for rows past the first (the body has the first row's)
-                const rs = scoop * Math.min(SCOOP_RATIO * (zTop - Z_FLOOR), 0.45 * depth);
-                if (j > 0 && rs > 0.5) {
-                    const zf = Z_FLOOR;
-                    const poly = [[y0 - hd, zf - 0.2], [y0 + rs, zf - 0.2]]
-                        .concat(arc([y0 + rs, zf + rs], rs, 1.5 * Math.PI, Math.PI, 24))
-                        .concat([[y0 - hd, zf + rs]]);
-                    prismX(mesh, poly, end0, end1);
-                }
+                const outer = [i === nx - 1, j === ny - 1, i === 0, j === 0]; // right, back, left, front
+                // The cell, from mid-wall or from just past a split
+                const cell = {
+                    x0: outer[2] ? -(A - ov) : xs[i] - ovl, x1: outer[0] ? A - ov : xs[i + 1] + ovl,
+                    y0: outer[3] ? -(B - ov) : ys[j] - ovl, y1: outer[1] ? B - ov : ys[j + 1] + ovl,
+                };
+                // The pocket's walls, inset from the cell: half the outer wall, or half
+                // a divider. The front wall thickens above the first row's finger
+                // scoop; a scoop behind a divider starts right at its face.
+                const base = outer.map((isOuter) => (isOuter ? ov : hd + ovl));
+                if (scoop > 0 && outer[3]) base[3] += SCOOP_WALL;
+                const w = cell.x1 - cell.x0 - base[0] - base[2], d = cell.y1 - cell.y0 - base[1] - base[3];
+                const rf = Math.max(0, Math.min(FLOOR_FILLET, w / 2 - 0.5, d / 2 - 0.5));
+                let rs = scoop * Math.min(SCOOP_RATIO * (zTop - Z_FLOOR), 0.5 * d, d - rf - 0.5, zLiner - Z_FLOOR - 1);
+                if (rs < 0.5) rs = 0;
+                // Outer corners of the bin are rounded like the body; others are square
+                const round = [outer[0] && outer[1], outer[1] && outer[2], outer[2] && outer[3], outer[3] && outer[0]].map((r) => (r ? mr : 0));
+                liner(mesh, cell, round, base, [rf, rf, rf, rs || rf], rs > 0, rc, zLiner);
 
                 if (o.tab !== "none" && (o.tabAll || (i === 0 && j === ny - 1))) {
-                    labelTab(mesh, o, { x0: x0, x1: x1, y1: y1, end0: end0, end1: end1 }, j === ny - 1 ? ov : hd, depth, zTop);
+                    const c = {
+                        x0: cell.x0 + base[2], x1: cell.x1 - base[0], y1: cell.y1 - base[1],
+                        // Ends that reach the outer side walls follow their rounded corners
+                        end0: outer[2] ? (y) => -wallX(y) : cell.x0 + ovl,
+                        end1: outer[0] ? (y) => wallX(y) : cell.x1 - ovl,
+                    };
+                    labelTab(mesh, o, c, base[1] - (outer[1] ? 0 : ovl), d, zTab);
                 }
             }
         }
+    }
+
+    /* A compartment liner: the cell (a rectangle, `round` giving each
+     * corner's radius) from just under the floor up to zTop, with a pocket
+     * swept down into it. The pocket's sides are inset `base` from the cell,
+     * each with a fillet of radius `fil` into the floor; with `scoop`, the
+     * front's (fil[3]) is the finger scoop. Pocket corners have radius rc,
+     * shrinking as the fillets grow. */
+    function liner(mesh, cell, round, base, fil, scoop, rc, zTop) {
+        const zf = Z_FLOOR, zb = Z_FLOOR - 0.3;
+        // Inset of each side above the floor (circular fillets)
+        const extra = (r, z) => (z >= zf + r ? 0 : r - Math.sqrt(Math.max(0, r * r - (zf + r - z) * (zf + r - z))));
+        let zs = [zTop, zf];
+        fil.forEach(function (r, k) {
+            const seg = k === 3 && scoop ? 24 : 12;
+            for (let m = 0; m <= seg; m++) zs.push(zf + r * (1 - Math.cos(((Math.PI / 2) * m) / seg)));
+        });
+        zs = zs.filter((z) => z <= zTop && z >= zf).sort((a, b) => b - a)
+            .filter((z, i, a) => i === 0 || a[i - 1] - z >= 1e-3);
+        if (zs[zs.length - 1] !== zf) zs[zs.length - 1] = zf;
+
+        const pocket = zs.map(function (z) {
+            const e = fil.map((r) => extra(r, z));
+            const x0 = cell.x0 + base[2] + e[2], x1 = cell.x1 - base[0] - e[0];
+            const y0 = cell.y0 + base[3] + e[3], y1 = cell.y1 - base[1] - e[1];
+            const lim = Math.min(x1 - x0, y1 - y0) / 2 - 1e-3;
+            const radii = [0, 1, 2, 3].map((k) => Math.max(Math.min(0.3, lim), Math.min(lim, rc - Math.min(e[k], e[(k + 1) % 4]))));
+            return rectRing(x0, x1, y0, y1, radii, ARC_SEG).map((p) => [p[0], p[1], z]);
+        });
+        const ring = rectRing(cell.x0, cell.x1, cell.y0, cell.y1, round, ARC_SEG);
+        const top = ring.map((p) => [p[0], p[1], zTop]), bot = ring.map((p) => [p[0], p[1], zb]);
+
+        mesh.solid();
+        const n = ring.length;
+        for (let i = 0; i < n; i++) {
+            const j = (i + 1) % n;
+            mesh.quad(bot[i], bot[j], top[j], top[i]); // outside
+            mesh.quad(top[i], top[j], pocket[0][j], pocket[0][i]); // top, around the pocket
+            for (let k = 0; k + 1 < pocket.length; k++) {
+                mesh.quad(pocket[k][i], pocket[k][j], pocket[k + 1][j], pocket[k + 1][i]); // pocket walls
+            }
+        }
+        fanCap(mesh, pocket[pocket.length - 1], true); // pocket floor
+        fanCap(mesh, bot, false);
     }
 
     /* A label tab: a shelf hanging off the compartment's back (+y) wall, with
