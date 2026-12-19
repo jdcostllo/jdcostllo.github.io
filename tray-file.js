@@ -1,8 +1,15 @@
 // Save Tray and Load Tray File, shared by every page with a catch tray
 // (gridfinity.html, speeds-feeds.html and tap-drill-chart.html).
 //
-// Save Tray writes the whole tray to a .txt file: a few readable # lines, then
-// the tray as JSON. The JSON's "format" says which page the tray belongs to.
+// Save Tray writes the whole tray to a .tray file (plain text inside, so any
+// text editor opens it): a few readable # lines, then the tray as JSON. The
+// JSON's "format" says which page the tray belongs to, and "name" is the
+// tray's name if it was given one. Older .txt tray files still load.
+//
+// The pencil next to the tray's title (Rename Tray in the "..." menu on a
+// phone) names the tray. The name is kept in this browser, shown in the
+// header, and used as the saved file's name; with no name the file is called
+// something like "gridfinity-tray-2026-12-19.tray".
 // Load Tray File, or dropping that file anywhere on the page, brings the tray
 // back. The file is only ever read as data: it is parsed with JSON.parse
 // (never run), and each page checks every item against its own fields and
@@ -30,6 +37,8 @@
   const HANDOFF_MAX_AGE = 10 * 60 * 1000; // a handoff older than 10 minutes is stale
   const MAX_FILE_BYTES = 1024 * 1024;
   const MAX_ITEMS = 200;
+  const MAX_NAME = 60;
+  const NAME_KEY_PREFIX = "catchTrayName:"; // + the page's format
 
   // ---------- Popup ----------
   //
@@ -143,7 +152,21 @@
     const page = data && typeof data.format === "string" && Object.prototype.hasOwnProperty.call(PAGES, data.format)
       ? PAGES[data.format] : null;
     if (!page || !Array.isArray(data[page.items])) throw new Error("not a tray file");
-    return { format: data.format, items: data[page.items] };
+    return { format: data.format, items: data[page.items], name: cleanName(data.name) };
+  }
+
+  // ---------- Tray names ----------
+
+  // A name as typed or read from a file: one line, trimmed, not too long
+  function cleanName(value) {
+    return typeof value === "string"
+      ? value.replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, MAX_NAME)
+      : "";
+  }
+
+  // The name as a file name: no characters any OS refuses, no leading dots
+  function fileSafe(name) {
+    return name.replace(/[\\/:*?"<>|]+/g, "-").replace(/^[.\s-]+|[.\s]+$/g, "");
   }
 
   // ---------- One page's tray ----------
@@ -167,9 +190,63 @@
     // The hidden file picker behind Load Tray File
     const fileInput = document.createElement("input");
     fileInput.type = "file";
-    fileInput.accept = ".txt,text/plain";
+    fileInput.accept = ".tray,.txt,text/plain";
     fileInput.hidden = true;
     document.body.appendChild(fileInput);
+
+    // ---------- Name ----------
+
+    const nameKey = NAME_KEY_PREFIX + options.format;
+    let trayName = "";
+    try {
+      trayName = cleanName(window.localStorage.getItem(nameKey));
+    } catch (error) {
+      // storage blocked: the name lasts until the page closes
+    }
+    const nameUI = nameControls();
+
+    function defaultFileStem() {
+      return page.url.replace(/\.html$/, "") + "-tray-" + new Date().toISOString().slice(0, 10);
+    }
+
+    function setName(name) {
+      trayName = cleanName(name);
+      try {
+        if (trayName) window.localStorage.setItem(nameKey, trayName);
+        else window.localStorage.removeItem(nameKey);
+      } catch (error) {
+        // as above
+      }
+      if (nameUI) nameUI.show(trayName);
+    }
+
+    function rename() {
+      const field = document.createElement("input");
+      field.type = "text";
+      field.className = "tray-dialog-input";
+      field.maxLength = MAX_NAME;
+      field.value = trayName;
+      field.placeholder = defaultFileStem();
+      field.setAttribute("aria-label", "Tray name");
+      field.addEventListener("keydown", function (event) {
+        if (event.key !== "Enter") return;
+        event.preventDefault();
+        field.closest("dialog").querySelector(".tray-dialog-primary").click();
+      });
+
+      const buttons = [{ label: "Cancel", value: null }];
+      if (trayName) buttons.push({ label: "Use Default", value: "default" });
+      buttons.push({ label: "Save Name", value: "save", primary: true });
+
+      ask("Name this tray", [
+        "Save Tray uses this name for the file it saves. Leave it blank for the default name.",
+      ], buttons, field).then(function (answer) {
+        if (answer === "default") setName("");
+        else if (answer === "save") setName(field.value);
+      });
+      field.focus();
+      field.select();
+    }
 
     // ---------- Save ----------
 
@@ -178,23 +255,28 @@
       if (!items.length) return;
       const lines = [
         "# " + page.title + " catch tray - " + SITE + page.url,
+      ];
+      if (trayName) lines.push("# Tray name: " + trayName);
+      lines.push(
         "# Saved " + new Date().toLocaleString(),
         "# To load it, drop this file on that page or use Load Tray File.",
         "#",
-      ];
+      );
       items.forEach(function (item, i) {
         lines.push("# " + (i + 1) + ". " + options.describe(item).replace(/[\r\n]+/g, " "));
       });
       lines.push("");
       const data = { format: options.format, version: 1 };
+      if (trayName) data.name = trayName;
       data[page.items] = items.map(options.toFile);
       lines.push(JSON.stringify(data, null, 2));
       lines.push("");
 
-      const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+      // Not text/plain: some browsers (Safari) would tack ".txt" onto the name
+      const blob = new Blob([lines.join("\n")], { type: "application/octet-stream" });
       const link = document.createElement("a");
       link.href = URL.createObjectURL(blob);
-      link.download = page.url.replace(/\.html$/, "") + "-tray-" + new Date().toISOString().slice(0, 10) + ".txt";
+      link.download = (fileSafe(trayName) || defaultFileStem()) + ".tray";
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -247,6 +329,8 @@
           added++;
         });
         options.setItems(next);
+        // A replaced tray takes the file's name; added items keep this tray's
+        if (how === "replace") setName(file.name);
         options.status(added
           ? "Loaded " + plural(added, noun) + " from the file."
           : "Everything in that file is already in the tray.");
@@ -326,7 +410,59 @@
 
     // ---------- Wiring ----------
 
+    // The pencil and the tray's name in the header. Returns { show(name) },
+    // or null on a page without a catch tray header.
+    function nameControls() {
+      const header = document.querySelector("#catch-tray .catch-tray-header");
+      const title = header && header.querySelector(".catch-tray-title");
+      if (!title) return null;
+
+      // "Catch Tray (2)" becomes "Catch Tray - Shop Drawer (2)": the name
+      // goes in after the "Tray" text, before the count
+      const label = document.createElement("span");
+      label.className = "catch-tray-name";
+      const trayText = Array.from(title.childNodes).find(function (node) {
+        return node.nodeType === Node.TEXT_NODE && /^\s*Tray\b/.test(node.data);
+      });
+      if (trayText) {
+        const rest = trayText.data.replace(/^\s*Tray/, "");
+        trayText.data = "Tray";
+        title.insertBefore(document.createTextNode(rest), trayText.nextSibling);
+        title.insertBefore(label, trayText.nextSibling);
+      }
+
+      // A header button, so on a phone it moves into the "..." menu, where it
+      // reads "Rename Tray"
+      const pencil = document.createElement("button");
+      pencil.type = "button";
+      pencil.className = "tray-rename";
+      pencil.dataset.menuLabel = "Rename Tray";
+      pencil.setAttribute("aria-label", "Rename tray");
+      pencil.title = "Name this tray (used as the Save Tray file name)";
+      pencil.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">' +
+        '<path fill="currentColor" d="M11.7 1.3a1 1 0 0 1 1.4 0l1.6 1.6a1 1 0 0 1 0 1.4L5.5 13.5 ' +
+        '1.7 14.3l.8-3.8zM3.4 11.2l-.4 1.8 1.8-.4L12.2 5.2l-1.4-1.4z"/></svg>';
+      pencil.addEventListener("click", rename);
+      header.insertBefore(pencil, title.nextSibling);
+
+      function show(name) {
+        label.textContent = name ? " - " + name : "";
+        label.title = name;
+      }
+      show(trayName);
+      return { show: show };
+    }
+
     options.saveButton.addEventListener("click", save);
+    // A cleared tray starts over with the default name
+    const clearButton = document.getElementById("catch-tray-clear");
+    if (clearButton) {
+      clearButton.addEventListener("click", function () {
+        setTimeout(function () {
+          if (!options.getItems().length) setName("");
+        }, 0);
+      });
+    }
     options.loadButton.addEventListener("click", function () {
       fileInput.click();
     });
@@ -411,7 +547,7 @@
     actions.forEach(function (action) {
       const item = document.createElement("button");
       item.type = "button";
-      item.textContent = action.textContent;
+      item.textContent = action.dataset.menuLabel || action.textContent;
       item.addEventListener("click", function () {
         close();
         action.click();
