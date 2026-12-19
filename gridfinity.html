@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <title>Gridfinity Generator | Jeffrey Costello</title>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+
+        <!-- Search results and link previews (LinkedIn, Slack, texts) -->
+        <meta name="description" content="A Gridfinity bin and baseplate generator that runs in your browser and downloads a ready-to-print STL." />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Jeffrey Costello" />
+        <meta property="og:title" content="Gridfinity Generator | Jeffrey Costello" />
+        <meta property="og:description" content="A Gridfinity bin and baseplate generator that runs in your browser and downloads a ready-to-print STL." />
+        <meta property="og:url" content="https://jdcostllo.github.io/gridfinity.html" />
+        <meta property="og:image" content="https://jdcostllo.github.io/StaticImages/og_Preview.jpg" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="629" />
+        <meta property="og:image:alt" content="Jeffrey Costello smiling in a lab" />
+        <meta name="twitter:card" content="summary_large_image" />
+
+        <!-- Browser tab and home-screen icons -->
+        <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+        <link rel="icon" href="favicon.png" type="image/png" sizes="48x48" />
+        <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+
+        <!-- Bootstrap 5.0.2 from its recommended CDN: -->
+        <!-- https://getbootstrap.com/docs/5.0/getting-started/download/ -->
+        <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css"
+            rel="stylesheet"
+            integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC"
+            crossorigin="anonymous"
+        />
+        <script
+            src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM"
+            crossorigin="anonymous"
+        ></script>
+
+        <link rel="stylesheet" href="jdcostllo.css" />
+        <!-- Input and button styles are shared with the speeds and feeds calculator -->
+        <link rel="stylesheet" href="speeds-feeds.css" />
+        <link rel="stylesheet" href="gridfinity.css" />
+    </head>
+
+    <body>
+        <!-- https://getbootstrap.com/docs/5.0/components/navbar/ -->
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="index.html">Jeffrey Costello</a>
+                <button
+                    class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#navbarNavAltMarkup"
+                    aria-controls="navbarNavAltMarkup"
+                    aria-expanded="false"
+                    aria-label="Toggle navigation"
+                >
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+                    <div class="navbar-nav">
+                        <a class="nav-link" href="index.html">Home</a>
+                        <a class="nav-link" href="about.html">About Me</a>
+                        <a class="nav-link" href="portfolio.html">Portfolio</a>
+                        <a class="nav-link" href="other.html">Noteworthy Projects</a>
+                        <a class="nav-link active" href="resources.html">Tech Resources</a>
+                        <a class="nav-link" href="contact.html">Contact / Resume</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container section-top section-snug">
+            <!-- Disclaimer: this page is fully AI-generated. It's a <details> box, so the
+                 headline always shows and a click or tap reveals the rest (no script needed) -->
+            <details class="ai-disclaimer">
+                <summary>
+                    <strong>Heads up - this page is fully AI-generated.</strong>
+                    <span class="ai-more">Read more</span>
+                </summary>
+                <p>
+                    Like the rest of my Tech Resources, this generator was written by an AI assistant
+                    (Claude) for my own hobby projects. It follows the published Gridfinity
+                    dimensions, but I haven't test-printed every option, so print a small bin and
+                    check the fit before you print a drawer full.
+                </p>
+                <p>
+                    For my complete AI disclosure, see the bottom of my
+                    <a href="index.html#ai-disclosure">home page</a>.
+                </p>
+            </details>
+
+            <p class="calc-back"><a href="resources.html">&larr; Tech Resources</a></p>
+            <h1>Gridfinity Generator</h1>
+            <p>
+                Make <a href="https://gridfinity.xyz">Gridfinity</a> bins and baseplates to fit
+                your drawers. Set the size and options, turn the model around in the preview, and
+                download an STL that's ready to slice. Everything runs in your browser - nothing is
+                uploaded.
+            </p>
+        </div>
+
+        <div class="container section-top section-snug">
+            <div class="chart-sheet gf-sheet" id="generator">
+                <div class="chart-banner">
+                    <span class="chart-tagline">Shop Reference</span>
+                </div>
+                <h2 class="chart-title">Gridfinity Generator</h2>
+
+                <div class="row g-3 chart-body">
+                    <!-- Inputs. Fields are read by name in gridfinity.js; data-show hides
+                         a field unless every name=value rule in it matches the form. -->
+                    <div class="col-lg-5">
+                        <h3 class="chart-subtitle">Model</h3>
+                        <form class="calc-panel calc-form" id="gf-form" autocomplete="off">
+                            <label>Model
+                                <select name="model">
+                                    <option value="bin">Bin</option>
+                                    <option value="baseplate">Baseplate</option>
+                                </select>
+                            </label>
+                            <label>Grid Width
+                                <span class="calc-input"><input name="gridX" type="number" min="1" max="10" step="1" value="2" /><span class="unit">units</span></span>
+                            </label>
+                            <label>Grid Depth
+                                <span class="calc-input"><input name="gridY" type="number" min="1" max="10" step="1" value="1" /><span class="unit">units</span></span>
+                            </label>
+
+                            <div data-show="model=bin">
+                                <label>Height
+                                    <span class="calc-input"><input name="height" type="number" min="2" max="30" step="1" value="6" /><span class="unit">&times; 7 mm</span></span>
+                                </label>
+                                <label>Stacking Lip
+                                    <input name="lip" type="checkbox" checked />
+                                </label>
+                                <label>Bin Style
+                                    <select name="style">
+                                        <option value="standard">Standard (hollow)</option>
+                                        <option value="solid">Solid</option>
+                                    </select>
+                                </label>
+                                <label data-show="style=standard">Wall Thickness
+                                    <span class="calc-input"><input name="wall" type="number" min="0.4" max="2.4" step="0.05" value="0.95" /><span class="unit">mm</span></span>
+                                </label>
+
+                                <h3 class="chart-subtitle gf-subhead">Magnets</h3>
+                                <label>Magnet Holes
+                                    <select name="magnets">
+                                        <option value="holes">Magnet holes</option>
+                                        <option value="none" selected>None</option>
+                                    </select>
+                                </label>
+                                <div data-show="magnets=holes">
+                                    <label>Outer Corners Only
+                                        <input name="cornersOnly" type="checkbox" checked />
+                                    </label>
+                                    <label>Magnet Diameter
+                                        <span class="calc-input"><input name="magnetD" type="number" min="2" max="9" step="0.1" value="6.5" /><span class="unit">mm</span></span>
+                                    </label>
+                                    <label>Magnet Depth
+                                        <span class="calc-input"><input name="magnetDepth" type="number" min="0.4" max="4" step="0.1" value="2.4" /><span class="unit">mm</span></span>
+                                    </label>
+                                </div>
+
+                                <div data-show="style=standard">
+                                    <h3 class="chart-subtitle gf-subhead">Compartments</h3>
+                                    <label>Across (Width)
+                                        <span class="calc-input"><input name="divX" type="number" min="1" max="20" step="1" value="2" /><span class="unit">bins</span></span>
+                                    </label>
+                                    <label>Front to Back
+                                        <span class="calc-input"><input name="divY" type="number" min="1" max="20" step="1" value="1" /><span class="unit">bins</span></span>
+                                    </label>
+                                    <label>Finger Scoop
+                                        <span class="calc-input"><input name="scoop" type="number" min="0" max="1" step="0.1" value="1" /><span class="unit">0 - 1</span></span>
+                                    </label>
+                                    <label>Label Tab
+                                        <select name="tab">
+                                            <option value="none">None</option>
+                                            <option value="full">Full width</option>
+                                            <option value="left" selected>Left</option>
+                                            <option value="center">Center</option>
+                                            <option value="right">Right</option>
+                                        </select>
+                                    </label>
+                                    <label>Tab on Every Compartment
+                                        <input name="tabAll" type="checkbox" checked />
+                                    </label>
+                                    <label>Max Tab Width
+                                        <span class="calc-input"><input name="tabWidth" type="number" min="5" max="400" step="1" value="42" /><span class="unit">mm</span></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Preview and download -->
+                    <div class="col-lg-7">
+                        <h3 class="chart-subtitle">Preview</h3>
+                        <div class="gf-viewer">
+                            <div class="gf-stage">
+                                <canvas id="gf-canvas" aria-label="3D preview of the model. Drag to turn it, right-drag or shift-drag to pan, scroll or pinch to zoom."></canvas>
+                                <button type="button" class="gf-home" id="gf-home" title="Reset view" aria-label="Reset view">
+                                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h5v-6h3v6h5V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+                                </button>
+                            </div>
+                            <div class="gf-viewer-bar">
+                                <span>Size: <strong id="gf-size"></strong></span>
+                                <button type="button" class="calc-button" id="gf-download">Download STL</button>
+                            </div>
+                        </div>
+                        <p class="calc-small">Drag to turn the model, right-drag or shift-drag (two fingers on a phone) to pan, and scroll or pinch to zoom. The home button puts the view back. Grid lines are 42 mm apart.</p>
+
+                        <h3 class="chart-subtitle">Notes</h3>
+                        <ul class="chart-notes">
+                            <li>
+                                Bins are 41.5 mm per grid unit, so they drop into a 42 mm grid with
+                                room to spare. Height is in 7 mm units, base included; the stacking
+                                lip adds 3.55 mm on top, with the same profile as Gridfinity
+                                Rebuilt, so bins from either stack together.
+                            </li>
+                            <li>
+                                The standard magnets are 6 &times; 2 mm discs, in 6.5 mm holes
+                                2.4 mm deep, set 8 mm in from each corner. Your printer may need a
+                                tenth or two more for a press fit.
+                            </li>
+                            <li>
+                                Each compartment (with its fillets and scoop) and each label tab is
+                                a separate solid that overlaps the bin. Your slicer joins them into
+                                one part as it slices, so the STL can look like several pieces in a
+                                mesh viewer - that's expected.
+                            </li>
+                            <li>
+                                Inspired by the
+                                <a href="https://gridfinity.perplexinglabs.com/">Perplexing Labs generator</a>
+                                and the
+                                <a href="https://github.com/kennetek/gridfinity-rebuilt-openscad">Gridfinity Rebuilt</a>
+                                OpenSCAD library. Gridfinity was created by
+                                <a href="https://www.youtube.com/@ZackFreedman">Zack Freedman</a>.
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="chart-footer">AI generated - print a test bin before you print a drawer full</div>
+            </div>
+        </div>
+
+        <br />
+
+        <script src="gridfinity-geometry.js"></script>
+        <script src="gridfinity.js"></script>
+    </body>
+</html>

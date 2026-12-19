@@ -1,0 +1,85 @@
+/* Styles used only by the Gridfinity generator (gridfinity.html).
+   The wall-chart look comes from jdcostllo.css, and the inputs and buttons
+   from speeds-feeds.css. */
+
+@media (min-width: 992px) {
+  .gf-sheet {
+    font-size: 0.9rem;
+    max-width: 1100px;
+  }
+}
+
+/* Smaller section headings inside the inputs panel */
+.gf-subhead {
+  font-size: 0.85em;
+  margin: 12px -12px 4px -12px;
+}
+
+.calc-form input[type="checkbox"] {
+  width: 1.1em;
+  height: 1.1em;
+  accent-color: #C8102E;
+}
+
+.gf-viewer {
+  background-color: #FFFFFF;
+  padding: 8px;
+}
+
+#gf-canvas {
+  display: block;
+  width: 100%;
+  height: 420px;
+  touch-action: none; /* drags turn the model instead of scrolling the page */
+  cursor: grab;
+}
+
+#gf-canvas:active {
+  cursor: grabbing;
+}
+
+/* The canvas and the buttons over it */
+.gf-stage {
+  position: relative;
+}
+
+.gf-home {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid #C9CDD2;
+  border-radius: 4px;
+  background-color: rgba(255, 255, 255, 0.9);
+  color: #333333;
+  cursor: pointer;
+}
+
+.gf-home:hover,
+.gf-home:focus-visible {
+  color: #C8102E;
+  border-color: #C8102E;
+}
+
+.gf-viewer-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-top: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.gf-nogl {
+  padding: 40px 10px;
+  text-align: center;
+}
+
+[data-show][hidden] {
+  display: none !important;
+}
