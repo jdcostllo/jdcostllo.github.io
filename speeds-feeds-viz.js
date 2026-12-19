@@ -1164,7 +1164,7 @@ const drill = {
     }
     // Chips climb out of the hole and spill over the sides
     if (this.tipY(s) > 0) {
-      const count = Math.min(3, passes(before, after, Math.PI, 0));
+      const count = Math.min(3, passes(before, after, (2 * Math.PI) / latest.teeth, 0));
       for (let i = 0; i < count; i++) {
         const side = Math.random() < 0.5 ? -1 : 1;
         addChip(
@@ -1180,7 +1180,8 @@ const drill = {
     const h = s.h;
     const tip = this.tipY(s);
     const top = tip - s.length; // where the drill meets the chuck
-    const b = blur(Math.PI);
+    const flutes = latest.teeth;
+    const b = blur((2 * Math.PI) / flutes);
 
     // The block, with the hole drilled so far
     ctx.fillStyle = "#A7AFB9";
@@ -1224,18 +1225,21 @@ const drill = {
     ctx.fill();
     ctx.clip();
 
-    const lead = 4 * h; // the flutes climb this far per turn, two flutes
+    // Each flute climbs this far per turn; with more flutes they sit closer
+    // together and are narrower
+    const lead = 4 * h;
+    const spacing = lead / flutes;
     ctx.fillStyle = "#3B4252";
     ctx.globalAlpha = b.alpha;
     for (let c = 0; c < b.copies; c++) {
       const a = sim.angle - (b.span * c) / b.copies;
-      const offset = (((a / (2 * Math.PI)) * lead) % (lead / 2)) - lead;
-      for (let y = tip - offset; y > top; y -= lead / 2) {
+      const offset = (((a / (2 * Math.PI)) * lead) % spacing) - lead;
+      for (let y = tip - offset; y > top; y -= spacing) {
         ctx.beginPath();
         ctx.moveTo(-h, y);
         ctx.lineTo(h, y - h * 1.2);
-        ctx.lineTo(h, y - h * 1.2 - lead * 0.2);
-        ctx.lineTo(-h, y - lead * 0.2);
+        ctx.lineTo(h, y - h * 1.2 - spacing * 0.4);
+        ctx.lineTo(-h, y - spacing * 0.4);
         ctx.fill();
       }
     }

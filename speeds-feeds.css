@@ -534,3 +534,40 @@
 #calc-canvas.over-arrow {
   cursor: pointer;
 }
+
+/* ---------- Formulas & Notes: collapsed to its heading bar ---------- */
+
+.calc-notes {
+  margin-bottom: 15px;
+}
+
+.calc-notes summary {
+  cursor: pointer;
+  list-style: none; /* hide the browser's own triangle... */
+}
+
+.calc-notes summary::-webkit-details-marker {
+  display: none; /* ...including Safari's */
+}
+
+/* ...and draw a white one that turns when it opens */
+.calc-notes summary::before {
+  content: "\25B6";
+  display: inline-block;
+  font-size: 0.7em;
+  margin-right: 8px;
+  transition: transform 0.15s;
+}
+
+.calc-notes[open] summary::before {
+  transform: rotate(90deg);
+}
+
+.calc-notes summary:focus-visible {
+  outline: 3px solid #5E81AC;
+  outline-offset: 2px;
+}
+
+.calc-notes .chart-notes {
+  margin-bottom: 0;
+}

@@ -49,9 +49,12 @@ function suggest(form) {
     feedIn = 0.008 * material.feed;
     if (tool === "hss") feedIn *= 0.6;
   } else {
-    // Drills run a little slower than end mills, and feed about D / 55 per rev
+    // Drills run a little slower than end mills, and a 2-flute drill feeds
+    // about D / 55 per rev. Each flute (lip) takes its own chip, so a drill
+    // with more flutes feeds proportionally more per rev.
+    const flutes = Math.round(readNumber(form, "teeth")) || 2;
     sfm *= 0.8;
-    feedIn = clamp(0.018 * diaIn, 0.001, 0.02) * material.feed;
+    feedIn = clamp(0.018 * diaIn, 0.001, 0.02) * material.feed * (flutes / 2);
   }
 
   setNumber(form.elements.speed, "speed", sfm * 0.3048);
@@ -187,9 +190,12 @@ function calculate(v) {
     out.finishDia = v.d - 2 * v.ap;
     if (out.finishDia <= 0) out.notes.push("The depth of cut is more than the workpiece radius.");
   } else {
+    const flutes = v.teeth > 0 ? Math.round(v.teeth) : 2;
     out.feedPerRev = v.feed;
     out.feedRate = out.rpm * v.feed;
     out.mrr = ((Math.PI * v.d * v.d) / 4) * out.feedRate / 1000;
+    out.teeth = flutes;
+    out.feedPerLip = v.feed / flutes; // what each flute cuts per turn
   }
 
   // Unit power in hp per in³/min, converted to kW per cm³/min
@@ -272,6 +278,8 @@ function update() {
       resultBox("Finished diameter",
         out.finishDia > 0 ? show("length", out.finishDia, metric ? 2 : 3) : "-", L.length)
     );
+  } else {
+    boxes.push(resultBox("Feed per lip", show("small", out.feedPerLip, metric ? 3 : 4), L.length + "/lip"));
   }
 
   // Drilling always shows the cutting speed; milling and turning show it only

@@ -210,6 +210,9 @@
                                 <label>Drill Diameter
                                     <span class="calc-input"><input name="dia" type="number" min="0" step="any" data-q="length" value="0.25" /><span class="unit" data-unit="length"></span></span>
                                 </label>
+                                <label>Number of Flutes
+                                    <span class="calc-input"><input name="teeth" type="number" min="1" step="1" value="2" /><span class="unit">flutes</span></span>
+                                </label>
                                 <label>Feed per Revolution
                                     <span class="calc-input"><input name="feed" type="number" min="0" step="any" data-q="small" /><span class="unit" data-unit="perRev"></span></span>
                                 </label>
@@ -342,7 +345,9 @@
 
                 <div class="row g-3 chart-body">
                     <div class="col-12">
-                        <h3 class="chart-subtitle">Formulas &amp; Notes</h3>
+                        <!-- Collapsed to its heading bar; click it to open (no script needed) -->
+                        <details class="calc-notes">
+                            <summary class="chart-subtitle">Formulas &amp; Notes</summary>
                         <ul class="chart-notes">
                             <li>
                                 Spindle speed: RPM = (12 &times; SFM) / (&pi; &times; D) in inch units,
@@ -352,6 +357,8 @@
                             <li>
                                 Milling feed rate = RPM &times; flutes &times; feed per tooth.
                                 Turning and drilling feed rate = RPM &times; feed per revolution.
+                                For a drill, feed per lip = feed per revolution / flutes; most
+                                drills have 2.
                             </li>
                             <li>
                                 Metal removal rate: milling = axial depth &times; radial width
@@ -380,6 +387,7 @@
                                 pixel size. Use Calibrate with a ruler to make it exact.
                             </li>
                         </ul>
+                        </details>
                     </div>
                 </div>
 
