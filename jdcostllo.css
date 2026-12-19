@@ -35,6 +35,11 @@ img {
   padding-top: 20px;
 }
 
+/* Last block on a page: some white space before the bottom edge */
+.section-last {
+  padding-bottom: 50px;
+}
+
 /* A standard block of images and text within a page */
 .section {
   padding-top: 25px;
@@ -363,6 +368,19 @@ details[open] .ai-more {
   text-align: center;
   padding: 4px;
   margin: 0;
+}
+
+/* A chart section that collapses to its red header bar; click to open it */
+.chart-collapse {
+  margin-bottom: 15px;
+}
+
+.chart-collapse > summary {
+  cursor: pointer;
+}
+
+.chart-collapse[open] > .chart-notes {
+  margin-bottom: 0;
 }
 
 /* The chart tables: bold figures that line up, gray column headers */
