@@ -12,6 +12,8 @@ My personal portfolio site, hand-written in HTML and CSS and served by
 | `portfolio.html` | Index of the major projects below |
 | `desal.html`, `automation.html`, `camera.html`, `lathe.html`, `fishfeed.html` | One page per major project |
 | `other.html` | Smaller "Noteworthy Projects" |
+| `resources.html`, `resources.js` | Tech Resources: the tap drill chart and its catch tray |
+| `speeds-feeds.html`, `.js`, `.css` | Speeds and feeds calculator, linked from Tech Resources |
 | `jdcostllo.css` | Site styles, on top of [Bootstrap 5](https://getbootstrap.com/docs/5.0/) (loaded from a CDN) |
 | `StaticImages/` | Compressed images used by the pages, one folder per project |
 | `StaticFiles/` | Downloadable files, such as the resume PDF |

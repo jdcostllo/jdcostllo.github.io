@@ -1,0 +1,273 @@
+/* Styles used only by the speeds and feeds calculator (speeds-feeds.html).
+   The red-and-gray "wall chart" look (.chart-sheet, .chart-banner,
+   .chart-subtitle, .chart-notes, .chart-footer) comes from jdcostllo.css. */
+
+.calc-back {
+  margin-bottom: 4px;
+}
+
+/* Slightly larger type than the tap drill chart, so the inputs are easy to use */
+@media (min-width: 992px) {
+  .calc-sheet {
+    font-size: 0.9rem;
+    max-width: 1100px;
+  }
+}
+
+/* ---------- Operation tabs and the inch / metric switch ---------- */
+
+.calc-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 20px 0 20px;
+}
+
+.calc-tabs,
+.calc-units {
+  display: flex;
+  border: 2px solid #C8102E;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.calc-tabs button,
+.calc-units button {
+  background-color: #FFFFFF;
+  color: #C8102E;
+  border: none;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 6px 16px;
+}
+
+.calc-tabs button + button,
+.calc-units button + button {
+  border-left: 2px solid #C8102E;
+}
+
+.calc-tabs button[aria-selected="true"],
+.calc-units button[aria-checked="true"] {
+  background-color: #C8102E;
+  color: #FFFFFF;
+}
+
+.calc-tabs button:focus-visible,
+.calc-units button:focus-visible,
+.calc-button:focus-visible {
+  outline: 3px solid #5E81AC;
+  outline-offset: 2px;
+}
+
+/* ---------- Inputs ---------- */
+
+.calc-panel {
+  background-color: #FFFFFF;
+  padding: 12px;
+  margin-bottom: 15px;
+}
+
+.calc-form label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  padding: 5px 0;
+  border-bottom: 1px solid #E5E7EA;
+}
+
+.calc-form label small {
+  font-weight: 400;
+  color: #6C7178;
+}
+
+.calc-form select,
+.calc-input {
+  flex: 0 0 52%;
+  max-width: 52%;
+}
+
+.calc-form select {
+  border: 1px solid #A9ADB2;
+  border-radius: 3px;
+  padding: 3px 4px;
+}
+
+/* A number box with its unit tucked on the right */
+.calc-input {
+  display: flex;
+  border: 1px solid #A9ADB2;
+  border-radius: 3px;
+  overflow: hidden;
+  background-color: #FFFFFF;
+}
+
+.calc-input:focus-within {
+  border-color: #C8102E;
+  box-shadow: 0 0 0 2px rgba(200, 16, 46, 0.2);
+}
+
+.calc-input input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: none;
+  outline: none;
+  padding: 3px 6px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.calc-input .unit {
+  flex: 0 0 auto;
+  background-color: #EEEFF0;
+  color: #4C566A;
+  font-weight: 400;
+  font-size: 0.85em;
+  padding: 3px 6px;
+  border-left: 1px solid #C9CCD0;
+  min-width: 4.2em;
+  text-align: center;
+}
+
+.calc-button {
+  background-color: #C8102E;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 5px;
+  font-weight: 700;
+  padding: 6px 14px;
+}
+
+.calc-button:hover {
+  background-color: #A00D25;
+}
+
+#calc-suggest {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.calc-small {
+  font-size: 0.85em;
+  color: #4C566A;
+  margin: 8px 0 0 0;
+}
+
+/* ---------- Results ---------- */
+
+.calc-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  background-color: #FFFFFF;
+  padding: 12px;
+  margin-bottom: 15px;
+}
+
+.calc-result {
+  border: 1px solid #C9CCD0;
+  border-left: 4px solid #4C566A;
+  padding: 6px 10px;
+}
+
+/* The two numbers you set on the machine get the red edge */
+.calc-result.key {
+  border-left-color: #C8102E;
+}
+
+.calc-result small {
+  display: block;
+  font-size: 0.75em;
+  text-transform: uppercase;
+  color: #4C566A;
+}
+
+.calc-result strong {
+  font-size: 1.35em;
+  font-variant-numeric: tabular-nums;
+}
+
+.calc-result.key strong {
+  color: #C8102E;
+}
+
+.calc-result span {
+  font-size: 0.85em;
+  color: #4C566A;
+  margin-left: 3px;
+}
+
+.calc-warning {
+  background-color: #FFF4E5;
+  border-left: 4px solid #D08770;
+  padding: 6px 10px;
+  margin: -8px 0 15px 0;
+}
+
+/* ---------- Visualizer ---------- */
+
+.calc-viz {
+  background-color: #FFFFFF;
+  padding: 12px;
+  margin-bottom: 15px;
+}
+
+.calc-viz canvas {
+  display: block;
+  width: 100%;
+  height: 260px;
+  border-radius: 4px;
+  background-color: #2E3440;
+}
+
+.calc-viz-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+#viz-pause {
+  flex: 0 0 5.5em;
+}
+
+.calc-slider {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8em;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #4C566A;
+  white-space: nowrap;
+}
+
+.calc-slider input {
+  flex: 1 1 auto;
+  accent-color: #C8102E;
+}
+
+/* On phones, stack each label above its box and drop the slider's end labels */
+@media (max-width: 576px) {
+  .calc-toolbar {
+    padding: 10px 8px 0 8px;
+  }
+
+  .calc-tabs button,
+  .calc-units button {
+    padding: 6px 10px;
+  }
+
+  .calc-viz canvas {
+    height: 200px;
+  }
+
+  .calc-slider span {
+    display: none;
+  }
+}
