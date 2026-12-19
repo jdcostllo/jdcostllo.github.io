@@ -29,8 +29,8 @@ img {
   padding-top: 50px;
 }
 
-/* Tech Resources pages: less space under the navbar and between the intro
-   and the first card (pair with .section-top) */
+/* Tech Resources and Noteworthy Projects: less space under the navbar and
+   between the intro and the first card (pair with .section-top) */
 .section-top.section-snug {
   padding-top: 20px;
 }
