@@ -265,6 +265,19 @@
   color: #FFFFFF;
 }
 
+/* A solid house for the Home button, in the button's text color so it turns
+   white with the text on hover */
+.calc-tool-icon {
+  width: 1.05em;
+  height: 1.05em;
+  margin-right: 5px;
+  vertical-align: -0.15em;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+
 .calc-tool:focus-visible {
   outline: 3px solid #5E81AC;
   outline-offset: 2px;
@@ -583,6 +596,17 @@
   background-color: #FFFFFF;
   padding: 12px;
   margin: -8px 0 15px 0;
+}
+
+/* The pushpin from the tap drill chart (jdcostllo.css), drawn white so it
+   shows on the red button */
+.pin-icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: 6px;
+  vertical-align: -0.12em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 9.5V15.5' stroke='%23FFFFFF' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M4.5 0.8H11.5V3.2H10.5L11 7.6H5L5.5 3.2H4.5Z' fill='%23FFFFFF'/%3E%3Crect x='2.8' y='7.6' width='10.4' height='2' rx='0.6' fill='%23FFFFFF'/%3E%3C/svg%3E") no-repeat center / contain;
 }
 
 .calc-actions .calc-tool {

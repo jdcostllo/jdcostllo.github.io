@@ -102,9 +102,14 @@ function loadCut(cut) {
 
 // ---------- Text export ----------
 
+// "Milling - Aluminum (6061) - Carbide End Mill"
 function cutTitle(cut) {
-  const material = findInput(cut, "material");
-  return MODE_NAMES[cut.mode] + (material ? " - " + material.value : "");
+  return [MODE_NAMES[cut.mode]].concat(
+    ["material", "tool"].map(function (name) {
+      const input = findInput(cut, name);
+      return input ? input.value : "";
+    }).filter(Boolean)
+  ).join(" - ");
 }
 
 function findInput(cut, name) {
@@ -164,7 +169,7 @@ function fileText(cuts) {
   return cuts.map(cutText).join("\n\n\n") + "\n" + footer.join("\n");
 }
 
-// "speeds-feeds-milling-aluminum-6061.txt"
+// "speeds-feeds-milling-aluminum-6061-carbide-end-mill.txt"
 function fileName(cuts) {
   if (cuts.length !== 1) return "speeds-feeds-" + cuts.length + "-cuts.txt";
   const slug = cutTitle(cuts[0]).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -437,6 +442,8 @@ trayToggle.addEventListener("click", function () {
 });
 
 trayClear.addEventListener("click", function () {
+  const count = pins.length === 1 ? "the 1 cut" : "all " + pins.length + " cuts";
+  if (!window.confirm("Remove " + count + " from the catch tray? This can't be undone.")) return;
   pins = [];
   savePins();
   render();
