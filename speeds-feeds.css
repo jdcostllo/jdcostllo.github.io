@@ -529,3 +529,8 @@
   border-left-color: #D08770;
   background-color: #FFF4E5;
 }
+
+/* A pointing hand over the arrow that leads to the cut */
+#calc-canvas.over-arrow {
+  cursor: pointer;
+}

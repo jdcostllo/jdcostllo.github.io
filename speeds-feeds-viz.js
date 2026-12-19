@@ -400,8 +400,128 @@ document.getElementById("viz-zoom-out").addEventListener("click", function () {
   zoomAt(1 / 1.5, c.x, c.y);
 });
 
-// Drag with one finger or the mouse to pan; pinch with two fingers to zoom
+// ----- The arrow to the cut -----
+//
+// When the cut is out of view (after Real Scale, or after panning away), a
+// red arrow at the edge of the drawing points toward it, with how far away
+// it is. Clicking or tapping the arrow (or pressing C) glides the view over
+// so the cut is in the middle.
+
+let cutArrow = null; // where the arrow was last drawn, for clicks
+let glide = null; // a move to the cut in progress
+
+// Where the cutting is on the canvas, in screen pixels
+function cutOnScreen() {
+  const f = scenes[mode].focus();
+  return { x: view.x + f.x * view.scale, y: view.y + f.y * scaleY() };
+}
+
+function formatDistance(mm) {
+  if (units === "metric") return formatted(mm, mm < 10 ? 1 : 0) + " mm";
+  const inches = mm / 25.4;
+  return formatted(inches, inches < 10 ? 2 : 1) + " in";
+}
+
+function drawCutArrow() {
+  cutArrow = null;
+  const p = cutOnScreen();
+  const top = 0;
+  const bottom = height - RULER_BOTTOM;
+  const edge = 12; // count it as in view only if it's this far inside
+  if (p.x >= RULER_LEFT + edge && p.x <= width - edge && p.y >= top + edge && p.y <= bottom - edge) {
+    return;
+  }
+
+  // From the middle of the drawing, head toward the cut and stop just
+  // inside the edge
+  const c = plotCenter();
+  const dx = p.x - c.x;
+  const dy = p.y - c.y;
+  const inset = 30;
+  const reachX = (width - RULER_LEFT) / 2 - inset;
+  const reachY = (bottom - top) / 2 - inset;
+  const t = Math.min(
+    dx !== 0 ? Math.abs(reachX / dx) : Infinity,
+    dy !== 0 ? Math.abs(reachY / dy) : Infinity
+  );
+  const x = c.x + dx * t;
+  const y = c.y + dy * t;
+  const angle = Math.atan2(dy, dx);
+  cutArrow = { x: x, y: y };
+
+  // A red disc, pulsing gently, with a white arrowhead
+  const size = 16 * (1 + 0.08 * Math.sin(performance.now() / 250));
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.shadowColor = "rgba(0, 0, 0, 0.5)";
+  ctx.shadowBlur = 6;
+  ctx.fillStyle = "#C8102E";
+  ctx.beginPath();
+  ctx.arc(0, 0, size, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.rotate(angle);
+  ctx.fillStyle = "#FFFFFF";
+  ctx.beginPath();
+  ctx.moveTo(9, 0);
+  ctx.lineTo(-5, -7);
+  ctx.lineTo(-1, 0);
+  ctx.lineTo(-5, 7);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  // A label on the side facing the middle: "Cut 3.20 in this way"
+  const label = "Cut " + formatDistance(Math.hypot(dx / view.scale, dy / scaleY())) + " this way";
+  ctx.font = "bold 11px sans-serif";
+  const textWidth = ctx.measureText(label).width;
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  let lx = x - cos * 26;
+  let ly = y - sin * 26;
+  if (cos > 0.4) lx -= textWidth / 2;
+  else if (cos < -0.4) lx += textWidth / 2;
+  lx = clamp(lx, RULER_LEFT + textWidth / 2 + 6, width - textWidth / 2 - 6);
+  ly = clamp(ly, 12, bottom - 12);
+  ctx.fillStyle = "rgba(46, 52, 64, 0.85)";
+  ctx.fillRect(lx - textWidth / 2 - 5, ly - 9, textWidth + 10, 18);
+  ctx.fillStyle = "#FFFFFF";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(label, lx, ly);
+}
+
+function onCutArrow(point) {
+  return cutArrow && Math.hypot(point.x - cutArrow.x, point.y - cutArrow.y) <= 22;
+}
+
+// Start gliding the view so the cut lands in the middle
+function glideToCut() {
+  const f = scenes[mode].focus();
+  const c = plotCenter();
+  glide = {
+    fromX: view.x,
+    fromY: view.y,
+    toX: c.x - f.x * view.scale,
+    toY: c.y - f.y * scaleY(),
+    t: 0,
+  };
+}
+
+// Move along the glide: 0.4 seconds, easing out
+function stepGlide(dt) {
+  if (!glide) return;
+  glide.t = Math.min(1, glide.t + dt / 0.4);
+  const ease = 1 - Math.pow(1 - glide.t, 3);
+  view.x = glide.fromX + (glide.toX - glide.fromX) * ease;
+  view.y = glide.fromY + (glide.toY - glide.fromY) * ease;
+  if (glide.t >= 1) glide = null;
+}
+
+// Drag with one finger or the mouse to pan; pinch with two fingers to zoom.
+// A press on the arrow to the cut doesn't pan; letting go glides to the cut.
 const pointers = new Map();
+let arrowPress = null; // the pointer pressing the arrow, if any
 
 function pointerAt(event) {
   const box = canvas.getBoundingClientRect();
@@ -410,14 +530,24 @@ function pointerAt(event) {
 
 canvas.addEventListener("pointerdown", function (event) {
   canvas.setPointerCapture(event.pointerId);
-  pointers.set(event.pointerId, pointerAt(event));
+  const at = pointerAt(event);
+  glide = null;
+  if (pointers.size === 0 && onCutArrow(at)) {
+    arrowPress = event.pointerId;
+    return;
+  }
+  pointers.set(event.pointerId, at);
   canvas.classList.add("dragging");
 });
 
 canvas.addEventListener("pointermove", function (event) {
+  const now = pointerAt(event);
+  // A pointing hand over the arrow, when nothing is pressed
+  if (pointers.size === 0 && arrowPress === null) {
+    canvas.classList.toggle("over-arrow", Boolean(onCutArrow(now)));
+  }
   const before = pointers.get(event.pointerId);
   if (!before) return;
-  const now = pointerAt(event);
   if (pointers.size === 1) {
     view.x += now.x - before.x;
     view.y += now.y - before.y;
@@ -437,6 +567,11 @@ canvas.addEventListener("pointermove", function (event) {
 });
 
 function endPointer(event) {
+  if (event.pointerId === arrowPress) {
+    arrowPress = null;
+    if (event.type === "pointerup") glideToCut();
+    return;
+  }
   pointers.delete(event.pointerId);
   if (pointers.size === 0) canvas.classList.remove("dragging");
 }
@@ -449,6 +584,7 @@ canvas.addEventListener(
   "wheel",
   function (event) {
     event.preventDefault();
+    glide = null;
     const lines = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? height : 1;
     if (event.ctrlKey || event.metaKey) {
       const at = pointerAt(event);
@@ -461,9 +597,11 @@ canvas.addEventListener(
   { passive: false }
 );
 
-// With the canvas focused: arrow keys pan, + and - zoom, 0 or Home fits it
+// With the canvas focused: arrow keys pan, + and - zoom, 0 or Home fits it,
+// and C moves to the cut
 canvas.addEventListener("keydown", function (event) {
   const c = plotCenter();
+  glide = null;
   const pan = { ArrowLeft: [40, 0], ArrowRight: [-40, 0], ArrowUp: [0, 40], ArrowDown: [0, -40] }[event.key];
   if (pan) {
     view.x += pan[0];
@@ -474,6 +612,8 @@ canvas.addEventListener("keydown", function (event) {
     zoomAt(1 / 1.5, c.x, c.y);
   } else if (event.key === "0" || event.key === "Home") {
     home();
+  } else if (event.key === "c" || event.key === "C") {
+    glideToCut();
   } else {
     return;
   }
@@ -697,6 +837,7 @@ function passes(before, after, pitch, at) {
 //   size()    its dimensions, worked out from the inputs
 //   bounds()  the box Home fits into view
 //   reset()   where the tool starts
+//   focus()   where the cutting happens, for the arrow that points to it
 //   step()    move on one frame: throw chips, and so on
 //   draw()    draw it, in mm (the view's transform is already applied)
 
@@ -738,6 +879,10 @@ const mill = {
   reset: function () {
     const s = this.size();
     sim.travel = -s.start + 0.3 * s.L; // start 30% of the way along
+  },
+  focus: function () {
+    const s = this.size();
+    return { x: this.toolX(s), y: s.ae - s.R }; // the cutter's center
   },
   step: function (before, after, dt) {
     const s = this.size();
@@ -867,6 +1012,10 @@ const lathe = {
   reset: function () {
     const s = this.size();
     sim.travel = s.approach + 0.3 * s.L;
+  },
+  focus: function () {
+    const s = this.size();
+    return { x: this.toolX(s), y: s.cutR }; // the tool tip
   },
   step: function (before, after, dt) {
     const s = this.size();
@@ -998,6 +1147,9 @@ const drill = {
   reset: function () {
     sim.travel = 0;
     sim.retract = 0;
+  },
+  focus: function () {
+    return { x: 0, y: this.tipY(this.size()) }; // the drill tip
   },
   step: function (before, after, dt) {
     const s = this.size();
@@ -1226,6 +1378,7 @@ function draw() {
   scenes[mode].draw();
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   drawRulers();
+  drawCutArrow();
 }
 
 let lastTime = performance.now();
@@ -1245,6 +1398,7 @@ function frame(now) {
     } else {
       sim.step = 0;
     }
+    stepGlide(dt);
     draw();
   }
   requestAnimationFrame(frame);
