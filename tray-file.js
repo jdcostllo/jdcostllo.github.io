@@ -371,7 +371,72 @@
       loadFile(event.dataTransfer.files[0]);
     });
 
+    phoneMenu();
     takeHandoff();
+  }
+
+  // ---------- Phone menu ----------
+  //
+  // On a phone the tray header only has room for its title, Hide and a "..."
+  // button. The other header buttons (Download, Save Tray, Clear) move into a
+  // small menu that opens upward from "...". Each menu item just clicks the
+  // real button, so the pages need no changes. The CSS decides which shows.
+
+  function phoneMenu() {
+    const header = document.querySelector("#catch-tray .catch-tray-header");
+    if (!header) return;
+    const actions = Array.from(header.querySelectorAll(":scope > button")).filter(function (b) {
+      return b.id !== "catch-tray-toggle";
+    });
+    if (!actions.length) return;
+
+    const wrap = document.createElement("div");
+    wrap.className = "tray-more";
+    const more = document.createElement("button");
+    more.type = "button";
+    more.className = "tray-more-button";
+    more.setAttribute("aria-label", "More tray actions");
+    more.setAttribute("aria-haspopup", "true");
+    more.setAttribute("aria-expanded", "false");
+    more.textContent = "\u22ef";
+    const menu = document.createElement("div");
+    menu.className = "tray-menu";
+    menu.hidden = true;
+
+    function close() {
+      menu.hidden = true;
+      more.setAttribute("aria-expanded", "false");
+    }
+
+    actions.forEach(function (action) {
+      const item = document.createElement("button");
+      item.type = "button";
+      item.textContent = action.textContent;
+      item.addEventListener("click", function () {
+        close();
+        action.click();
+      });
+      menu.appendChild(item);
+    });
+
+    more.addEventListener("click", function () {
+      const open = menu.hidden;
+      menu.hidden = !open;
+      more.setAttribute("aria-expanded", String(open));
+      if (open) menu.firstChild.focus();
+    });
+    document.addEventListener("click", function (event) {
+      if (!wrap.contains(event.target)) close();
+    });
+    wrap.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && !menu.hidden) {
+        close();
+        more.focus();
+      }
+    });
+
+    wrap.append(more, menu);
+    header.insertBefore(wrap, document.getElementById("catch-tray-toggle"));
   }
 
   // Small helpers the pages use to clean untrusted values
