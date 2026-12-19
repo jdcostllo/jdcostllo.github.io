@@ -462,7 +462,7 @@
         lip: true,
         wall: 0.95,
         style: "standard", // standard | solid
-        magnets: "holes", // holes | none
+        magnets: "none", // holes | none
         cornersOnly: true,
         magnetR: 3.25,
         magnetDepth: 2.4,
