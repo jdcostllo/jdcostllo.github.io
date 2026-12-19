@@ -37,9 +37,11 @@ const sim = {
 
 // ---------- 1. The view ----------
 //
-// view.scale is screen pixels per mm, and (view.x, view.y) is where the
-// scene's origin lands on the canvas. World y points down, like the screen;
-// the rulers flip it so up reads as positive.
+// view.scale is screen pixels per mm across, and (view.x, view.y) is where the
+// scene's origin lands on the canvas. Some screens' pixels aren't quite
+// square, so down the screen it's view.scale times aspect(), which comes from
+// the calibration. World y points down, like the screen; the rulers flip it
+// so up reads as positive.
 
 const RULER_LEFT = 30; // width of the left ruler, px
 const RULER_BOTTOM = 22; // height of the bottom ruler, px
@@ -48,6 +50,16 @@ const MAX_SCALE = 400;
 
 const view = { scale: 4, x: 0, y: 0 };
 const zoomText = document.getElementById("viz-zoom");
+
+// How much taller than wide a real square is, in screen pixels
+function aspect() {
+  return ppi.y / ppi.x;
+}
+
+// Screen pixels per mm down the screen
+function scaleY() {
+  return view.scale * aspect();
+}
 
 // Pixels to mm, so lines stay the same width on screen at any zoom
 function px(pixels) {
@@ -62,10 +74,10 @@ function plotCenter() {
 // Zoom by a factor, keeping the point under (sx, sy) still
 function zoomAt(factor, sx, sy) {
   const worldX = (sx - view.x) / view.scale;
-  const worldY = (sy - view.y) / view.scale;
+  const worldY = (sy - view.y) / scaleY();
   view.scale = clamp(view.scale * factor, MIN_SCALE, MAX_SCALE);
   view.x = sx - worldX * view.scale;
-  view.y = sy - worldY * view.scale;
+  view.y = sy - worldY * scaleY();
   updateZoomText();
 }
 
@@ -76,23 +88,23 @@ function home() {
   const w = width - RULER_LEFT;
   const h = height - RULER_BOTTOM;
   view.scale = clamp(
-    Math.min((w * 0.88) / (b.x2 - b.x1), (h * 0.88) / (b.y2 - b.y1)),
+    Math.min((w * 0.88) / (b.x2 - b.x1), (h * 0.88) / ((b.y2 - b.y1) * aspect())),
     MIN_SCALE,
     MAX_SCALE
   );
   view.x = RULER_LEFT + w / 2 - ((b.x1 + b.x2) / 2) * view.scale;
-  view.y = h / 2 - ((b.y1 + b.y2) / 2) * view.scale;
+  view.y = h / 2 - ((b.y1 + b.y2) / 2) * scaleY();
   updateZoomText();
 }
 
 // Real Scale: 1 mm in the scene is 1 mm on the screen, zooming about the middle
 function realScale() {
   const c = plotCenter();
-  zoomAt(pxPerMm() / view.scale, c.x, c.y);
+  zoomAt(ppi.x / 25.4 / view.scale, c.x, c.y);
 }
 
 function updateZoomText() {
-  const percent = (view.scale / pxPerMm()) * 100;
+  const percent = (view.scale / (ppi.x / 25.4)) * 100;
   zoomText.textContent =
     (percent < 10 ? trimmed(percent, 1) : formatted(percent, 0)) + "% of real size";
 }
@@ -100,94 +112,280 @@ function updateZoomText() {
 // ----- Screen calibration -----
 //
 // A browser can't tell how big its pixels really are, so Real Scale starts
-// from a guess for the kind of screen, and Calibrate lets you fix it by
-// matching a box to a credit card. The calibration is saved in this browser.
+// from a typical value for the kind of screen (PPI_DEFAULTS). Calibrate lets
+// you fix it with a ruler, across and down separately. The calibration is
+// saved in this browser.
 
 const PPI_KEY = "speedsFeedsPixelsPerInch";
-const CARD_LONG = 3.370; // an ID-1 card (credit card, driver's license), inches
-const CARD_SHORT = 2.125;
 
-// CSS pixels per real inch, by kind of screen. These are typical values, not
-// measurements: phones run about 160, iPads 132, Mac laptops about 127 and
-// Mac external Retina screens about 109. Other computers use 96, the size
-// the CSS pixel is defined as.
-function estimatePpi() {
+// CSS pixels per real inch, across (x) and down (y), by kind of screen.
+// Typical values, not measurements: phones run about 160, iPads 132, Mac
+// laptops about 127 and Mac external Retina screens about 109. Other
+// computers use 96, the size the CSS pixel is defined as. Open the page with
+// ?debug on the end of its address to measure and copy new values.
+const PPI_DEFAULTS = {
+  phone: { label: "Phone", x: 160, y: 160 },
+  tablet: { label: "Tablet", x: 132, y: 132 },
+  macLaptop: { label: "Mac laptop", x: 127, y: 127 },
+  macDisplay: { label: "Mac external Retina display", x: 109, y: 109 },
+  other: { label: "Other computer", x: 96, y: 96 },
+};
+
+// Which row of PPI_DEFAULTS this screen falls under
+function screenKind() {
   const shortSide = Math.min(screen.width, screen.height);
   const longSide = Math.max(screen.width, screen.height);
-  if (window.matchMedia("(pointer: coarse)").matches) return shortSide < 600 ? 160 : 132;
+  if (window.matchMedia("(pointer: coarse)").matches) return shortSide < 600 ? "phone" : "tablet";
   if (/Mac/.test(navigator.platform) && window.devicePixelRatio >= 2) {
-    return longSide <= 1800 ? 127 : 109;
+    return longSide <= 1800 ? "macLaptop" : "macDisplay";
   }
-  return 96;
+  return "other";
+}
+
+function estimatePpi() {
+  const guess = PPI_DEFAULTS[screenKind()];
+  return { x: guess.x, y: guess.y, calibrated: false };
+}
+
+function validPpi(value) {
+  return value >= 40 && value <= 400;
+}
+
+// Saved as {"x": .., "y": ..}. An older single number counts for both axes.
+function loadPpi() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PPI_KEY));
+    if (typeof saved === "number" && validPpi(saved)) return { x: saved, y: saved, calibrated: true };
+    if (saved && validPpi(saved.x) && validPpi(saved.y)) {
+      return { x: saved.x, y: saved.y, calibrated: true };
+    }
+  } catch (error) {
+    // Storage can be turned off, or hold something unreadable; use the estimate
+  }
+  return estimatePpi();
 }
 
 let ppi = loadPpi();
 
-function loadPpi() {
+function savePpi() {
   try {
-    const saved = parseFloat(localStorage.getItem(PPI_KEY));
-    if (saved >= 40 && saved <= 400) return { value: saved, calibrated: true };
+    localStorage.setItem(PPI_KEY, JSON.stringify({ x: ppi.x, y: ppi.y }));
   } catch (error) {
-    // Storage can be turned off; fall back to the estimate
+    // Not saved; it still works until the page closes
   }
-  return { value: estimatePpi(), calibrated: false };
-}
-
-function pxPerMm() {
-  return ppi.value / 25.4;
 }
 
 const calibrateButton = document.getElementById("viz-calibrate");
 const calibration = document.getElementById("viz-calibration");
-const card = document.getElementById("viz-card");
-const ppiSlider = document.getElementById("viz-ppi");
-const ppiText = document.getElementById("viz-ppi-text");
 
-// Size the card outline; it stands on end if it's too wide for the screen
-function drawCard() {
-  const long = CARD_LONG * ppi.value;
-  const short = CARD_SHORT * ppi.value;
-  const standing = long > calibration.clientWidth - 24;
-  card.style.width = (standing ? short : long) + "px";
-  card.style.height = (standing ? long : short) + "px";
-  ppiSlider.value = ppi.value;
-  ppiText.textContent =
-    trimmed(ppi.value, 1) + " pixels per inch" + (ppi.calibrated ? " (calibrated)" : " (estimated)");
+// One set of controls per axis: the length you're measuring, a bar drawn at
+// that length, and a slider and box for the pixels per inch
+const axes = {
+  x: {
+    length: document.getElementById("cal-x-length"),
+    bar: document.getElementById("cal-x-bar"),
+    slider: document.getElementById("cal-x-slider"),
+    number: document.getElementById("cal-x-ppi"),
+    mm: 50.8, // the length to match, 2 in to start
+  },
+  y: {
+    length: document.getElementById("cal-y-length"),
+    bar: document.getElementById("cal-y-bar"),
+    slider: document.getElementById("cal-y-slider"),
+    number: document.getElementById("cal-y-ppi"),
+    mm: 50.8,
+  },
+};
+const ppiStatus = document.getElementById("cal-status");
+
+// Draw both bars at their lengths, and fill in the controls. The lengths are
+// shown in the page's units (inch or metric).
+function drawCalibration(skip) {
+  ["x", "y"].forEach(function (name) {
+    const axis = axes[name];
+    const pixels = (axis.mm / 25.4) * ppi[name];
+    if (name === "x") axis.bar.style.width = pixels + "px";
+    else axis.bar.style.height = pixels + "px";
+    if (axis.length !== skip) {
+      axis.length.value = trimmed(fromMetric("length", axis.mm), units === "metric" ? 1 : 3);
+    }
+    if (axis.slider !== skip) axis.slider.value = ppi[name];
+    if (axis.number !== skip) axis.number.value = trimmed(ppi[name], 1);
+  });
+  document.querySelectorAll(".cal-unit").forEach(function (label) {
+    label.textContent = UNIT_LABELS[units].length;
+  });
+  ppiStatus.textContent = ppi.calibrated
+    ? "Calibrated on this browser."
+    : "Using the estimate for this kind of screen (" + PPI_DEFAULTS[screenKind()].label + ").";
+  drawDebug();
 }
+
+// A new pixels per inch for one axis, from its slider or box
+function setAxisPpi(name, value, from) {
+  if (!validPpi(value)) return;
+  ppi = { x: ppi.x, y: ppi.y, calibrated: true };
+  ppi[name] = value;
+  savePpi();
+  drawCalibration(from);
+  realScale(); // show the scene at the new real size while you adjust
+}
+
+["x", "y"].forEach(function (name) {
+  const axis = axes[name];
+  axis.slider.addEventListener("input", function () {
+    setAxisPpi(name, Number(axis.slider.value), axis.slider);
+  });
+  axis.number.addEventListener("input", function () {
+    setAxisPpi(name, parseFloat(axis.number.value), axis.number);
+  });
+  axis.number.addEventListener("change", function () {
+    drawCalibration(); // put back a value that was out of range
+  });
+  axis.length.addEventListener("input", function () {
+    const mm = toMetric("length", parseFloat(axis.length.value));
+    if (mm > 0) {
+      axis.mm = mm;
+      drawCalibration(axis.length);
+    }
+  });
+  axis.length.addEventListener("change", function () {
+    drawCalibration();
+  });
+});
 
 calibrateButton.addEventListener("click", function () {
   calibration.hidden = !calibration.hidden;
   calibrateButton.setAttribute("aria-expanded", String(!calibration.hidden));
-  if (!calibration.hidden) drawCard();
+  if (!calibration.hidden) drawCalibration();
 });
 
-ppiSlider.addEventListener("input", function () {
-  ppi = { value: Number(ppiSlider.value), calibrated: true };
-  try {
-    localStorage.setItem(PPI_KEY, String(ppi.value));
-  } catch (error) {
-    // Not saved; it still works until the page closes
-  }
-  drawCard();
-  realScale(); // show the scene at the new real size while you adjust
-});
-
-document.getElementById("viz-ppi-reset").addEventListener("click", function () {
+document.getElementById("cal-reset").addEventListener("click", function () {
   try {
     localStorage.removeItem(PPI_KEY);
   } catch (error) {
     // Nothing saved to remove
   }
-  ppi = { value: estimatePpi(), calibrated: false };
-  drawCard();
+  ppi = estimatePpi();
+  drawCalibration();
   realScale();
 });
 
-document.getElementById("viz-ppi-done").addEventListener("click", function () {
+document.getElementById("cal-done").addEventListener("click", function () {
   calibration.hidden = true;
   calibrateButton.setAttribute("aria-expanded", "false");
   calibrateButton.focus();
 });
+
+// ----- Debug mode: setting the defaults that ship with the page -----
+//
+// With ?debug on the end of the page's address, a panel shows what this
+// screen is detected as, lets you edit PPI_DEFAULTS, and gives you the table
+// to copy back into this file. Nobody else sees it.
+
+const debugMode = new URLSearchParams(location.search).has("debug");
+const debugPanel = document.getElementById("viz-debug");
+const debugRows = document.getElementById("debug-rows");
+const debugOut = document.getElementById("debug-out");
+
+function debugText() {
+  const lines = ["const PPI_DEFAULTS = {"];
+  Object.keys(PPI_DEFAULTS).forEach(function (kind) {
+    const d = PPI_DEFAULTS[kind];
+    lines.push(
+      "  " + kind + ': { label: "' + d.label + '", x: ' + trimmed(d.x, 1) + ", y: " +
+        trimmed(d.y, 1) + " },"
+    );
+  });
+  lines.push("};");
+  lines.push("");
+  lines.push("// Measured on: " + debugScreen());
+  lines.push(
+    "// Calibration here: across " + trimmed(ppi.x, 1) + ", down " + trimmed(ppi.y, 1) +
+      " px/in" + (ppi.calibrated ? "" : " (not calibrated - the estimate)")
+  );
+  return lines.join("\n");
+}
+
+function debugScreen() {
+  return (
+    PPI_DEFAULTS[screenKind()].label + " - screen " + screen.width + " x " + screen.height +
+    ", devicePixelRatio " + window.devicePixelRatio + ", " +
+    (window.matchMedia("(pointer: coarse)").matches ? "touch" : "mouse") + ", " +
+    navigator.platform
+  );
+}
+
+// Fill the table of defaults once, with this screen's kind marked
+function buildDebug() {
+  Object.keys(PPI_DEFAULTS).forEach(function (kind) {
+    const d = PPI_DEFAULTS[kind];
+    const row = debugRows.insertRow();
+    if (kind === screenKind()) row.className = "this-screen";
+    row.insertCell().textContent = d.label + (kind === screenKind() ? " (this screen)" : "");
+    ["x", "y"].forEach(function (name) {
+      const input = document.createElement("input");
+      input.type = "number";
+      input.min = "40";
+      input.max = "400";
+      input.step = "0.1";
+      input.value = d[name];
+      input.setAttribute("aria-label", d.label + (name === "x" ? " across" : " down") + ", px per inch");
+      input.addEventListener("input", function () {
+        const value = parseFloat(input.value);
+        if (!validPpi(value)) return;
+        d[name] = value;
+        // Without a calibration, this screen follows its default as you edit it
+        if (!ppi.calibrated && kind === screenKind()) {
+          ppi = estimatePpi();
+          drawCalibration();
+          realScale();
+        } else {
+          drawDebug();
+        }
+      });
+      row.insertCell().appendChild(input);
+    });
+  });
+}
+
+function drawDebug() {
+  if (debugMode) debugOut.value = debugText();
+}
+
+document.getElementById("debug-use").addEventListener("click", function () {
+  const d = PPI_DEFAULTS[screenKind()];
+  d.x = Number(trimmed(ppi.x, 1));
+  d.y = Number(trimmed(ppi.y, 1));
+  const row = debugRows.querySelector(".this-screen");
+  row.cells[1].firstChild.value = d.x;
+  row.cells[2].firstChild.value = d.y;
+  drawDebug();
+});
+
+document.getElementById("debug-copy").addEventListener("click", function () {
+  const text = debugText();
+  const note = document.getElementById("debug-copied");
+  const done = function (message) {
+    note.textContent = message;
+  };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(
+      function () { done("Copied."); },
+      function () { debugOut.select(); done("Select the text above and copy it."); }
+    );
+  } else {
+    debugOut.select();
+    done("Select the text above and copy it.");
+  }
+});
+
+if (debugMode) {
+  debugPanel.hidden = false;
+  document.getElementById("debug-screen").textContent = debugScreen();
+  buildDebug();
+  drawDebug();
+}
 
 // ----- Buttons, dragging, scrolling and pinching -----
 
@@ -918,8 +1116,9 @@ function tickLabel(value, decimals) {
 function drawGrid() {
   const mmPerUnit = units === "metric" ? 1 : 25.4;
   const pxPerUnit = view.scale * mmPerUnit;
+  const pxPerUnitY = scaleY() * mmPerUnit;
   const across = niceStep(pxPerUnit, 70);
-  const down = niceStep(pxPerUnit, 45);
+  const down = niceStep(pxPerUnitY, 45);
   ctx.strokeStyle = "rgba(255, 255, 255, 0.07)";
   ctx.lineWidth = 1;
   ctx.beginPath();
@@ -929,9 +1128,9 @@ function drawGrid() {
     ctx.moveTo(x, 0);
     ctx.lineTo(x, height - RULER_BOTTOM);
   }
-  for (let v = Math.ceil((view.y - (height - RULER_BOTTOM)) / pxPerUnit / down.step) * down.step;
-    view.y - v * pxPerUnit >= 0; v += down.step) {
-    const y = Math.round(view.y - v * pxPerUnit) + 0.5;
+  for (let v = Math.ceil((view.y - (height - RULER_BOTTOM)) / pxPerUnitY / down.step) * down.step;
+    view.y - v * pxPerUnitY >= 0; v += down.step) {
+    const y = Math.round(view.y - v * pxPerUnitY) + 0.5;
     ctx.moveTo(RULER_LEFT, y);
     ctx.lineTo(width, y);
   }
@@ -942,7 +1141,8 @@ function drawGrid() {
 // left ruler, so depths into the part read as negative, like a machine's Z.
 function drawRulers() {
   const mmPerUnit = units === "metric" ? 1 : 25.4;
-  const pxPerUnit = view.scale * mmPerUnit;
+  const pxPerUnit = view.scale * mmPerUnit; // across
+  const pxPerUnitY = scaleY() * mmPerUnit; // down
   const plotBottom = height - RULER_BOTTOM;
 
   ctx.fillStyle = "#ECEFF4";
@@ -973,12 +1173,12 @@ function drawRulers() {
   }
 
   // Left ruler, with its labels turned on their side
-  const down = niceStep(pxPerUnit, 45);
+  const down = niceStep(pxPerUnitY, 45);
   const minorDown = down.step / down.minor;
-  const showMinorDown = minorDown * pxPerUnit >= 5;
-  for (let i = Math.ceil((view.y - plotBottom) / pxPerUnit / minorDown);
-    view.y - i * minorDown * pxPerUnit >= 0; i++) {
-    const y = Math.round(view.y - i * minorDown * pxPerUnit);
+  const showMinorDown = minorDown * pxPerUnitY >= 5;
+  for (let i = Math.ceil((view.y - plotBottom) / pxPerUnitY / minorDown);
+    view.y - i * minorDown * pxPerUnitY >= 0; i++) {
+    const y = Math.round(view.y - i * minorDown * pxPerUnitY);
     const major = i % down.minor === 0;
     if (!major && !showMinorDown) continue;
     ctx.fillRect(RULER_LEFT - (major ? 8 : 4), y, major ? 8 : 4, 1);
@@ -1022,7 +1222,7 @@ function draw() {
   }
   drawGrid();
   // The scene, in mm
-  ctx.setTransform(ratio * view.scale, 0, 0, ratio * view.scale, ratio * view.x, ratio * view.y);
+  ctx.setTransform(ratio * view.scale, 0, 0, ratio * scaleY(), ratio * view.x, ratio * view.y);
   scenes[mode].draw();
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   drawRulers();
@@ -1056,6 +1256,7 @@ let sceneKey = "";
 
 function onResults() {
   updateReadout();
+  if (!calibration.hidden) drawCalibration(); // the units may have changed
   if (!latest) return;
   const g = latest.geo;
   const key = [mode, g.d, g.ap, g.ae, g.len, latest.teeth].join(" ");
@@ -1080,7 +1281,7 @@ if ("IntersectionObserver" in window) {
 window.addEventListener("resize", function () {
   sizeCanvas();
   drawScale();
-  if (!calibration.hidden) drawCard();
+  if (!calibration.hidden) drawCalibration();
 });
 
 sizeCanvas();

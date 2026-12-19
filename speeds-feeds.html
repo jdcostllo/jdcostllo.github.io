@@ -249,21 +249,69 @@
                                 <button type="button" class="calc-tool" id="viz-calibrate" aria-expanded="false" aria-controls="viz-calibration">Calibrate</button>
                             </div>
 
-                            <!-- Screen calibration for Real Scale: match a box to a credit card -->
+                            <!-- Screen calibration for Real Scale: match a bar to a ruler, across
+                                 and down separately (see speeds-feeds-viz.js) -->
                             <div class="calc-calibrate" id="viz-calibration" hidden>
                                 <p class="calc-small">
                                     Browsers can't tell how big your screen's pixels are, so Real
-                                    Scale starts from a guess. To make it exact, hold a credit card
-                                    or ID card flat against the screen and drag the slider until the
-                                    red box is the same size as the card.
+                                    Scale starts from a guess. To make it exact, hold a ruler against
+                                    the screen along each red bar, and adjust until the bar is the
+                                    length you entered. Some screens differ a little across and
+                                    down, so each is set on its own.
                                 </p>
-                                <div class="calc-card" id="viz-card"></div>
-                                <input type="range" id="viz-ppi" min="60" max="260" step="0.5" aria-label="Screen pixels per inch" />
-                                <div class="calc-calibrate-row">
-                                    <span class="calc-small" id="viz-ppi-text"></span>
-                                    <button type="button" class="calc-tool" id="viz-ppi-reset">Use Estimate</button>
-                                    <button type="button" class="calc-tool" id="viz-ppi-done">Done</button>
+
+                                <h4 class="calc-cal-title">Across</h4>
+                                <div class="calc-cal-row">
+                                    <label>Length to Match
+                                        <span class="calc-input"><input type="number" id="cal-x-length" min="0" step="any" /><span class="unit cal-unit"></span></span>
+                                    </label>
+                                    <label>Pixels per Inch
+                                        <span class="calc-input"><input type="number" id="cal-x-ppi" min="40" max="400" step="0.1" /><span class="unit">px/in</span></span>
+                                    </label>
                                 </div>
+                                <div class="calc-cal-across">
+                                    <div class="calc-cal-bar across" id="cal-x-bar"></div>
+                                </div>
+                                <input type="range" class="calc-cal-slider" id="cal-x-slider" min="40" max="400" step="0.1" aria-label="Pixels per inch across" />
+
+                                <h4 class="calc-cal-title">Down</h4>
+                                <div class="calc-cal-row">
+                                    <label>Length to Match
+                                        <span class="calc-input"><input type="number" id="cal-y-length" min="0" step="any" /><span class="unit cal-unit"></span></span>
+                                    </label>
+                                    <label>Pixels per Inch
+                                        <span class="calc-input"><input type="number" id="cal-y-ppi" min="40" max="400" step="0.1" /><span class="unit">px/in</span></span>
+                                    </label>
+                                </div>
+                                <div class="calc-cal-down">
+                                    <input type="range" class="calc-cal-slider vertical" id="cal-y-slider" min="40" max="400" step="0.1" aria-label="Pixels per inch down" />
+                                    <div class="calc-cal-bar down" id="cal-y-bar"></div>
+                                </div>
+
+                                <div class="calc-calibrate-row">
+                                    <span class="calc-small" id="cal-status"></span>
+                                    <button type="button" class="calc-tool" id="cal-reset">Use Estimate</button>
+                                    <button type="button" class="calc-tool" id="cal-done">Done</button>
+                                </div>
+                            </div>
+
+                            <!-- Debug mode, only with ?debug on the address: set the Real Scale
+                                 defaults that ship with the page -->
+                            <div class="calc-debug" id="viz-debug" hidden>
+                                <h4 class="calc-cal-title">Debug: Real Scale Defaults</h4>
+                                <p class="calc-small">This screen: <span id="debug-screen"></span></p>
+                                <table class="calc-debug-table">
+                                    <thead>
+                                        <tr><th>Kind of Screen</th><th>Across (px/in)</th><th>Down (px/in)</th></tr>
+                                    </thead>
+                                    <tbody id="debug-rows"></tbody>
+                                </table>
+                                <div class="calc-calibrate-row">
+                                    <button type="button" class="calc-tool" id="debug-use">Use My Calibration for This Screen</button>
+                                    <button type="button" class="calc-tool" id="debug-copy">Copy</button>
+                                    <span class="calc-small" id="debug-copied"></span>
+                                </div>
+                                <textarea class="calc-debug-out" id="debug-out" rows="10" readonly aria-label="Defaults to copy"></textarea>
                             </div>
 
                             <canvas id="calc-canvas" tabindex="0" aria-label="Scale drawing of the tool cutting at the calculated speed. Drag or scroll to move around; pinch, or Ctrl and scroll, to zoom." role="img"></canvas>
@@ -328,7 +376,7 @@
                             </li>
                             <li>
                                 Real Scale is only as good as the browser's guess at your screen's
-                                pixel size. Use Calibrate with a credit card to make it exact.
+                                pixel size. Use Calibrate with a ruler to make it exact.
                             </li>
                         </ul>
                     </div>

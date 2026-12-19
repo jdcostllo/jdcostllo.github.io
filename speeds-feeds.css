@@ -277,30 +277,130 @@
   margin-right: auto; /* pushes Calibrate to the right */
 }
 
-/* The calibration panel and its credit-card outline */
-.calc-calibrate {
+/* The calibration panel: a red bar for each axis to match against a ruler */
+.calc-calibrate,
+.calc-debug {
   border: 1px dashed #A9ADB2;
   border-radius: 4px;
   padding: 10px;
   margin-bottom: 8px;
-  overflow: hidden;
 }
 
-.calc-calibrate .calc-small {
+.calc-calibrate .calc-small,
+.calc-debug .calc-small {
   margin: 0;
 }
 
-.calc-card {
-  border: 2px solid #C8102E;
-  border-radius: 10px;
-  background-color: rgba(200, 16, 46, 0.06);
-  margin: 10px 0;
+.calc-cal-title {
+  font-size: 0.85em;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #C8102E;
+  margin: 12px 0 4px 0;
 }
 
-.calc-calibrate input[type="range"] {
+.calc-cal-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+
+.calc-cal-row label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85em;
+  font-weight: 700;
+}
+
+.calc-cal-row .calc-input {
+  flex: 0 0 8em;
+  max-width: 8em;
+}
+
+.calc-cal-row .calc-input .unit {
+  min-width: 0;
+}
+
+/* The across bar can be wider than the panel; it scrolls rather than squeezes */
+.calc-cal-across {
+  overflow-x: auto;
+  padding: 10px 0 4px 0;
+}
+
+.calc-cal-down {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding-top: 8px;
+}
+
+/* A bar with a short tick across each end, like a dimension line */
+.calc-cal-bar {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.calc-cal-bar.across {
+  height: 0;
+  border-top: 3px solid #C8102E;
+  margin: 8px 0;
+}
+
+.calc-cal-bar.down {
+  width: 0;
+  border-left: 3px solid #C8102E;
+  margin: 0 8px;
+}
+
+.calc-cal-bar::before,
+.calc-cal-bar::after {
+  content: "";
+  position: absolute;
+  background-color: #C8102E;
+}
+
+.calc-cal-bar.across::before,
+.calc-cal-bar.across::after {
+  top: -10px;
+  width: 1px;
+  height: 17px;
+}
+
+.calc-cal-bar.across::before {
+  left: 0;
+}
+
+.calc-cal-bar.across::after {
+  right: 0;
+}
+
+.calc-cal-bar.down::before,
+.calc-cal-bar.down::after {
+  left: -10px;
+  height: 1px;
+  width: 17px;
+}
+
+.calc-cal-bar.down::before {
+  top: 0;
+}
+
+.calc-cal-bar.down::after {
+  bottom: 0;
+}
+
+.calc-cal-slider {
   display: block;
   width: 100%;
   accent-color: #C8102E;
+}
+
+/* The down slider stands upright; drag it down to make the bar longer */
+.calc-cal-slider.vertical {
+  writing-mode: vertical-lr;
+  width: auto;
+  height: 220px;
 }
 
 .calc-calibrate-row {
@@ -308,12 +408,48 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  margin-top: 6px;
+  margin-top: 10px;
 }
 
 .calc-calibrate-row .calc-small {
   margin-right: auto;
 }
+
+/* Debug mode's table of defaults, and the text to copy */
+.calc-debug {
+  border-color: #5E81AC;
+  background-color: #F4F7FB;
+}
+
+.calc-debug-table {
+  width: 100%;
+  font-size: 0.85em;
+  margin-top: 8px;
+}
+
+.calc-debug-table th {
+  text-align: left;
+  font-weight: 700;
+}
+
+.calc-debug-table input {
+  width: 6em;
+}
+
+.calc-debug-table .this-screen td {
+  font-weight: 700;
+  color: #C8102E;
+}
+
+.calc-debug-out {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  font-family: monospace;
+  font-size: 0.8em;
+}
+
+/* ---------- Playback controls under the canvas ---------- */
 
 .calc-viz-controls {
   display: flex;
