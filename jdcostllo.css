@@ -572,8 +572,34 @@ details[open] .ai-more {
 }
 
 .catch-tray-title {
-  flex-grow: 1;
+  flex: 0 1 auto;
+  min-width: 0;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The tray's own name, as typed (not upper case) */
+.catch-tray-name {
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+/* The pencil sits right after the title and pushes the buttons to the right */
+.catch-tray-header .tray-rename {
+  flex-shrink: 0;
+  margin-right: auto;
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 6px;
+  background-color: transparent;
+  color: #FFFFFF;
+}
+
+.catch-tray-header .tray-rename:hover,
+.catch-tray-header .tray-rename:focus-visible {
+  background-color: #FFFFFF;
+  color: #C8102E;
 }
 
 .catch-tray-header button {
@@ -835,6 +861,22 @@ details[open] .ai-more {
   padding: 0 20px;
 }
 
+/* The tray name field in the Rename popup */
+.tray-dialog-input {
+  display: block;
+  width: calc(100% - 40px);
+  margin: 0 20px 14px 20px;
+  padding: 6px 8px;
+  font-size: 1rem;
+  border: 1px solid #A0A0A0;
+  border-radius: 4px;
+}
+
+.tray-dialog-input:focus {
+  outline: 2px solid #C8102E;
+  border-color: #C8102E;
+}
+
 /* "Will I lose my work?" - closed until clicked */
 .tray-dialog-note {
   margin: 0 20px 12px 20px;
@@ -945,6 +987,10 @@ details[open] .ai-more {
 @media (max-width: 576px) {
   .catch-tray-word {
     display: none; /* "Catch Tray (2)" becomes "Tray (2)" */
+  }
+
+  .catch-tray-title {
+    margin-right: auto; /* the pencil is in the "..." menu here */
   }
 
   .catch-tray-header > button:not(#catch-tray-toggle) {
