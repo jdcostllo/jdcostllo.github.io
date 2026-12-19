@@ -519,6 +519,31 @@ details[open] .ai-more {
   margin: 8px 0 0 0;
 }
 
+/* Load Tray File, at the end of the hint */
+.chart-hint-button {
+  margin-left: 6px;
+  border: 1px solid #C8102E;
+  border-radius: 4px;
+  background-color: #FFFFFF;
+  color: #C8102E;
+  font-size: 0.8rem;
+  font-style: normal;
+  font-weight: 700;
+  padding: 1px 10px;
+}
+
+.chart-hint-status {
+  margin-left: 6px;
+  font-style: normal;
+  font-weight: 700;
+  color: #C8102E;
+}
+
+.chart-hint-button:hover {
+  background-color: #C8102E;
+  color: #FFFFFF;
+}
+
 /* The tray is fixed to the bottom of the window and grows up to 40% of it */
 .catch-tray {
   position: fixed;
@@ -758,4 +783,79 @@ details[open] .ai-more {
 
 .tray-remove:hover {
   color: #C8102E;
+}
+
+/* ---------- Tray files: Save Tray and Load Tray File (tray-file.js) ---------- */
+
+/* Shown while a tray file is dragged over the page */
+.tray-drop {
+  position: fixed;
+  inset: 12px;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 4px dashed #C8102E;
+  border-radius: 10px;
+  background-color: rgba(255, 255, 255, 0.88);
+  color: #C8102E;
+  font-size: 1.5rem;
+  font-weight: 700;
+  pointer-events: none; /* the drop lands on the page underneath */
+}
+
+.tray-drop[hidden] {
+  display: none;
+}
+
+/* The popup for loading a tray file: replace or add, or go to another page */
+.tray-dialog {
+  width: min(460px, calc(100vw - 32px));
+  padding: 0 0 16px 0;
+  border: none;
+  border-top: 6px solid #C8102E;
+  border-radius: 6px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+}
+
+.tray-dialog::backdrop {
+  background-color: rgba(0, 0, 0, 0.45);
+}
+
+.tray-dialog h2 {
+  margin: 0 0 10px 0;
+  padding: 12px 20px 0 20px;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.tray-dialog p {
+  margin: 0 0 10px 0;
+  padding: 0 20px;
+}
+
+.tray-dialog-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 6px 20px 0 20px;
+}
+
+.tray-dialog-buttons button {
+  border: 2px solid #C8102E;
+  border-radius: 4px;
+  background-color: #FFFFFF;
+  color: #C8102E;
+  font-weight: 700;
+  padding: 4px 14px;
+}
+
+.tray-dialog-buttons .tray-dialog-primary {
+  background-color: #C8102E;
+  color: #FFFFFF;
+}
+
+.tray-dialog-buttons button:hover {
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
 }

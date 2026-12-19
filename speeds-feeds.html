@@ -99,7 +99,8 @@
                 Every field can be overridden. The visualizer below spins the tool at the
                 calculated speed - drag the slider to slow it down and watch it cut. Found a cut
                 you like? Add it to the catch tray at the bottom of the window, click it later to
-                load it back, or download it as a text file to keep.
+                load it back, or download it as a text file to keep. Save Tray keeps the whole tray
+                as a file; drop that file on this page to bring the tray back.
             </p>
         </div>
 
@@ -247,6 +248,7 @@
                         <div class="calc-actions">
                             <button type="button" class="calc-button" id="calc-pin"><span class="pin-icon" aria-hidden="true"></span>Add to Catch Tray</button>
                             <button type="button" class="calc-tool" id="calc-download">&#8615; Download Cut Info (.txt)</button>
+                            <button type="button" class="calc-tool" id="calc-tray-load" title="Load a tray file saved with Save Tray (or drop it on the page)">Load Tray File</button>
                             <span class="calc-small" id="calc-pin-status" aria-live="polite"></span>
                         </div>
 
@@ -413,6 +415,7 @@
             <div class="catch-tray-header">
                 <span>Catch Tray (<span id="catch-tray-count">0</span>)</span>
                 <button type="button" id="catch-tray-download" title="Download every pinned cut as one text file">Download</button>
+                <button type="button" id="catch-tray-save" title="Save the whole tray as a text file you can load again later">Save Tray</button>
                 <button type="button" id="catch-tray-toggle" aria-expanded="true">Hide</button>
                 <button type="button" id="catch-tray-clear">Clear</button>
             </div>
@@ -428,6 +431,7 @@
              the catch tray -->
         <script src="speeds-feeds.js"></script>
         <script src="speeds-feeds-viz.js"></script>
+        <script src="tray-file.js"></script>
         <script src="speeds-feeds-tray.js"></script>
     </body>
 </html>

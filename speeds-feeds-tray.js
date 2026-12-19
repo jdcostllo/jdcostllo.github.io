@@ -10,8 +10,11 @@
 // "Download Cut Info" saves the cut on screen as a plain text file, and each
 // card's arrow (or the tray's Download button) saves pinned cuts the same way.
 //
-// Loaded after speeds-feeds.js, and uses its forms, mode, units, setMode,
-// setUnits and update.
+// Save Tray and Load Tray File (or dropping a tray file on the page) come
+// from tray-file.js; this file checks each loaded cut against the forms.
+//
+// Loaded after speeds-feeds.js and tray-file.js, and uses its forms, mode,
+// units, setMode, setUnits and update.
 
 const PINS_KEY = "speedsFeedsPins";
 const PAGE_URL = "https://jdcostllo.github.io/speeds-feeds.html";
@@ -29,6 +32,8 @@ const trayDown = document.getElementById("catch-tray-down");
 const pinButton = document.getElementById("calc-pin");
 const downloadButton = document.getElementById("calc-download");
 const pinStatus = document.getElementById("calc-pin-status");
+const traySave = document.getElementById("catch-tray-save");
+const trayLoad = document.getElementById("calc-tray-load");
 
 // ---------- Capturing a cut ----------
 //
@@ -451,6 +456,78 @@ trayClear.addEventListener("click", function () {
 
 trayDownload.addEventListener("click", function () {
   if (pins.length) download(pins);
+});
+
+// ---------- Tray file: save and load (see tray-file.js) ----------
+
+// Rebuild one cut from untrusted data. The raw values must fit the operation's
+// own fields: a choice from the list, or a number at or above the field's
+// minimum (optional fields may be blank); anything else gets the field's
+// default. The labeled inputs and results are only ever shown as text.
+function cleanCut(raw) {
+  if (!raw || typeof raw !== "object" || typeof raw.mode !== "string") return null;
+  if (!Object.prototype.hasOwnProperty.call(forms, raw.mode)) return null;
+  if (raw.units !== "imperial" && raw.units !== "metric") return null;
+  if (!raw.values || typeof raw.values !== "object") return null;
+  if (!Array.isArray(raw.inputs) || !Array.isArray(raw.results)) return null;
+
+  const values = {};
+  forms[raw.mode].querySelectorAll("input, select").forEach(function (el) {
+    if (!el.name) return;
+    const v = raw.values[el.name];
+    if (el.tagName === "SELECT") {
+      const ok = Array.from(el.options).some(function (o) { return o.value === v; });
+      values[el.name] = ok ? v : el.options[0].value;
+    } else {
+      const n = typeof v === "string" ? Number(v) : NaN;
+      const min = el.min === "" ? -Infinity : parseFloat(el.min);
+      if (v === "" && !el.defaultValue) values[el.name] = "";
+      else values[el.name] = isFinite(n) && v.trim() !== "" && n >= min ? String(n) : el.defaultValue;
+    }
+  });
+
+  const labeled = function (list, withName) {
+    return list.slice(0, 40).filter(function (item) {
+      return item && typeof item === "object";
+    }).map(function (item) {
+      const out = withName ? { name: TrayFile.text(item.name, 40) } : {};
+      out.label = TrayFile.text(item.label);
+      out.value = TrayFile.text(item.value);
+      out.unit = TrayFile.text(item.unit);
+      return out;
+    });
+  };
+
+  return {
+    mode: raw.mode,
+    units: raw.units,
+    values: values,
+    inputs: labeled(raw.inputs, true),
+    results: labeled(raw.results, false),
+    notes: TrayFile.text(raw.notes, 500),
+    saved: TrayFile.date(raw.saved),
+  };
+}
+
+TrayFile.setup({
+  format: "speeds-feeds-catch-tray",
+  noun: "cut",
+  getItems: function () { return pins; },
+  setItems: function (items) {
+    pins = items;
+    savePins();
+    tray.classList.remove("collapsed");
+    render();
+  },
+  same: sameCut,
+  clean: cleanCut,
+  toFile: function (cut) { return cut; },
+  describe: function (cut) {
+    return cardFields(cut).map(function (f) { return f.label + " " + f.value; }).join(", ");
+  },
+  status: showStatus,
+  saveButton: traySave,
+  loadButton: trayLoad,
 });
 
 window.addEventListener("resize", render);
