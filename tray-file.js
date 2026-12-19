@@ -33,11 +33,11 @@
 
   // ---------- Popup ----------
   //
-  // A modal <dialog> with a title, a few paragraphs and a row of buttons.
-  // Resolves with the clicked button's value, or null if it was closed with
-  // Escape.
+  // A modal <dialog> with a title, a few paragraphs, an optional extra element
+  // (like the "Will I lose my work?" note) and a row of buttons. Resolves with
+  // the clicked button's value, or null if it was closed with Escape.
 
-  function ask(title, paragraphs, buttons) {
+  function ask(title, paragraphs, buttons, extra) {
     return new Promise(function (resolve) {
       const dialog = document.createElement("dialog");
       dialog.className = "tray-dialog";
@@ -53,6 +53,7 @@
         p.textContent = text;
         dialog.appendChild(p);
       });
+      if (extra) dialog.appendChild(extra);
 
       const row = document.createElement("div");
       row.className = "tray-dialog-buttons";
@@ -90,6 +91,40 @@
     } catch (error) {
       return false;
     }
+  }
+
+  // A collapsible note on how long a tray is kept in the browser
+  function lifetimeNote() {
+    const details = document.createElement("details");
+    details.className = "tray-dialog-note";
+    const summary = document.createElement("summary");
+    summary.textContent = "Will I lose my work?";
+    details.appendChild(summary);
+
+    const intro = document.createElement("p");
+    intro.textContent = "Your catch trays are kept only in this browser on this device, " +
+      "not on a server, and not forever. They are deleted:";
+    details.appendChild(intro);
+
+    const list = document.createElement("ul");
+    [
+      "In Safari (Mac, iPhone, iPad): after 7 days of using Safari without visiting this " +
+        "site. Each visit starts the 7 days over.",
+      "In Chrome, Edge and Firefox: when you clear your browsing data for this site, or if " +
+        "the browser runs short of disk space.",
+      "In a private or incognito window: as soon as the window closes.",
+    ].forEach(function (text) {
+      const li = document.createElement("li");
+      li.textContent = text;
+      list.appendChild(li);
+    });
+    details.appendChild(list);
+
+    const tip = document.createElement("p");
+    tip.textContent = "To keep a tray for good, or to move it to another browser or device, " +
+      "use Save Tray. The file it saves never expires.";
+    details.appendChild(tip);
+    return details;
   }
 
   function plural(n, word) {
@@ -238,11 +273,13 @@
         );
       }
 
-      ask("Tray file for another page", paragraphs, [
-        { label: "Stay Here", value: null },
-        { label: "Go to " + other.title, value: "go", primary: true },
-      ]).then(function (answer) {
-        if (answer !== "go") return;
+      const buttons = [{ label: "Stay Here", value: null }];
+      if (count) buttons.push({ label: "Save This Tray, Then Go", value: "save" });
+      buttons.push({ label: "Go to " + other.title, value: "go", primary: true });
+
+      ask("Tray file for another page", paragraphs, buttons, lifetimeNote()).then(function (answer) {
+        if (answer !== "go" && answer !== "save") return;
+        if (answer === "save") save();
         try {
           window.sessionStorage.setItem(HANDOFF_KEY, JSON.stringify({
             format: format,
@@ -252,7 +289,10 @@
         } catch (error) {
           window.alert("Couldn't carry the file over. Load it again on the " + other.title + ".");
         }
-        window.location.href = other.url;
+        // Give the browser a moment to start the download before leaving
+        setTimeout(function () {
+          window.location.href = other.url;
+        }, answer === "save" ? 600 : 0);
       });
     }
 
