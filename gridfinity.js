@@ -67,6 +67,7 @@
     // ---------- WebGL viewer ----------
 
     const viewer = makeViewer(canvas);
+    document.getElementById("gf-home").addEventListener("click", function () { viewer.home(); });
     rebuild();
 
     function makeViewer(canvas) {
@@ -76,7 +77,7 @@
                 className: "gf-nogl",
                 textContent: "This browser can't show the 3D preview, but the STL download still works.",
             }));
-            return { setMesh: function () {} };
+            return { setMesh: function () {}, home: function () {} };
         }
 
         function program(vs, fs) {
@@ -111,7 +112,9 @@
         const posBuf = gl.createBuffer(), nrmBuf = gl.createBuffer(), gridBuf = gl.createBuffer();
         let count = 0, gridCount = 0;
         let center = [0, 0, 0], radius = 50;
-        const cam = { yaw: -2.2, pitch: 0.55, zoom: 1 };
+        const HOME = { yaw: -2.2, pitch: 0.55, zoom: 1 };
+        const cam = Object.assign({ pan: [0, 0, 0] }, HOME);
+        const FOV = 0.6;
 
         function setMesh(mesh, size) {
             const t = mesh.tris;
@@ -152,13 +155,14 @@
             gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
             gl.enable(gl.DEPTH_TEST);
 
-            const dist = (radius * 3.6) / cam.zoom; // whole model fits the 0.6 rad view
+            const dist = camDist();
+            const target = [0, 1, 2].map((k) => center[k] + cam.pan[k]);
             const eye = [
-                center[0] + dist * Math.cos(cam.pitch) * Math.cos(cam.yaw),
-                center[1] + dist * Math.cos(cam.pitch) * Math.sin(cam.yaw),
-                center[2] + dist * Math.sin(cam.pitch),
+                target[0] + dist * Math.cos(cam.pitch) * Math.cos(cam.yaw),
+                target[1] + dist * Math.cos(cam.pitch) * Math.sin(cam.yaw),
+                target[2] + dist * Math.sin(cam.pitch),
             ];
-            const mvp = mul(perspective(0.6, w / Math.max(h, 1), dist / 50, dist * 4), lookAt(eye, center, [0, 0, 1]));
+            const mvp = mul(perspective(FOV, w / Math.max(h, 1), dist / 50, dist * 4), lookAt(eye, target, [0, 0, 1]));
 
             gl.useProgram(flat);
             gl.uniformMatrix4fv(gl.getUniformLocation(flat, "mvp"), false, mvp);
@@ -174,6 +178,29 @@
             gl.drawArrays(gl.TRIANGLES, 0, count);
         }
 
+        function camDist() {
+            return (radius * 3.6) / cam.zoom; // at zoom 1 the whole model fits the view
+        }
+
+        // Slide the view: the model follows the pointer across the screen
+        function pan(dx, dy) {
+            const s = (2 * camDist() * Math.tan(FOV / 2)) / Math.max(canvas.clientHeight, 1); // mm per pixel
+            const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+            const right = [-sy, cy, 0];
+            const up = [-sp * cy, -sp * sy, cp];
+            for (let k = 0; k < 3; k++) cam.pan[k] += (-right[k] * dx + up[k] * dy) * s;
+        }
+
+        function zoomBy(f) {
+            cam.zoom = Math.min(12, Math.max(0.3, cam.zoom * f));
+        }
+
+        function home() {
+            Object.assign(cam, HOME);
+            cam.pan = [0, 0, 0];
+            draw();
+        }
+
         function attrib(prog, name, buf) {
             const loc = gl.getAttribLocation(prog, name);
             if (loc < 0) return;
@@ -182,13 +209,15 @@
             gl.vertexAttribPointer(loc, 3, gl.FLOAT, false, 0, 0);
         }
 
-        // Drag to turn, wheel or pinch to zoom
+        // Drag to turn; right-drag, shift-drag or two fingers to pan;
+        // wheel or pinch to zoom
         const pointers = new Map();
-        let pinch = 0;
+        let pinch = 0, mid = null;
         canvas.addEventListener("pointerdown", function (e) {
-            canvas.setPointerCapture(e.pointerId);
+            try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* pointer already gone */ }
             pointers.set(e.pointerId, [e.clientX, e.clientY]);
         });
+        canvas.addEventListener("contextmenu", (e) => e.preventDefault());
         canvas.addEventListener("pointermove", function (e) {
             const prev = pointers.get(e.pointerId);
             if (!prev) return;
@@ -196,25 +225,30 @@
             if (pointers.size === 2) {
                 const [a, b] = [...pointers.values()];
                 const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
-                if (pinch) cam.zoom = Math.min(8, Math.max(0.3, cam.zoom * (d / pinch)));
+                const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+                if (pinch) zoomBy(d / pinch);
+                if (mid) pan(m[0] - mid[0], m[1] - mid[1]);
                 pinch = d;
+                mid = m;
+            } else if (e.buttons & 6 || e.shiftKey || e.ctrlKey || e.metaKey) { // right or middle button, or a modifier
+                pan(e.clientX - prev[0], e.clientY - prev[1]);
             } else {
                 cam.yaw -= (e.clientX - prev[0]) * 0.01;
                 cam.pitch = Math.min(1.5, Math.max(-1.5, cam.pitch + (e.clientY - prev[1]) * 0.01));
             }
             draw();
         });
-        const up = function (e) { pointers.delete(e.pointerId); pinch = 0; };
+        const up = function (e) { pointers.delete(e.pointerId); pinch = 0; mid = null; };
         canvas.addEventListener("pointerup", up);
         canvas.addEventListener("pointercancel", up);
         canvas.addEventListener("wheel", function (e) {
             e.preventDefault();
-            cam.zoom = Math.min(8, Math.max(0.3, cam.zoom * Math.exp(-e.deltaY * 0.001)));
+            zoomBy(Math.exp(-e.deltaY * 0.0025));
             draw();
         }, { passive: false });
         new ResizeObserver(draw).observe(canvas);
 
-        return { setMesh: setMesh };
+        return { setMesh: setMesh, home: home };
     }
 
     // ---------- 4x4 matrices (column-major, as WebGL expects) ----------

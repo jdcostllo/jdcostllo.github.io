@@ -38,6 +38,34 @@
   cursor: grabbing;
 }
 
+/* The canvas and the buttons over it */
+.gf-stage {
+  position: relative;
+}
+
+.gf-home {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid #C9CDD2;
+  border-radius: 4px;
+  background-color: rgba(255, 255, 255, 0.9);
+  color: #333333;
+  cursor: pointer;
+}
+
+.gf-home:hover,
+.gf-home:focus-visible {
+  color: #C8102E;
+  border-color: #C8102E;
+}
+
 .gf-viewer-bar {
   display: flex;
   justify-content: space-between;
