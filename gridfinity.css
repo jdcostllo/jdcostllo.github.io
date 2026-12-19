@@ -83,3 +83,10 @@
 [data-show][hidden] {
   display: none !important;
 }
+
+/* The Add to Catch Tray row sits right under the preview, and the tray
+   itself uses the speeds and feeds styles */
+.gf-actions {
+  margin: 0;
+  padding-top: 0;
+}
