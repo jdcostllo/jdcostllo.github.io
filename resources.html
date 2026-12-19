@@ -411,7 +411,12 @@
                 <button type="button" id="catch-tray-toggle" aria-expanded="true">Hide</button>
                 <button type="button" id="catch-tray-clear">Clear</button>
             </div>
-            <div class="catch-tray-items" id="catch-tray-items"></div>
+            <div class="catch-tray-body">
+                <div class="catch-tray-items" id="catch-tray-items"></div>
+                <!-- Arrows that appear when more cards are hidden above or below -->
+                <button type="button" class="tray-scroll up" id="catch-tray-up" aria-label="Scroll the tray up" hidden></button>
+                <button type="button" class="tray-scroll down" id="catch-tray-down" aria-label="Scroll the tray down" hidden></button>
+            </div>
         </div>
 
         <script src="resources.js"></script>

@@ -541,7 +541,9 @@ details[open] .ai-more {
   /* The margin keeps the scroll bar off the tray's edges: 8px above and
      below, and 6px (or clear of an iPhone's rounded corner) on the right */
   margin: 8px max(6px, env(safe-area-inset-right)) 8px 0;
-  padding: 2px 9px 2px max(15px, env(safe-area-inset-left));
+  /* The wide right padding is a lane for the scroll arrows, so they never
+     cover a card's x button */
+  padding: 2px 34px 2px max(15px, env(safe-area-inset-left));
 }
 
 /* When the tray is full, show a scroll bar that is always visible (phones and
@@ -561,15 +563,102 @@ details[open] .ai-more {
   border-radius: 4px;
 }
 
-/* Browsers without the -webkit- scroll bar styles (Firefox) */
+/* Browsers without the -webkit- scroll bar styles (Firefox), and iPhone and
+   iPad Safari, which ignore them. On iOS this only takes effect in versions
+   that support scrollbar-color; older ones keep the gray system indicator,
+   which is why the tray also has scroll arrows. */
 @supports not selector(::-webkit-scrollbar) {
   .catch-tray-items {
     scrollbar-color: #C8102E #D8DADC;
   }
 }
 
-.catch-tray.collapsed .catch-tray-items {
+@supports (-webkit-touch-callout: none) {
+  .catch-tray-items {
+    scrollbar-color: #C8102E #D8DADC;
+  }
+}
+
+.catch-tray-body {
+  position: relative; /* the scroll arrows are placed inside this box */
+}
+
+.catch-tray.collapsed .catch-tray-body {
   display: none;
+}
+
+/* Scroll arrows: a red circle with a white chevron, in the top-right corner
+   when cards are hidden above and the bottom-right corner when cards are hidden
+   below. Tap one to scroll most of a tray's height that way. */
+.tray-scroll {
+  position: absolute;
+  /* just left of the scroll bar (8px wide) and its right margin */
+  right: calc(max(6px, env(safe-area-inset-right)) + 12px);
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background-color: #C8102E;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  animation: tray-scroll-nudge 1.6s ease-in-out 2;
+}
+
+.tray-scroll[hidden] {
+  display: none;
+}
+
+/* The chevron is two white borders of a small square, turned 45 degrees */
+.tray-scroll::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  width: 6px;
+  height: 6px;
+  border-right: 2px solid #FFFFFF;
+  border-bottom: 2px solid #FFFFFF;
+}
+
+.tray-scroll.up {
+  top: 10px;
+  animation-name: tray-scroll-nudge-up;
+}
+
+.tray-scroll.up::before {
+  top: 8px;
+  transform: rotate(-135deg);
+}
+
+.tray-scroll.down {
+  bottom: 10px;
+}
+
+.tray-scroll.down::before {
+  top: 5px;
+  transform: rotate(45deg);
+}
+
+.tray-scroll:hover,
+.tray-scroll:focus-visible {
+  background-color: #9E0C24;
+}
+
+/* When an arrow first appears it bobs twice toward the hidden cards */
+@keyframes tray-scroll-nudge {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 3px; }
+}
+
+@keyframes tray-scroll-nudge-up {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -3px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tray-scroll {
+    animation: none;
+  }
 }
 
 /* One pinned row, shown as a card of labeled values */

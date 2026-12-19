@@ -13,6 +13,8 @@ const trayItems = document.getElementById("catch-tray-items");
 const trayCount = document.getElementById("catch-tray-count");
 const trayToggle = document.getElementById("catch-tray-toggle");
 const trayClear = document.getElementById("catch-tray-clear");
+const trayUp = document.getElementById("catch-tray-up");
+const trayDown = document.getElementById("catch-tray-down");
 
 // Give every chart row an id like "t2-r14" (table 2, row 14) so it can be saved
 const rowsById = {};
@@ -188,7 +190,26 @@ function render() {
 
   // Leave room at the bottom of the page so the tray never covers the chart
   document.body.style.paddingBottom = tray.hidden ? "" : tray.offsetHeight + "px";
+  updateScrollArrows();
 }
+
+// Show the up arrow when cards are hidden above, and the down arrow when cards
+// are hidden below (1px of slack for fractional scroll positions)
+function updateScrollArrows() {
+  const top = trayItems.scrollTop;
+  const hiddenBelow = trayItems.scrollHeight - trayItems.clientHeight - top;
+  trayUp.hidden = top <= 1;
+  trayDown.hidden = hiddenBelow <= 1;
+}
+
+trayItems.addEventListener("scroll", updateScrollArrows, { passive: true });
+
+// Each arrow scrolls 80% of the tray's height, so a bit of the last view stays
+function scrollTray(direction) {
+  trayItems.scrollBy({ top: direction * trayItems.clientHeight * 0.8, behavior: "smooth" });
+}
+trayUp.addEventListener("click", function () { scrollTray(-1); });
+trayDown.addEventListener("click", function () { scrollTray(1); });
 
 // Clicking a row, or pressing Enter or Space on it, pins or unpins it
 document.querySelectorAll(".tap-chart tbody tr").forEach(function (row) {
