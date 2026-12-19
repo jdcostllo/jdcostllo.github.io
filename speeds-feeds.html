@@ -239,7 +239,38 @@
 
                         <h3 class="chart-subtitle">Visualizer</h3>
                         <div class="calc-viz">
-                            <canvas id="calc-canvas" aria-label="Animation of the tool cutting at the calculated speed" role="img"></canvas>
+                            <!-- View controls. The scene is drawn to scale; see speeds-feeds-viz.js -->
+                            <div class="calc-viz-tools">
+                                <button type="button" class="calc-tool" id="viz-home" title="Fit the whole scene in view">&#8962; Home</button>
+                                <button type="button" class="calc-tool" id="viz-real" title="Show the scene at its real size on your screen">Real Scale</button>
+                                <button type="button" class="calc-tool" id="viz-zoom-out" aria-label="Zoom out">&minus;</button>
+                                <button type="button" class="calc-tool" id="viz-zoom-in" aria-label="Zoom in">+</button>
+                                <span class="calc-viz-zoom" id="viz-zoom"></span>
+                                <button type="button" class="calc-tool" id="viz-calibrate" aria-expanded="false" aria-controls="viz-calibration">Calibrate</button>
+                            </div>
+
+                            <!-- Screen calibration for Real Scale: match a box to a credit card -->
+                            <div class="calc-calibrate" id="viz-calibration" hidden>
+                                <p class="calc-small">
+                                    Browsers can't tell how big your screen's pixels are, so Real
+                                    Scale starts from a guess. To make it exact, hold a credit card
+                                    or ID card flat against the screen and drag the slider until the
+                                    red box is the same size as the card.
+                                </p>
+                                <div class="calc-card" id="viz-card"></div>
+                                <input type="range" id="viz-ppi" min="60" max="260" step="0.5" aria-label="Screen pixels per inch" />
+                                <div class="calc-calibrate-row">
+                                    <span class="calc-small" id="viz-ppi-text"></span>
+                                    <button type="button" class="calc-tool" id="viz-ppi-reset">Use Estimate</button>
+                                    <button type="button" class="calc-tool" id="viz-ppi-done">Done</button>
+                                </div>
+                            </div>
+
+                            <canvas id="calc-canvas" tabindex="0" aria-label="Scale drawing of the tool cutting at the calculated speed. Drag or scroll to move around; pinch, or Ctrl and scroll, to zoom." role="img"></canvas>
+                            <p class="calc-small calc-viz-hint">
+                                Drag or scroll to move around. Pinch, or hold Ctrl (&#8984; on a
+                                Mac) and scroll, to zoom.
+                            </p>
                             <div class="calc-viz-controls">
                                 <button type="button" class="calc-button" id="viz-pause" aria-pressed="false">Pause</button>
                                 <!-- The slider is logarithmic: each quarter of it is 10 times
@@ -290,8 +321,14 @@
                                 diameter thins the chip, so the feed per tooth can go up.
                             </li>
                             <li>
-                                The visualizer exaggerates the feed so you can see the tool move.
-                                At high speed, the motion blur is drawn in on purpose.
+                                The visualizer is drawn to scale from your inputs, and the tool
+                                turns and feeds at the calculated speeds, times the playback speed.
+                                The chips are just for show, and at high speed the motion blur is
+                                drawn in on purpose.
+                            </li>
+                            <li>
+                                Real Scale is only as good as the browser's guess at your screen's
+                                pixel size. Use Calibrate with a credit card to make it exact.
                             </li>
                         </ul>
                     </div>
@@ -303,6 +340,8 @@
 
         <br />
 
+        <!-- The calculator, then the visualizer, which uses its results -->
         <script src="speeds-feeds.js"></script>
+        <script src="speeds-feeds-viz.js"></script>
     </body>
 </html>

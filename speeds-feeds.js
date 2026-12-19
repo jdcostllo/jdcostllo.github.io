@@ -3,15 +3,14 @@
 // Three operations (milling, turning, drilling), each with its own form, in
 // inch or metric units. All the math is done in metric (m/min, mm, mm/min),
 // so each value is converted from the units on screen when it is read and
-// back again when it is shown. Below the calculator, a canvas animation spins
-// the tool at the calculated RPM, slowed down by the slider.
+// back again when it is shown. The animation below the calculator is in its
+// own file, speeds-feeds-viz.js.
 //
 // The file is laid out top to bottom as:
 //   1. Material data and suggested starting values
 //   2. Units: labels, conversions and number formatting
 //   3. The calculator: reading the form, the formulas and the results
 //   4. Tabs, unit switch and saved settings
-//   5. The visualizer: the animation loop and one drawing per operation
 
 // ---------- 1. Materials ----------
 //
@@ -197,6 +196,7 @@ function calculate(v) {
   out.power = out.mrr * v.material.power * (0.7457 / 16.387);
   out.time = v.len > 0 ? v.len / out.feedRate : NaN; // minutes
   out.chip = v.material.chip;
+  out.geo = v; // the inputs in mm, for drawing the scene to scale
   return out;
 }
 
@@ -220,6 +220,11 @@ function resultBox(label, value, unit, kind) {
 
 let latest = null; // the last calculation, used by the visualizer
 
+// Tell the visualizer (speeds-feeds-viz.js) the results changed
+function announce() {
+  document.dispatchEvent(new Event("calc:update"));
+}
+
 function update() {
   const out = calculate(readForm(forms[mode]));
   latest = out;
@@ -233,7 +238,7 @@ function update() {
     warning.hidden = false;
     warning.textContent = "Enter a cutting speed, diameter and feed to see results.";
     results.replaceChildren.apply(results, boxes);
-    updateReadout();
+    announce();
     return;
   }
 
@@ -280,7 +285,7 @@ function update() {
   results.replaceChildren.apply(results, boxes);
   warning.hidden = out.notes.length === 0;
   warning.textContent = out.notes.join(" ");
-  updateReadout();
+  announce();
 }
 
 // Fill each material list, and set up suggestions and live updates
@@ -330,7 +335,6 @@ function setMode(newMode) {
     form.hidden = form.dataset.mode !== mode;
   });
   history.replaceState(null, "", "#" + mode); // so a link can open a tab
-  resetScene();
   update();
   saveSettings();
 }
@@ -378,619 +382,10 @@ unitButtons.forEach(function (button) {
   });
 });
 
-// ---------- 5. The visualizer ----------
-//
-// The scene runs on "simulated" time: real time multiplied by the slider's
-// speed factor. The tool turns rpm / 60 revolutions per simulated second, and
-// moves along its path a few pixels per revolution (far more than the real
-// feed, so you can see it move). When the tool turns a lot in one frame, it is
-// drawn several times along the way, faded, as motion blur.
-
-const canvas = document.getElementById("calc-canvas");
-const ctx = canvas.getContext("2d");
-const speedSlider = document.getElementById("viz-speed");
-const pauseButton = document.getElementById("viz-pause");
-const readout = document.getElementById("viz-readout");
-const percentField = document.getElementById("viz-percent");
-const scaleBar = document.getElementById("viz-scale");
-
-let width = 0;
-let height = 0;
-let paused = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-let onScreen = true;
-
-const sim = {
-  angle: 0, // total rotation, radians
-  travel: 0, // pixels moved along the tool path
-  step: 0, // rotation in the last frame, for motion blur
-  retract: 0, // drilling: seconds left in the retract after each hole
-  chips: [],
-};
-
-// Start the mill and lathe partway into the cut, so there's something to see
-function resetScene() {
-  sim.travel = mode === "drilling" ? 0 : width * 0.35;
-  sim.retract = 0;
-  sim.chips = [];
-}
-
-// ----- Playback speed -----
-//
-// The slider is logarithmic, from 1/10,000 of real speed (0.01%) on the left
-// to real speed (100%) on the right: each quarter of it is 10 times faster
-// than the one before. Speed can also be typed in as a percent, which sets
-// it exactly and moves the slider to match.
-
-const MIN_PERCENT = 0.01;
-let playback = 0; // fraction of real speed, set below
-
-function sliderToFactor(position) {
-  return Math.pow(10, -4 + (4 * position) / 1000);
-}
-
-function factorToSlider(factor) {
-  return ((Math.log10(factor) + 4) / 4) * 1000;
-}
-
-function speedFactor() {
-  return playback;
-}
-
-// Fewer decimals as the percent grows: 0.063, 0.63, 6.3, 63
-function percentText(percent) {
-  const decimals = percent >= 10 ? 0 : percent >= 1 ? 1 : percent >= 0.1 ? 2 : 3;
-  return trimmed(percent, decimals);
-}
-
-function setPlayback(factor, from) {
-  playback = clamp(factor, MIN_PERCENT / 100, 1);
-  if (from !== "slider") speedSlider.value = factorToSlider(playback);
-  if (from !== "field") percentField.value = percentText(playback * 100);
-  drawScale();
-  updateReadout();
-}
-
-// The scale bar: the playback speed at each point along the slider, drawn on
-// an ordinary (not logarithmic) scale, so it hugs the bottom for most of the
-// way and shoots up at the end. Decade ticks label it, and a red line marks
-// where the slider is.
-function drawScale() {
-  const ratio = window.devicePixelRatio || 1;
-  const w = scaleBar.clientWidth;
-  const h = scaleBar.clientHeight;
-  if (!w) return;
-  scaleBar.width = Math.round(w * ratio);
-  scaleBar.height = Math.round(h * ratio);
-  const g = scaleBar.getContext("2d");
-  g.setTransform(ratio, 0, 0, ratio, 0, 0);
-
-  // Leave half a slider knob at each end, so the scale lines up with its travel
-  const pad = 8;
-  const top = 14;
-  const base = h - 1;
-  const xAt = function (position) {
-    return pad + ((w - 2 * pad) * position) / 1000;
-  };
-
-  // The filled curve, shaded light to dark as the speed grows
-  const shade = g.createLinearGradient(pad, 0, w - pad, 0);
-  shade.addColorStop(0, "#E6E6E6");
-  shade.addColorStop(1, "#2B2B2B");
-  g.fillStyle = shade;
-  g.beginPath();
-  g.moveTo(xAt(0), base);
-  for (let p = 0; p <= 1000; p += 5) {
-    g.lineTo(xAt(p), base - Math.max(1, (base - top) * sliderToFactor(p)));
-  }
-  g.lineTo(xAt(1000), base);
-  g.closePath();
-  g.fill();
-
-  // Baseline, then a tick and label at each tenfold step
-  g.fillStyle = "#9A9A9A";
-  g.fillRect(pad, base, w - 2 * pad, 1);
-  g.font = "10px sans-serif";
-  g.textBaseline = "top";
-  ["0.01%", "0.1%", "1%", "10%", "100%"].forEach(function (label, i) {
-    const x = xAt(i * 250);
-    g.fillStyle = "#9A9A9A";
-    g.fillRect(Math.round(x), top, 1, base - top);
-    g.fillStyle = "#4C566A";
-    g.textAlign = i === 0 ? "left" : i === 4 ? "right" : "center";
-    g.fillText(label, i === 0 ? x - 2 : i === 4 ? x + 2 : x, 0);
-  });
-
-  // Where the slider is now
-  const x = xAt(Number(speedSlider.value));
-  g.fillStyle = "#C8102E";
-  g.fillRect(Math.round(x) - 1, top - 2, 2, base - top + 2);
-}
-
-function updateReadout() {
-  if (!latest) {
-    readout.textContent = "";
-    return;
-  }
-  const factor = speedFactor();
-  const real = formatted(latest.rpm, 0) + " RPM";
-  const percent = factor * 100;
-  if (percent >= 99.95) {
-    readout.textContent = "100% of real speed - " + real + ".";
-  } else {
-    const shown = latest.rpm * factor;
-    readout.textContent =
-      percentText(percent) + "% of real speed - showing " +
-      formatted(shown, shown < 10 ? 1 : 0) + " RPM of the real " + real + ".";
-  }
-}
-
-function sizeCanvas() {
-  const ratio = window.devicePixelRatio || 1;
-  const box = canvas.getBoundingClientRect();
-  width = box.width;
-  height = box.height;
-  canvas.width = Math.round(width * ratio);
-  canvas.height = Math.round(height * ratio);
-  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-}
-
-// How many faded copies to draw for motion blur, and the angle they span.
-// "pitch" is the angle between teeth: past that, more blur looks the same.
-function blur(pitch) {
-  const span = Math.min(Math.abs(sim.step), pitch);
-  const copies = clamp(Math.ceil(span / 0.12), 1, 14);
-  return { span: span, copies: copies, alpha: Math.min(1, 1.6 / copies) };
-}
-
-// Count how many times a tooth passed a given angle during the last frame
-function passes(before, after, pitch, at) {
-  return Math.floor((after - at) / pitch) - Math.floor((before - at) / pitch);
-}
-
-// ----- Chips: little curls that fly off the cut and fade -----
-
-function addChip(x, y, angle, speed, size, gravity) {
-  if (sim.chips.length > 120) sim.chips.shift();
-  const spread = (Math.random() - 0.5) * 0.9;
-  sim.chips.push({
-    x: x,
-    y: y,
-    vx: Math.cos(angle + spread) * speed * (0.7 + Math.random() * 0.6),
-    vy: Math.sin(angle + spread) * speed * (0.7 + Math.random() * 0.6),
-    spin: (Math.random() - 0.5) * 12,
-    turn: Math.random() * Math.PI * 2,
-    size: size * (0.7 + Math.random() * 0.6),
-    gravity: gravity,
-    life: 1,
-  });
-}
-
-function moveChips(dt) {
-  sim.chips.forEach(function (chip) {
-    chip.x += chip.vx * dt;
-    chip.y += chip.vy * dt;
-    chip.vy += chip.gravity * dt;
-    chip.vx *= 1 - 1.5 * dt; // air drag
-    chip.turn += chip.spin * dt;
-    chip.life -= dt / 1.4;
-  });
-  sim.chips = sim.chips.filter(function (chip) {
-    return chip.life > 0;
-  });
-}
-
-function drawChips(color) {
-  ctx.strokeStyle = color;
-  ctx.lineCap = "round";
-  sim.chips.forEach(function (chip) {
-    ctx.save();
-    ctx.globalAlpha = Math.min(1, chip.life * 1.5);
-    ctx.translate(chip.x, chip.y);
-    ctx.rotate(chip.turn);
-    ctx.lineWidth = Math.max(1.5, chip.size / 4);
-    // A short spiral, like a curled chip
-    ctx.beginPath();
-    for (let t = 0; t <= 1; t += 0.08) {
-      const a = t * Math.PI * 2.6;
-      const r = chip.size * (0.25 + 0.75 * t);
-      if (t === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
-      else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-    }
-    ctx.stroke();
-    ctx.restore();
-  });
-}
-
-// On-screen chip speed follows how fast the tool visibly turns, within limits
-function chipSpeed(radius, dt) {
-  return clamp((0.7 * Math.abs(sim.step) * radius) / dt, 25, 450);
-}
-
-// ----- Milling: looking down on an end mill cutting along a block -----
-
-const mill = {
-  radius: 44,
-  step: function (before, after, dt) {
-    const cx = this.toolX();
-    const pitch = (2 * Math.PI) / latest.teeth;
-    // Each tooth throws a chip as it leaves the cut, at the bottom of the
-    // cutter, flying back into the cleared slot
-    const count = Math.min(3, passes(before, after, pitch, Math.PI / 2));
-    for (let i = 0; i < count; i++) {
-      addChip(cx, height / 2 + this.radius, Math.PI * 0.85, chipSpeed(this.radius, dt), 7, 0);
-    }
-  },
-  toolX: function () {
-    const R = this.radius;
-    return -R + (sim.travel % (width + 2 * R));
-  },
-  draw: function () {
-    const R = this.radius;
-    const cy = height / 2;
-    const x = this.toolX();
-    const cut = 2 * R * Math.min(1, latest.engagement);
-    const slot = latest.engagement >= 1;
-
-    // The block, then the cleared floor behind the cutter
-    const top = slot ? cy - R - 30 : cy + R - cut;
-    ctx.fillStyle = "#A7AFB9";
-    ctx.fillRect(0, top, width, height - top);
-    ctx.fillStyle = "#7D858F";
-    ctx.fillRect(0, cy + R - cut, Math.max(0, x), cut);
-    ctx.fillStyle = "rgba(255, 255, 255, 0.25)";
-    ctx.fillRect(0, top, width, 2);
-
-    drawChips(latest.chip);
-    drawCutter(x, cy, R, latest.teeth);
-  },
-};
-
-// An end mill seen from above: a disc with curved flutes and bright edges.
-// It turns clockwise, so each white cutting edge leads its dark flute.
-function drawCutter(cx, cy, R, teeth) {
-  const pitch = (2 * Math.PI) / teeth;
-  const b = blur(pitch);
-
-  ctx.save();
-  ctx.shadowColor = "rgba(0, 0, 0, 0.5)";
-  ctx.shadowBlur = 8;
-  const body = ctx.createRadialGradient(cx - R / 3, cy - R / 3, 2, cx, cy, R);
-  body.addColorStop(0, "#F2F4F7");
-  body.addColorStop(1, "#8A929C");
-  ctx.fillStyle = body;
-  ctx.beginPath();
-  ctx.arc(cx, cy, R, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-
-  ctx.globalAlpha = b.alpha;
-  for (let c = 0; c < b.copies; c++) {
-    const base = sim.angle - (b.span * c) / b.copies;
-    for (let k = 0; k < teeth; k++) {
-      const a = base + k * pitch;
-      // The flute: a curved dark pocket behind each cutting edge
-      ctx.fillStyle = "#3B4252";
-      ctx.beginPath();
-      ctx.moveTo(cx + Math.cos(a) * R * 0.18, cy + Math.sin(a) * R * 0.18);
-      ctx.quadraticCurveTo(
-        cx + Math.cos(a - 0.5) * R * 0.75, cy + Math.sin(a - 0.5) * R * 0.75,
-        cx + Math.cos(a) * R, cy + Math.sin(a) * R
-      );
-      ctx.arc(cx, cy, R, a, a - pitch * 0.45, true);
-      ctx.quadraticCurveTo(
-        cx + Math.cos(a - pitch * 0.5) * R * 0.5, cy + Math.sin(a - pitch * 0.5) * R * 0.5,
-        cx + Math.cos(a) * R * 0.18, cy + Math.sin(a) * R * 0.18
-      );
-      ctx.fill();
-      // The cutting edge
-      ctx.strokeStyle = "#FFFFFF";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(cx + Math.cos(a) * R * 0.18, cy + Math.sin(a) * R * 0.18);
-      ctx.quadraticCurveTo(
-        cx + Math.cos(a - 0.5) * R * 0.75, cy + Math.sin(a - 0.5) * R * 0.75,
-        cx + Math.cos(a) * R, cy + Math.sin(a) * R
-      );
-      ctx.stroke();
-    }
-  }
-  ctx.globalAlpha = 1;
-
-  ctx.fillStyle = "#4C566A";
-  ctx.beginPath();
-  ctx.arc(cx, cy, R * 0.12, 0, Math.PI * 2);
-  ctx.fill();
-}
-
-// ----- Turning: looking down on a lathe, the tool cutting toward the chuck -----
-
-const lathe = {
-  radius: 46,
-  left: 78, // where the workpiece leaves the chuck
-  toolX: function () {
-    const right = width - 12;
-    const run = right - this.left - 20;
-    return right - (sim.travel % run);
-  },
-  depth: function () {
-    // Depth of cut drawn to scale with the radius, within limits
-    const form = forms.turning;
-    const ratio = readNumber(form, "ap") / (readNumber(form, "dia") / 2);
-    return clamp((ratio || 0.1) * this.radius, 3, 18);
-  },
-  step: function (before, after, dt) {
-    // A continuous chip, drawn as a stream of curls off the tool tip
-    const count = Math.min(3, passes(before, after, Math.PI / 2, 0));
-    const tipY = height / 2 + this.radius - this.depth();
-    for (let i = 0; i < count; i++) {
-      addChip(this.toolX(), tipY, Math.PI * 0.35, chipSpeed(this.radius, dt) * 0.6, 9, 120);
-    }
-  },
-  draw: function () {
-    const R = this.radius;
-    const cy = height / 2;
-    const x = this.toolX();
-    const cutR = R - this.depth();
-    const right = width - 12;
-    const b = blur(Math.PI / 3);
-
-    // Chuck body and its three jaws, which slide past as it turns
-    ctx.fillStyle = "#4C566A";
-    ctx.fillRect(0, cy - R - 34, this.left - 14, 2 * R + 68);
-    for (let c = 0; c < b.copies; c++) {
-      ctx.globalAlpha = b.alpha;
-      for (let k = 0; k < 3; k++) {
-        const a = sim.angle - (b.span * c) / b.copies + (k * 2 * Math.PI) / 3;
-        if (Math.cos(a) <= 0) continue; // on the far side
-        ctx.fillStyle = "#88909B";
-        ctx.fillRect(this.left - 16, cy + Math.sin(a) * (R + 14) - 9, 16, 18);
-      }
-    }
-    ctx.globalAlpha = 1;
-
-    // The workpiece: uncut stock up to the tool, the turned section after it
-    drawCylinder(this.left, x, R, "#B9C0C9");
-    drawCylinder(x, right, cutR, "#DCE1E7");
-    // Lines along the part that sweep past as it spins
-    for (let c = 0; c < b.copies; c++) {
-      for (let k = 0; k < 6; k++) {
-        const a = sim.angle - (b.span * c) / b.copies + (k * Math.PI) / 3;
-        if (Math.cos(a) <= 0) continue;
-        ctx.globalAlpha = b.alpha * Math.cos(a) * 0.6;
-        ctx.strokeStyle = "#4C566A";
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(this.left, cy + Math.sin(a) * R);
-        ctx.lineTo(x, cy + Math.sin(a) * R);
-        ctx.moveTo(x, cy + Math.sin(a) * cutR);
-        ctx.lineTo(right, cy + Math.sin(a) * cutR);
-        ctx.stroke();
-      }
-    }
-    ctx.globalAlpha = 1;
-
-    drawChips(latest.chip);
-
-    // Tool holder coming up from the front, with a gold insert on its tip
-    const tipY = cy + cutR;
-    ctx.fillStyle = "#5E6773";
-    ctx.beginPath();
-    ctx.moveTo(x + 4, tipY + 14);
-    ctx.lineTo(x + 34, tipY + 14);
-    ctx.lineTo(x + 34, height + 2);
-    ctx.lineTo(x + 4, height + 2);
-    ctx.fill();
-    ctx.fillStyle = forms.turning.elements.tool.value === "hss" ? "#C9CED6" : "#EBCB8B";
-    ctx.beginPath();
-    ctx.moveTo(x, tipY);
-    ctx.lineTo(x + 26, tipY + 6);
-    ctx.lineTo(x + 30, tipY + 24);
-    ctx.lineTo(x + 6, tipY + 18);
-    ctx.closePath();
-    ctx.fill();
-  },
-};
-
-// A shaded bar from x1 to x2, centered on the canvas
-function drawCylinder(x1, x2, r, color) {
-  if (x2 <= x1) return;
-  const cy = height / 2;
-  const shade = ctx.createLinearGradient(0, cy - r, 0, cy + r);
-  shade.addColorStop(0, "#5B636E");
-  shade.addColorStop(0.35, color);
-  shade.addColorStop(0.5, "#FFFFFF");
-  shade.addColorStop(0.65, color);
-  shade.addColorStop(1, "#4B525C");
-  ctx.fillStyle = shade;
-  ctx.fillRect(x1, cy - r, x2 - x1, 2 * r);
-}
-
-// ----- Drilling: side view of a drill going into a block, then retracting -----
-
-const drill = {
-  half: 17, // half the drill's width
-  top: function () {
-    return Math.round(height * 0.45); // top of the block
-  },
-  start: function () {
-    return this.top() - 22; // drill tip before each hole
-  },
-  depth: function () {
-    return (height - this.top()) * 0.65;
-  },
-  tipY: function () {
-    if (sim.retract > 0) {
-      // Pull back out over half a second, in real time
-      return this.start() + (this.top() + this.depth() - this.start()) * (sim.retract / 0.5);
-    }
-    return Math.min(this.start() + sim.travel, this.top() + this.depth());
-  },
-  step: function (before, after, dt) {
-    if (sim.retract > 0) {
-      sim.retract -= dt;
-      if (sim.retract <= 0) sim.travel = 0;
-      return;
-    }
-    if (this.start() + sim.travel >= this.top() + this.depth()) {
-      sim.retract = 0.5;
-      return;
-    }
-    // Chips climb out of the hole and spill over the sides
-    if (this.tipY() > this.top()) {
-      const count = Math.min(3, passes(before, after, Math.PI, 0));
-      const speed = chipSpeed(this.half, dt) * 0.8;
-      for (let i = 0; i < count; i++) {
-        const side = Math.random() < 0.5 ? -1 : 1;
-        const x = width / 2 + side * (this.half + 2);
-        addChip(x, this.top() - 2, side < 0 ? -Math.PI * 0.75 : -Math.PI * 0.25, speed, 6, 260);
-      }
-    }
-  },
-  draw: function () {
-    const cx = width / 2;
-    const h = this.half;
-    const top = this.top();
-    const tip = this.tipY();
-    const point = h * 0.6; // a 118 degree point
-    const b = blur(Math.PI);
-
-    // The block, with the hole drilled so far
-    ctx.fillStyle = "#A7AFB9";
-    ctx.fillRect(24, top, width - 48, height - top - 10);
-    ctx.fillStyle = "rgba(255, 255, 255, 0.25)";
-    ctx.fillRect(24, top, width - 48, 2);
-    const holeTip = sim.retract > 0 ? top + this.depth() : tip;
-    if (holeTip > top) {
-      ctx.fillStyle = "#3B4252";
-      ctx.beginPath();
-      ctx.moveTo(cx - h, top);
-      ctx.lineTo(cx - h, Math.max(top, holeTip - point));
-      ctx.lineTo(cx, holeTip);
-      ctx.lineTo(cx + h, Math.max(top, holeTip - point));
-      ctx.lineTo(cx + h, top);
-      ctx.fill();
-    }
-
-    drawChips(latest.chip);
-
-    // Chuck at the top
-    ctx.fillStyle = "#4C566A";
-    ctx.fillRect(cx - 36, -2, 72, 40);
-    ctx.fillStyle = "#5E6773";
-    ctx.fillRect(cx - 22, 38, 44, 10);
-
-    // Drill body with its point, then flutes that wind up it as it turns
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(cx - h, 48);
-    ctx.lineTo(cx - h, tip - point);
-    ctx.lineTo(cx, tip);
-    ctx.lineTo(cx + h, tip - point);
-    ctx.lineTo(cx + h, 48);
-    ctx.closePath();
-    const body = ctx.createLinearGradient(cx - h, 0, cx + h, 0);
-    body.addColorStop(0, "#6B737E");
-    body.addColorStop(0.4, "#E5E9F0");
-    body.addColorStop(1, "#59616B");
-    ctx.fillStyle = body;
-    ctx.fill();
-    ctx.clip();
-
-    const lead = 4 * h; // the flutes climb this far per turn, two flutes
-    ctx.fillStyle = "#3B4252";
-    ctx.globalAlpha = b.alpha;
-    for (let c = 0; c < b.copies; c++) {
-      const a = sim.angle - (b.span * c) / b.copies;
-      const offset = (((a / (2 * Math.PI)) * lead) % (lead / 2)) - lead;
-      for (let y = tip - offset; y > 0; y -= lead / 2) {
-        ctx.beginPath();
-        ctx.moveTo(cx - h, y);
-        ctx.lineTo(cx + h, y - h * 1.2);
-        ctx.lineTo(cx + h, y - h * 1.2 - lead * 0.2);
-        ctx.lineTo(cx - h, y - lead * 0.2);
-        ctx.fill();
-      }
-    }
-    ctx.restore();
-  },
-};
-
-const scenes = { milling: mill, turning: lathe, drilling: drill };
-
-// ----- The animation loop -----
-
-let lastTime = performance.now();
-
-function frame(now) {
-  const dt = Math.min((now - lastTime) / 1000, 0.05);
-  lastTime = now;
-  if (onScreen) {
-    const scene = scenes[mode];
-    if (latest && !paused) {
-      const revs = (latest.rpm / 60) * dt * speedFactor();
-      const before = sim.angle;
-      sim.step = revs * 2 * Math.PI;
-      sim.angle += sim.step;
-      // Move a few pixels per turn: more feed per rev, faster travel
-      sim.travel += revs * clamp(latest.feedPerRev * 25, 2, 14);
-      scene.step(before, sim.angle, dt);
-      moveChips(dt);
-    } else {
-      sim.step = 0;
-    }
-    draw(scene);
-  }
-  requestAnimationFrame(frame);
-}
-
-function draw(scene) {
-  ctx.clearRect(0, 0, width, height);
-  if (!latest) {
-    ctx.fillStyle = "#D8DEE9";
-    ctx.font = "16px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("Enter values to see the tool cut", width / 2, height / 2);
-    return;
-  }
-  scene.draw();
-}
-
-pauseButton.addEventListener("click", function () {
-  paused = !paused;
-  pauseButton.textContent = paused ? "Play" : "Pause";
-  pauseButton.setAttribute("aria-pressed", String(paused));
-});
-pauseButton.textContent = paused ? "Play" : "Pause";
-pauseButton.setAttribute("aria-pressed", String(paused));
-
-speedSlider.addEventListener("input", function () {
-  setPlayback(sliderToFactor(Number(speedSlider.value)), "slider");
-});
-
-// A typed percent takes effect as you type, if it's a number in range...
-percentField.addEventListener("input", function () {
-  const percent = parseFloat(percentField.value);
-  if (percent >= MIN_PERCENT && percent <= 100) setPlayback(percent / 100, "field");
-});
-// ...and when you leave the box, it is tidied up (or put back, if it wasn't)
-percentField.addEventListener("change", function () {
-  const percent = parseFloat(percentField.value);
-  setPlayback(isFinite(percent) ? percent / 100 : playback);
-});
-
-// Only animate while the canvas is on screen
-if ("IntersectionObserver" in window) {
-  new IntersectionObserver(function (entries) {
-    onScreen = entries[0].isIntersecting;
-  }).observe(canvas);
-}
-
-window.addEventListener("resize", function () {
-  sizeCanvas();
-  drawScale();
-});
-
 // ---------- Start up ----------
+//
+// The visualizer lives in speeds-feeds-viz.js, loaded after this file. This
+// file tells it when the results change with a "calc:update" event.
 
 let saved = {};
 try {
@@ -1000,8 +395,5 @@ try {
 }
 const linked = location.hash.slice(1);
 
-sizeCanvas();
-setPlayback(sliderToFactor(Number(speedSlider.value)), "slider");
 setUnits(saved.units === "metric" ? "metric" : "imperial");
 setMode(forms[linked] ? linked : forms[saved.mode] ? saved.mode : "milling");
-requestAnimationFrame(frame);
