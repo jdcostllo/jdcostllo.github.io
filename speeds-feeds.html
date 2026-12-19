@@ -97,7 +97,9 @@
                 Pick an operation and a material, and the calculator suggests a cutting speed and
                 feed, then works out the spindle speed, feed rate, metal removal rate and power.
                 Every field can be overridden. The visualizer below spins the tool at the
-                calculated speed - drag the slider to slow it down and watch it cut.
+                calculated speed - drag the slider to slow it down and watch it cut. Found a cut
+                you like? Add it to the catch tray at the bottom of the window, click it later to
+                load it back, or download it as a text file to keep.
             </p>
         </div>
 
@@ -240,11 +242,19 @@
                         <div class="calc-results" id="calc-results" aria-live="polite"></div>
                         <p class="calc-warning" id="calc-warning" hidden></p>
 
+                        <!-- Keep this cut: pin it to the catch tray, or save it as a text
+                             file (see speeds-feeds-tray.js) -->
+                        <div class="calc-actions">
+                            <button type="button" class="calc-button" id="calc-pin"><span class="pin-icon" aria-hidden="true"></span>Add to Catch Tray</button>
+                            <button type="button" class="calc-tool" id="calc-download">&#8615; Download Cut Info (.txt)</button>
+                            <span class="calc-small" id="calc-pin-status" aria-live="polite"></span>
+                        </div>
+
                         <h3 class="chart-subtitle">Visualizer</h3>
                         <div class="calc-viz">
                             <!-- View controls. The scene is drawn to scale; see speeds-feeds-viz.js -->
                             <div class="calc-viz-tools">
-                                <button type="button" class="calc-tool" id="viz-home" title="Fit the whole scene in view">&#8962; Home</button>
+                                <button type="button" class="calc-tool" id="viz-home" title="Fit the whole scene in view"><svg class="calc-tool-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.2 15.2 7.7H13.4V14.6H9.7V10.2H6.3V14.6H2.6V7.7H0.8Z" /></svg>Home</button>
                                 <button type="button" class="calc-tool" id="viz-real" title="Show the scene at its real size on your screen">Real Scale</button>
                                 <button type="button" class="calc-tool" id="viz-zoom-out" aria-label="Zoom out">&minus;</button>
                                 <button type="button" class="calc-tool" id="viz-zoom-in" aria-label="Zoom in">+</button>
@@ -397,8 +407,27 @@
 
         <br />
 
-        <!-- The calculator, then the visualizer, which uses its results -->
+        <!-- Catch tray: cuts pinned from the calculator collect here. Click a card
+             to load it back into the calculator (see speeds-feeds-tray.js) -->
+        <div class="catch-tray" id="catch-tray" hidden>
+            <div class="catch-tray-header">
+                <span>Catch Tray (<span id="catch-tray-count">0</span>)</span>
+                <button type="button" id="catch-tray-download" title="Download every pinned cut as one text file">Download</button>
+                <button type="button" id="catch-tray-toggle" aria-expanded="true">Hide</button>
+                <button type="button" id="catch-tray-clear">Clear</button>
+            </div>
+            <div class="catch-tray-body">
+                <div class="catch-tray-items" id="catch-tray-items"></div>
+                <!-- Arrows that appear when more cards are hidden above or below -->
+                <button type="button" class="tray-scroll up" id="catch-tray-up" aria-label="Scroll the tray up" hidden></button>
+                <button type="button" class="tray-scroll down" id="catch-tray-down" aria-label="Scroll the tray down" hidden></button>
+            </div>
+        </div>
+
+        <!-- The calculator, then the visualizer, which uses its results, then
+             the catch tray -->
         <script src="speeds-feeds.js"></script>
         <script src="speeds-feeds-viz.js"></script>
+        <script src="speeds-feeds-tray.js"></script>
     </body>
 </html>

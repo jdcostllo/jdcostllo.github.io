@@ -5,6 +5,8 @@
 // stay in view while you scroll the long chart. Click the row again, or the x on
 // its card, to unpin it. Pins are saved in this browser (localStorage), so they
 // survive a page reload. Drag a card by its six-dot handle to reorder the tray.
+// The tray's Download button saves the pinned rows as a text file, a drill
+// list to print or keep.
 
 const STORAGE_KEY = "tapChartPins";
 
@@ -13,6 +15,7 @@ const trayItems = document.getElementById("catch-tray-items");
 const trayCount = document.getElementById("catch-tray-count");
 const trayToggle = document.getElementById("catch-tray-toggle");
 const trayClear = document.getElementById("catch-tray-clear");
+const trayDownload = document.getElementById("catch-tray-download");
 const trayUp = document.getElementById("catch-tray-up");
 const trayDown = document.getElementById("catch-tray-down");
 
@@ -76,7 +79,7 @@ function makeCard(id) {
   card.appendChild(makeHandle(card));
 
   Array.from(row.cells).forEach(function (cell, i) {
-    const value = cell.innerText.trim().replace(/\n/g, ", ");
+    const value = cellText(cell);
     if (!value) return; // skip empty cells, like rows with no tap size
     const field = document.createElement("span");
     field.className = "tray-field";
@@ -97,6 +100,74 @@ function makeCard(id) {
   });
   card.appendChild(remove);
   return card;
+}
+
+// A cell's text on one line: a cell with two tap sizes reads "1/4 - 20, 28"
+function cellText(cell) {
+  return cell.innerText.trim().replace(/\n/g, ", ");
+}
+
+// ---------- Downloading a drill list ----------
+//
+// Pinned rows are grouped by the chart they came from (the inch charts and the
+// metric chart have different columns), and each group is written as a table
+// with its columns lined up, in the order of the tray.
+
+function drillListText() {
+  const groups = [];
+  pins.forEach(function (id) {
+    const row = rowsById[id];
+    const labels = JSON.parse(row.dataset.labels);
+    const key = labels.join("|");
+    let group = groups.find(function (g) {
+      return g.key === key;
+    });
+    if (!group) {
+      group = { key: key, labels: labels, rows: [] };
+      groups.push(group);
+    }
+    group.rows.push(Array.from(row.cells).map(cellText));
+  });
+
+  const lines = ["DRILL LIST", "==========", "Saved " + new Date().toLocaleString(), ""];
+  groups.forEach(function (group) {
+    const widths = group.labels.map(function (label, i) {
+      return Math.max.apply(null, [label.length].concat(group.rows.map(function (cells) {
+        return (cells[i] || "").length;
+      })));
+    });
+    const line = function (cells) {
+      return "  " + cells.map(function (cell, i) {
+        return (cell || "").padEnd(widths[i]);
+      }).join("   ").trimEnd();
+    };
+    lines.push(line(group.labels));
+    lines.push("  " + widths.map(function (w) {
+      return "-".repeat(w);
+    }).join("   "));
+    group.rows.forEach(function (cells) {
+      lines.push(line(cells));
+    });
+    lines.push("");
+  });
+  lines.push("-".repeat(60));
+  lines.push("From the Tap Drill Chart: https://jdcostllo.github.io/resources.html");
+  lines.push("AI generated - verify before use.");
+  lines.push("");
+  return lines.join("\n");
+}
+
+function downloadDrillList() {
+  const blob = new Blob([drillListText()], { type: "text/plain;charset=utf-8" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "drill-list.txt";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(function () {
+    URL.revokeObjectURL(link.href);
+  }, 1000);
 }
 
 // ---------- Reordering the cards ----------
@@ -232,9 +303,15 @@ trayToggle.addEventListener("click", function () {
 });
 
 trayClear.addEventListener("click", function () {
+  const count = pins.length === 1 ? "the 1 row" : "all " + pins.length + " rows";
+  if (!window.confirm("Remove " + count + " from the catch tray? This can't be undone.")) return;
   pins = [];
   savePins();
   render();
+});
+
+trayDownload.addEventListener("click", function () {
+  if (pins.length) downloadDrillList();
 });
 
 window.addEventListener("resize", render);

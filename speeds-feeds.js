@@ -87,6 +87,28 @@ const UNIT_LABELS = {
   },
 };
 
+// How far the arrow keys (and the up/down buttons in a field) move each value.
+// Feed is finer for a milling chip load than for a feed per revolution.
+const STEPS = {
+  speed: { imperial: 10, metric: 5 }, // SFM, m/min
+  dia: { imperial: 0.01, metric: 0.1 }, // in, mm
+  ap: { imperial: 0.005, metric: 0.1 },
+  ae: { imperial: 0.005, metric: 0.1 },
+  len: { imperial: 0.1, metric: 1 },
+  feed: { imperial: 0.001, metric: 0.01 },
+  chipLoad: { imperial: 0.0005, metric: 0.01 },
+  maxRpm: { imperial: 100, metric: 100 },
+};
+
+function setSteps() {
+  Object.values(forms).forEach(function (form) {
+    Array.from(form.elements).forEach(function (field) {
+      const key = field.name === "feed" && form.dataset.mode === "milling" ? "chipLoad" : field.name;
+      if (STEPS[key]) field.step = STEPS[key][units];
+    });
+  });
+}
+
 function toMetric(quantity, value) {
   return units === "metric" ? value : value * QUANTITIES[quantity].toMetric;
 }
@@ -360,6 +382,7 @@ function setUnits(newUnits) {
     });
     units = newUnits;
   }
+  setSteps();
   unitButtons.forEach(function (button) {
     button.setAttribute("aria-checked", String(button.dataset.units === units));
   });

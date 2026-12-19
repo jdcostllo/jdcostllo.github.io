@@ -265,6 +265,19 @@
   color: #FFFFFF;
 }
 
+/* A solid house for the Home button, in the button's text color so it turns
+   white with the text on hover */
+.calc-tool-icon {
+  width: 1.05em;
+  height: 1.05em;
+  margin-right: 5px;
+  vertical-align: -0.15em;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+
 .calc-tool:focus-visible {
   outline: 3px solid #5E81AC;
   outline-offset: 2px;
@@ -570,4 +583,104 @@
 
 .calc-notes .chart-notes {
   margin-bottom: 0;
+}
+
+/* ---------- Keeping a cut: catch tray and text export ---------- */
+
+/* The pin and download buttons under the results */
+.calc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  background-color: #FFFFFF;
+  padding: 12px;
+  margin: -8px 0 15px 0;
+}
+
+/* The pushpin from the tap drill chart (jdcostllo.css), drawn white so it
+   shows on the red button */
+.pin-icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: 6px;
+  vertical-align: -0.12em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 9.5V15.5' stroke='%23FFFFFF' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M4.5 0.8H11.5V3.2H10.5L11 7.6H5L5.5 3.2H4.5Z' fill='%23FFFFFF'/%3E%3Crect x='2.8' y='7.6' width='10.4' height='2' rx='0.6' fill='%23FFFFFF'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+.calc-actions .calc-tool {
+  padding: 4px 12px;
+}
+
+.calc-actions .calc-small {
+  margin: 0;
+}
+
+/* The tray itself uses the tap drill chart's styles in jdcostllo.css. A
+   calculator card is one big button (click it to load the cut), with room on
+   the right for the x (unpin) and the arrow (download). */
+.calc-tray-card {
+  flex-wrap: nowrap; /* keep the handle beside the values */
+  padding-right: 28px;
+  min-height: 50px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.calc-tray-card:hover {
+  border-color: #C8102E;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+
+.tray-load {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  border: none;
+  background: none;
+  padding: 0 0 0 4px;
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tray-load:focus-visible {
+  outline: 2px solid #5E81AC;
+  outline-offset: 2px;
+}
+
+.tray-save {
+  position: absolute;
+  bottom: 2px;
+  right: 4px;
+  border: none;
+  background: none;
+  color: #4C566A;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.tray-save:hover {
+  color: #C8102E;
+}
+
+/* A card that was just pinned (or was pinned already) blinks once */
+.calc-tray-card.flash {
+  animation: tray-card-flash 0.9s ease-out;
+}
+
+@keyframes tray-card-flash {
+  0% { background-color: #FFE08A; }
+  100% { background-color: #FFFFFF; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .calc-tray-card.flash {
+    animation: none;
+  }
 }
