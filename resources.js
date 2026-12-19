@@ -4,7 +4,7 @@
 // rows are copied into a tray fixed to the bottom of the window, so the values
 // stay in view while you scroll the long chart. Click the row again, or the x on
 // its card, to unpin it. Pins are saved in this browser (localStorage), so they
-// survive a page reload.
+// survive a page reload. Drag a card by its six-dot handle to reorder the tray.
 
 const STORAGE_KEY = "tapChartPins";
 
@@ -69,7 +69,9 @@ function makeCard(id) {
   const labels = JSON.parse(row.dataset.labels);
   const card = document.createElement("div");
   card.className = "tray-card";
+  card.dataset.pinId = id;
   if (row.classList.contains("sixteenth")) card.classList.add("sixteenth");
+  card.appendChild(makeHandle(card));
 
   Array.from(row.cells).forEach(function (cell, i) {
     const value = cell.innerText.trim().replace(/\n/g, ", ");
@@ -94,6 +96,83 @@ function makeCard(id) {
   card.appendChild(remove);
   return card;
 }
+
+// ---------- Reordering the cards ----------
+//
+// Uses the browser's own drag and drop (the draggable attribute), which draws
+// the faded "ghost" of the card under the pointer for us. A card can only be
+// dragged by its six-dot handle, so the values on it can still be selected
+// and copied. With the keyboard, focus a handle and use the arrow keys.
+
+function makeHandle(card) {
+  const handle = document.createElement("button");
+  handle.type = "button";
+  handle.className = "tray-handle";
+  handle.setAttribute("aria-label", "Reorder (drag, or use arrow keys)");
+  handle.textContent = "⠿";
+
+  // Turn dragging on only while the handle is held down
+  handle.addEventListener("pointerdown", function () {
+    card.draggable = true;
+  });
+  handle.addEventListener("pointerup", function () {
+    card.draggable = false;
+  });
+
+  handle.addEventListener("keydown", function (event) {
+    const step = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const from = pins.indexOf(card.dataset.pinId);
+    const to = from + step;
+    if (to < 0 || to >= pins.length) return;
+    pins.splice(to, 0, pins.splice(from, 1)[0]);
+    savePins();
+    render();
+    trayItems.children[to].querySelector(".tray-handle").focus();
+  });
+  return handle;
+}
+
+let draggedCard = null;
+
+trayItems.addEventListener("dragstart", function (event) {
+  draggedCard = event.target.closest(".tray-card");
+  if (!draggedCard) return;
+  event.dataTransfer.effectAllowed = "move";
+  event.dataTransfer.setData("text/plain", draggedCard.dataset.pinId); // needed by Firefox
+  // Fade the original a moment later, so the ghost is drawn unfaded
+  setTimeout(function () {
+    if (draggedCard) draggedCard.classList.add("dragging");
+  }, 0);
+});
+
+// While dragging over another card, move the dragged card before or after it
+trayItems.addEventListener("dragover", function (event) {
+  if (!draggedCard) return;
+  event.preventDefault(); // allow the drop
+  event.dataTransfer.dropEffect = "move";
+  const over = event.target.closest(".tray-card");
+  if (!over || over === draggedCard) return;
+  const box = over.getBoundingClientRect();
+  const after = event.clientX > box.left + box.width / 2;
+  trayItems.insertBefore(draggedCard, after ? over.nextSibling : over);
+});
+
+trayItems.addEventListener("drop", function (event) {
+  event.preventDefault();
+});
+
+// The drag is over (dropped or cancelled): save the order the cards are in now
+trayItems.addEventListener("dragend", function () {
+  if (!draggedCard) return;
+  draggedCard = null;
+  pins = Array.from(trayItems.children).map(function (card) {
+    return card.dataset.pinId;
+  });
+  savePins();
+  render();
+});
 
 // Redraw the tray and the highlighted rows to match the list of pins
 function render() {

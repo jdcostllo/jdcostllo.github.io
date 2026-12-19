@@ -13,6 +13,15 @@ img {
   height: auto;
 }
 
+/* Pages whose viewport tag has viewport-fit=cover run under an iPhone's notch
+   and rounded corners in landscape; keep content clear of them. Elsewhere the
+   insets are 0 and Bootstrap's usual 0.75rem side padding wins. */
+.container,
+.container-fluid {
+  padding-left: max(0.75rem, env(safe-area-inset-left));
+  padding-right: max(0.75rem, env(safe-area-inset-right));
+}
+
 /* ---------- Page sections ---------- */
 
 /* First block on a page, and the larger gaps between major blocks */
@@ -491,6 +500,9 @@ details[open] .ai-more {
   background-color: #EEEFF0;
   border-top: 3px solid #C8102E;
   box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.3);
+  /* Keep clear of an iPhone's rounded corners and home bar. These insets are
+     only nonzero on pages whose viewport tag has viewport-fit=cover. */
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
 .catch-tray-header {
@@ -499,7 +511,7 @@ details[open] .ai-more {
   gap: 10px;
   background-color: #C8102E;
   color: #FFFFFF;
-  padding: 4px 15px;
+  padding: 4px max(15px, env(safe-area-inset-right)) 4px max(15px, env(safe-area-inset-left));
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -526,7 +538,38 @@ details[open] .ai-more {
   gap: 8px;
   max-height: 40vh;
   overflow-y: auto;
-  padding: 10px 15px;
+  padding: 10px max(15px, env(safe-area-inset-right)) 10px max(15px, env(safe-area-inset-left));
+}
+
+/* When the tray is full, show a scroll bar that is always visible (phones and
+   Macs otherwise hide it until you scroll), so it is clear there is more */
+.catch-tray-items::-webkit-scrollbar {
+  -webkit-appearance: none;
+  width: 18px;
+}
+
+/* The transparent borders leave a gap around the 8px-wide bar: 5px on each
+   side, and the track's margin leaves a gap above and below it */
+.catch-tray-items::-webkit-scrollbar-track {
+  margin: 8px 0;
+  border: 5px solid transparent;
+  border-radius: 9px;
+  background-color: #D8DADC;
+  background-clip: padding-box;
+}
+
+.catch-tray-items::-webkit-scrollbar-thumb {
+  border: 5px solid transparent;
+  border-radius: 9px;
+  background-color: #C8102E;
+  background-clip: padding-box;
+}
+
+/* Browsers without the -webkit- scroll bar styles (Firefox) */
+@supports not selector(::-webkit-scrollbar) {
+  .catch-tray-items {
+    scrollbar-color: #C8102E #D8DADC;
+  }
 }
 
 .catch-tray.collapsed .catch-tray-items {
@@ -538,13 +581,40 @@ details[open] .ai-more {
   position: relative;
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 4px 14px;
   background-color: #FFFFFF;
   border: 1px solid #A9ADB2;
   border-radius: 5px;
-  padding: 6px 30px 6px 10px;
+  padding: 6px 30px 6px 4px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+}
+
+/* The six-dot handle on each card: drag it to reorder the cards */
+.tray-handle {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  border: none;
+  background: none;
+  padding: 0 2px;
+  margin-right: -8px; /* sit close to the first value */
+  color: #7B8088;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: grab;
+  touch-action: none; /* a press on the handle drags instead of scrolling */
+}
+
+.tray-handle:hover,
+.tray-handle:focus-visible {
+  color: #4C566A;
+}
+
+/* The card being moved stays faded in place while you drag its ghost */
+.tray-card.dragging {
+  opacity: 0.4;
 }
 
 .tray-card.sixteenth {
