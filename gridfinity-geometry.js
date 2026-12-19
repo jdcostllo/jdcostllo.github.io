@@ -66,12 +66,16 @@
     ];
 
     // Baseplate opening profile, as [inset from the 42 mm cell edge, z] from the
-    // top down: 2.15 mm chamfer, 1.8 mm straight, 0.7 mm chamfer.
-    const PLATE_HEIGHT = 4.65;
+    // top down: 2.15 mm chamfer, 1.8 mm straight, 0.7 mm chamfer, 0.35 mm
+    // straight (as Gridfinity Rebuilt makes it). The plate's outside corners
+    // are rounded to 4 mm, around the same centers as the corner openings.
+    const PLATE_HEIGHT = 5;
+    const PLATE_R = 4;
     const PLATE_PROFILE = [
         [0, PLATE_HEIGHT],
-        [2.15, 2.5],
-        [2.15, 0.7],
+        [2.15, 2.85],
+        [2.15, 1.05],
+        [2.85, 0.35],
         [2.85, 0],
     ];
 
@@ -723,24 +727,45 @@
             for (let j = 0; j < gy; j++) {
                 const cx = (i - (gx - 1) / 2) * PITCH;
                 const cy = (j - (gy - 1) / 2) * PITCH;
+                // Which of this cell's corners (in roundedRect order) are the plate's
+                // own outside corners, which get rounded
+                const right = i === gx - 1, left = i === 0, back = j === gy - 1, front = j === 0;
+                const round = [right && back, left && back, left && front, right && front];
                 // The opening: walking down its wall keeps the plate on the left
-                const rings = sweep(mesh, cx, cy, h, h, 4, PLATE_PROFILE);
-                squareAnnulus(mesh, rings[0], cx, cy, h, [0, 0, 1]);
-                squareAnnulus(mesh, rings[rings.length - 1], cx, cy, h, [0, 0, -1]);
-                // Outside walls on the plate's edges, split where the faces above meet them
-                const s = h - 4; // straight part of the opening's sides (same at every inset)
+                const rings = sweep(mesh, cx, cy, h, h, PLATE_R, PLATE_PROFILE);
+                squareAnnulus(mesh, rings[0], cx, cy, h, [0, 0, 1], round);
+                squareAnnulus(mesh, rings[rings.length - 1], cx, cy, h, [0, 0, -1], round);
+
+                // Outside walls on the plate's edges, split where the faces above meet
+                // them; a rounded corner replaces the piece of wall at its end
+                const s = h - PLATE_R; // straight part of the opening's sides (same at every inset)
                 const ts = [-h, -s, s, h];
                 const sides = [];
-                if (i === gx - 1) sides.push([1, 0]);
-                if (i === 0) sides.push([-1, 0]);
-                if (j === gy - 1) sides.push([0, 1]);
-                if (j === 0) sides.push([0, -1]);
-                sides.forEach(function (n) {
+                // [outward normal, rounded at the -t end, rounded at the +t end]
+                if (right) sides.push([[1, 0], round[3], round[0]]);
+                if (left) sides.push([[-1, 0], round[2], round[1]]);
+                if (back) sides.push([[0, 1], round[1], round[0]]);
+                if (front) sides.push([[0, -1], round[2], round[3]]);
+                sides.forEach(function (sd) {
+                    const n = sd[0];
                     for (let k = 0; k < 3; k++) {
+                        if ((k === 0 && sd[1]) || (k === 2 && sd[2])) continue;
                         const p = (tt, z) => n[0] ? [cx + n[0] * h, cy + tt, z] : [cx + tt, cy + n[1] * h, z];
                         const a = p(ts[k], 0), b = p(ts[k + 1], 0), c = p(ts[k + 1], top), d = p(ts[k], top);
                         mesh.triFacing(a, b, c, [n[0], n[1], 0]);
                         mesh.triFacing(a, c, d, [n[0], n[1], 0]);
+                    }
+                });
+                // Rounded outside corners: a curved wall from the bottom to the top
+                round.forEach(function (r, k) {
+                    if (!r) return;
+                    const o = roundedRect(cx, cy, h, h, PLATE_R, ARC_SEG).slice(k * (ARC_SEG + 1), (k + 1) * (ARC_SEG + 1));
+                    const c = [cx + QUARTER_SIGNS[k][0] * s, cy + QUARTER_SIGNS[k][1] * s];
+                    for (let m = 0; m < ARC_SEG; m++) {
+                        const a = o[m], b = o[m + 1];
+                        const out = [(a[0] + b[0]) / 2 - c[0], (a[1] + b[1]) / 2 - c[1], 0];
+                        mesh.triFacing([a[0], a[1], 0], [b[0], b[1], 0], [b[0], b[1], top], out);
+                        mesh.triFacing([a[0], a[1], 0], [b[0], b[1], top], [a[0], a[1], top], out);
                     }
                 });
             }
@@ -749,8 +774,9 @@
     }
 
     // The flat face between a square cell outline and a rounded-rectangle ring
-    // inside it (a ring from roundedRect, lifted to 3D).
-    function squareAnnulus(mesh, ring, cx, cy, h, dir) {
+    // inside it (a ring from roundedRect, lifted to 3D). Corners flagged in
+    // `round` follow the plate's rounded outside corner instead of the square.
+    function squareAnnulus(mesh, ring, cx, cy, h, dir, round) {
         const seg = ARC_SEG, z = ring[0][2];
         const corners = [[cx + h, cy + h], [cx - h, cy + h], [cx - h, cy - h], [cx + h, cy - h]];
         // Project a point straight out to the square side in direction q
@@ -760,6 +786,16 @@
             const arc = ring.slice(k * (seg + 1), (k + 1) * (seg + 1));
             const Q = [corners[k][0], corners[k][1], z];
             parts.push({ start: arc[0], end: arc[seg], pin: proj(arc[0], QUARTER[k]), pout: proj(arc[seg], QUARTER[(k + 1) % 4]) });
+            if (round && round[k]) {
+                // A strip between the opening's corner and the plate's rounded corner
+                const o = roundedRect(cx, cy, h, h, PLATE_R, seg).slice(k * (seg + 1), (k + 1) * (seg + 1));
+                for (let j = 0; j < seg; j++) {
+                    const a = arc[j], b = arc[j + 1], c = [o[j + 1][0], o[j + 1][1], z], d = [o[j][0], o[j][1], z];
+                    mesh.triFacing(a, b, c, dir);
+                    mesh.triFacing(a, c, d, dir);
+                }
+                continue;
+            }
             for (let j = 0; j < seg; j++) mesh.triFacing(Q, arc[j], arc[j + 1], dir);
             mesh.triFacing(arc[0], parts[k].pin, Q, dir);
             mesh.triFacing(arc[seg], Q, parts[k].pout, dir);
