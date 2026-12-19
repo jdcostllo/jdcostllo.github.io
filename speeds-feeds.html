@@ -242,11 +242,18 @@
                             <canvas id="calc-canvas" aria-label="Animation of the tool cutting at the calculated speed" role="img"></canvas>
                             <div class="calc-viz-controls">
                                 <button type="button" class="calc-button" id="viz-pause" aria-pressed="false">Pause</button>
-                                <label class="calc-slider">
-                                    <span>Slow motion</span>
-                                    <input type="range" id="viz-speed" min="0" max="1000" value="450" aria-describedby="viz-readout" />
-                                    <span>Real speed</span>
-                                </label>
+                                <!-- The slider is logarithmic: each quarter of it is 10 times
+                                     faster than the last. The scale bar above it plots the speed
+                                     at each point, so you can see it start small and grow. -->
+                                <div class="calc-slider">
+                                    <canvas id="viz-scale" aria-hidden="true"></canvas>
+                                    <input type="range" id="viz-speed" min="0" max="1000" value="450" aria-label="Playback speed" aria-describedby="viz-readout" />
+                                </div>
+                                <!-- Or type a percent of real speed directly -->
+                                <span class="calc-input" id="viz-percent-box">
+                                    <input type="number" id="viz-percent" min="0.01" max="100" step="any" aria-label="Playback speed, percent of real speed" />
+                                    <span class="unit">%</span>
+                                </span>
                             </div>
                             <p class="calc-small" id="viz-readout"></p>
                         </div>

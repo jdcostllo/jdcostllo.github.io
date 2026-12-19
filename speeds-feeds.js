@@ -391,6 +391,8 @@ const ctx = canvas.getContext("2d");
 const speedSlider = document.getElementById("viz-speed");
 const pauseButton = document.getElementById("viz-pause");
 const readout = document.getElementById("viz-readout");
+const percentField = document.getElementById("viz-percent");
+const scaleBar = document.getElementById("viz-scale");
 
 let width = 0;
 let height = 0;
@@ -412,9 +414,96 @@ function resetScene() {
   sim.chips = [];
 }
 
-// The slider runs from 1/10,000 of real speed (left) to real speed (right)
+// ----- Playback speed -----
+//
+// The slider is logarithmic, from 1/10,000 of real speed (0.01%) on the left
+// to real speed (100%) on the right: each quarter of it is 10 times faster
+// than the one before. Speed can also be typed in as a percent, which sets
+// it exactly and moves the slider to match.
+
+const MIN_PERCENT = 0.01;
+let playback = 0; // fraction of real speed, set below
+
+function sliderToFactor(position) {
+  return Math.pow(10, -4 + (4 * position) / 1000);
+}
+
+function factorToSlider(factor) {
+  return ((Math.log10(factor) + 4) / 4) * 1000;
+}
+
 function speedFactor() {
-  return Math.pow(10, -4 + (4 * speedSlider.value) / 1000);
+  return playback;
+}
+
+// Fewer decimals as the percent grows: 0.063, 0.63, 6.3, 63
+function percentText(percent) {
+  const decimals = percent >= 10 ? 0 : percent >= 1 ? 1 : percent >= 0.1 ? 2 : 3;
+  return trimmed(percent, decimals);
+}
+
+function setPlayback(factor, from) {
+  playback = clamp(factor, MIN_PERCENT / 100, 1);
+  if (from !== "slider") speedSlider.value = factorToSlider(playback);
+  if (from !== "field") percentField.value = percentText(playback * 100);
+  drawScale();
+  updateReadout();
+}
+
+// The scale bar: the playback speed at each point along the slider, drawn on
+// an ordinary (not logarithmic) scale, so it hugs the bottom for most of the
+// way and shoots up at the end. Decade ticks label it, and a red line marks
+// where the slider is.
+function drawScale() {
+  const ratio = window.devicePixelRatio || 1;
+  const w = scaleBar.clientWidth;
+  const h = scaleBar.clientHeight;
+  if (!w) return;
+  scaleBar.width = Math.round(w * ratio);
+  scaleBar.height = Math.round(h * ratio);
+  const g = scaleBar.getContext("2d");
+  g.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+  // Leave half a slider knob at each end, so the scale lines up with its travel
+  const pad = 8;
+  const top = 14;
+  const base = h - 1;
+  const xAt = function (position) {
+    return pad + ((w - 2 * pad) * position) / 1000;
+  };
+
+  // The filled curve, shaded light to dark as the speed grows
+  const shade = g.createLinearGradient(pad, 0, w - pad, 0);
+  shade.addColorStop(0, "#E6E6E6");
+  shade.addColorStop(1, "#2B2B2B");
+  g.fillStyle = shade;
+  g.beginPath();
+  g.moveTo(xAt(0), base);
+  for (let p = 0; p <= 1000; p += 5) {
+    g.lineTo(xAt(p), base - Math.max(1, (base - top) * sliderToFactor(p)));
+  }
+  g.lineTo(xAt(1000), base);
+  g.closePath();
+  g.fill();
+
+  // Baseline, then a tick and label at each tenfold step
+  g.fillStyle = "#9A9A9A";
+  g.fillRect(pad, base, w - 2 * pad, 1);
+  g.font = "10px sans-serif";
+  g.textBaseline = "top";
+  ["0.01%", "0.1%", "1%", "10%", "100%"].forEach(function (label, i) {
+    const x = xAt(i * 250);
+    g.fillStyle = "#9A9A9A";
+    g.fillRect(Math.round(x), top, 1, base - top);
+    g.fillStyle = "#4C566A";
+    g.textAlign = i === 0 ? "left" : i === 4 ? "right" : "center";
+    g.fillText(label, i === 0 ? x - 2 : i === 4 ? x + 2 : x, 0);
+  });
+
+  // Where the slider is now
+  const x = xAt(Number(speedSlider.value));
+  g.fillStyle = "#C8102E";
+  g.fillRect(Math.round(x) - 1, top - 2, 2, base - top + 2);
 }
 
 function updateReadout() {
@@ -424,12 +513,13 @@ function updateReadout() {
   }
   const factor = speedFactor();
   const real = formatted(latest.rpm, 0) + " RPM";
-  if (factor > 0.995) {
-    readout.textContent = "Real speed - " + real + ".";
+  const percent = factor * 100;
+  if (percent >= 99.95) {
+    readout.textContent = "100% of real speed - " + real + ".";
   } else {
     const shown = latest.rpm * factor;
     readout.textContent =
-      "1/" + formatted(1 / factor, 0) + " of real speed - showing " +
+      percentText(percent) + "% of real speed - showing " +
       formatted(shown, shown < 10 ? 1 : 0) + " RPM of the real " + real + ".";
   }
 }
@@ -873,7 +963,20 @@ pauseButton.addEventListener("click", function () {
 pauseButton.textContent = paused ? "Play" : "Pause";
 pauseButton.setAttribute("aria-pressed", String(paused));
 
-speedSlider.addEventListener("input", updateReadout);
+speedSlider.addEventListener("input", function () {
+  setPlayback(sliderToFactor(Number(speedSlider.value)), "slider");
+});
+
+// A typed percent takes effect as you type, if it's a number in range...
+percentField.addEventListener("input", function () {
+  const percent = parseFloat(percentField.value);
+  if (percent >= MIN_PERCENT && percent <= 100) setPlayback(percent / 100, "field");
+});
+// ...and when you leave the box, it is tidied up (or put back, if it wasn't)
+percentField.addEventListener("change", function () {
+  const percent = parseFloat(percentField.value);
+  setPlayback(isFinite(percent) ? percent / 100 : playback);
+});
 
 // Only animate while the canvas is on screen
 if ("IntersectionObserver" in window) {
@@ -882,7 +985,10 @@ if ("IntersectionObserver" in window) {
   }).observe(canvas);
 }
 
-window.addEventListener("resize", sizeCanvas);
+window.addEventListener("resize", function () {
+  sizeCanvas();
+  drawScale();
+});
 
 // ---------- Start up ----------
 
@@ -895,6 +1001,7 @@ try {
 const linked = location.hash.slice(1);
 
 sizeCanvas();
+setPlayback(sliderToFactor(Number(speedSlider.value)), "slider");
 setUnits(saved.units === "metric" ? "metric" : "imperial");
 setMode(forms[linked] ? linked : forms[saved.mode] ? saved.mode : "milling");
 requestAnimationFrame(frame);

@@ -216,7 +216,7 @@
   margin-bottom: 15px;
 }
 
-.calc-viz canvas {
+#calc-canvas {
   display: block;
   width: 100%;
   height: 260px;
@@ -235,24 +235,37 @@
   flex: 0 0 5.5em;
 }
 
+/* The slider with its scale bar stacked on top, the same width */
 .calc-slider {
   flex: 1 1 auto;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.8em;
-  font-weight: 700;
-  text-transform: uppercase;
-  color: #4C566A;
-  white-space: nowrap;
+  min-width: 0;
+}
+
+.calc-slider canvas {
+  display: block;
+  width: 100%;
+  height: 40px;
 }
 
 .calc-slider input {
-  flex: 1 1 auto;
+  display: block;
+  width: 100%;
+  margin: 0;
   accent-color: #C8102E;
 }
 
-/* On phones, stack each label above its box and drop the slider's end labels */
+/* The typed-in percent box, narrower than the boxes in the form */
+#viz-percent-box {
+  flex: 0 0 6.5em;
+  max-width: 6.5em;
+  align-self: flex-end;
+}
+
+#viz-percent-box .unit {
+  min-width: 0;
+}
+
+/* On phones, tighten the toolbar and shorten the visualizer */
 @media (max-width: 576px) {
   .calc-toolbar {
     padding: 10px 8px 0 8px;
@@ -263,12 +276,23 @@
     padding: 6px 10px;
   }
 
-  .calc-viz canvas {
+  #calc-canvas {
     height: 200px;
   }
 
-  .calc-slider span {
-    display: none;
+  /* Pause and the percent box share a row, with the slider full width below */
+  .calc-viz-controls {
+    flex-wrap: wrap;
+  }
+
+  .calc-slider {
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  #viz-percent-box {
+    align-self: center;
+    margin-left: auto;
   }
 }
 
