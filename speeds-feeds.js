@@ -21,12 +21,12 @@
 // to cut), and "chip" is the color of the chips in the visualizer.
 const MATERIALS = [
   { name: "Aluminum (6061)", hss: 300, carbide: 800, feed: 1.5, power: 0.3, chip: "#D8DEE9" },
-  { name: "Brass / bronze (free-cutting)", hss: 200, carbide: 500, feed: 1.3, power: 0.7, chip: "#EBCB8B" },
-  { name: "Plastic (acetal / Delrin)", hss: 500, carbide: 1000, feed: 1.5, power: 0.1, chip: "#FFFFFF" },
-  { name: "Cast iron (gray)", hss: 80, carbide: 300, feed: 1.1, power: 0.8, chip: "#7B818C" },
-  { name: "Mild steel (1018)", hss: 100, carbide: 400, feed: 1.0, power: 1.1, chip: "#8FA9C9" },
-  { name: "Alloy steel (4140)", hss: 70, carbide: 300, feed: 0.85, power: 1.4, chip: "#B48EAD" },
-  { name: "Stainless steel (304)", hss: 50, carbide: 250, feed: 0.7, power: 1.5, chip: "#D08770" },
+  { name: "Brass / Bronze (Free-Cutting)", hss: 200, carbide: 500, feed: 1.3, power: 0.7, chip: "#EBCB8B" },
+  { name: "Plastic (Acetal / Delrin)", hss: 500, carbide: 1000, feed: 1.5, power: 0.1, chip: "#FFFFFF" },
+  { name: "Cast Iron (Gray)", hss: 80, carbide: 300, feed: 1.1, power: 0.8, chip: "#7B818C" },
+  { name: "Mild Steel (1018)", hss: 100, carbide: 400, feed: 1.0, power: 1.1, chip: "#8FA9C9" },
+  { name: "Alloy Steel (4140)", hss: 70, carbide: 300, feed: 0.85, power: 1.4, chip: "#B48EAD" },
+  { name: "Stainless Steel (304)", hss: 50, carbide: 250, feed: 0.7, power: 1.5, chip: "#D08770" },
   { name: "Titanium (6Al-4V)", hss: 30, carbide: 150, feed: 0.6, power: 1.3, chip: "#C9A66B" },
 ];
 
