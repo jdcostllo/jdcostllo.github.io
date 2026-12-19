@@ -16,6 +16,7 @@ My personal portfolio site, hand-written in HTML and CSS and served by
 | `tap-drill-chart.html`, `.js` | Tap drill chart and its catch tray |
 | `speeds-feeds.html`, `.js`, `.css` | Speeds and feeds calculator |
 | `gridfinity.html`, `.js`, `.css`, `gridfinity-geometry.js` | Gridfinity bin and baseplate generator (3D preview, STL download) |
+| `tray-file.js` | Save Tray and Load Tray File for every catch tray (trays themselves are kept in the browser's `localStorage`) |
 | `jdcostllo.css` | Site styles, on top of [Bootstrap 5](https://getbootstrap.com/docs/5.0/) (loaded from a CDN) |
 | `StaticImages/` | Compressed images used by the pages, one folder per project |
 | `StaticFiles/` | Downloadable files, such as the resume PDF |

@@ -6,7 +6,11 @@
 // its card, to unpin it. Pins are saved in this browser (localStorage), so they
 // survive a page reload. Drag a card by its six-dot handle to reorder the tray.
 // The tray's Download button saves the pinned rows as a text file, a drill
-// list to print or keep.
+// list to print or keep. Save Tray and Load Tray File (or dropping a tray file
+// on the page) come from tray-file.js; a tray file keeps each row's cells, and
+// loading matches them back to the chart's rows.
+//
+// Loaded after tray-file.js.
 
 const STORAGE_KEY = "tapChartPins";
 
@@ -18,6 +22,9 @@ const trayClear = document.getElementById("catch-tray-clear");
 const trayDownload = document.getElementById("catch-tray-download");
 const trayUp = document.getElementById("catch-tray-up");
 const trayDown = document.getElementById("catch-tray-down");
+const traySave = document.getElementById("catch-tray-save");
+const trayLoad = document.getElementById("tray-load");
+const trayStatus = document.getElementById("tray-status");
 
 // Give every chart row an id like "t2-r14" (table 2, row 14) so it can be saved
 const rowsById = {};
@@ -312,6 +319,56 @@ trayClear.addEventListener("click", function () {
 
 trayDownload.addEventListener("click", function () {
   if (pins.length) downloadDrillList();
+});
+
+// ---------- Tray file: save and load (see tray-file.js) ----------
+
+function rowCells(id) {
+  return Array.from(rowsById[id].cells).map(cellText);
+}
+
+// Every row by its cells, to find a saved row again even if the chart changes
+const rowsByCells = {};
+Object.keys(rowsById).forEach(function (id) {
+  const key = JSON.stringify(rowCells(id));
+  if (!rowsByCells[key]) rowsByCells[key] = id;
+});
+
+// A short message beside Load Tray File
+let statusTimer = null;
+function showStatus(text) {
+  trayStatus.textContent = text;
+  clearTimeout(statusTimer);
+  statusTimer = setTimeout(function () {
+    trayStatus.textContent = "";
+  }, 2500);
+}
+
+TrayFile.setup({
+  format: "tap-drill-catch-tray",
+  noun: "row",
+  getItems: function () { return pins; },
+  setItems: function (items) {
+    pins = items;
+    savePins();
+    tray.classList.remove("collapsed");
+    trayToggle.textContent = "Hide";
+    trayToggle.setAttribute("aria-expanded", "true");
+    render();
+  },
+  same: function (a, b) { return a === b; },
+  clean: function (raw) {
+    if (!raw || typeof raw !== "object" || !Array.isArray(raw.cells)) return null;
+    const cells = raw.cells.slice(0, 10).map(function (cell) { return TrayFile.text(cell, 40); });
+    return rowsByCells[JSON.stringify(cells)] || null;
+  },
+  toFile: function (id) { return { cells: rowCells(id) }; },
+  describe: function (id) {
+    return rowCells(id).filter(Boolean).join(" | ");
+  },
+  status: showStatus,
+  saveButton: traySave,
+  loadButton: trayLoad,
 });
 
 window.addEventListener("resize", render);
