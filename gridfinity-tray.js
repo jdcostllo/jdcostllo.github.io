@@ -32,6 +32,7 @@
   const trayUp = document.getElementById("catch-tray-up");
   const trayDown = document.getElementById("catch-tray-down");
   const pinButton = document.getElementById("gf-pin");
+  const unpinButton = document.getElementById("gf-unpin");
   const pinStatus = document.getElementById("gf-pin-status");
   const traySave = document.getElementById("catch-tray-save");
   const loadButton = document.getElementById("gf-tray-load");
@@ -192,6 +193,31 @@
     void card.offsetWidth; // restart the animation
     card.classList.add("flash");
   }
+
+  // Pulse the pin button while the design on screen isn't in the tray yet
+  function updatePinButton() {
+    if (!form.checkValidity()) {
+      TrayFile.pinState(pinButton, "off", unpinButton);
+      return;
+    }
+    const design = captureDesign();
+    const inTray = pins.some(function (pin) { return sameDesign(pin, design); });
+    TrayFile.pinState(pinButton, inTray ? "in" : "new", unpinButton);
+  }
+  form.addEventListener("input", updatePinButton);
+  form.addEventListener("change", updatePinButton);
+
+  // Remove from Tray: the same as the x on this design's card
+  unpinButton.addEventListener("click", function () {
+    const design = captureDesign();
+    const index = pins.findIndex(function (pin) { return sameDesign(pin, design); });
+    if (index < 0) return;
+    pins.splice(index, 1);
+    savePins();
+    render();
+    showStatus("Removed.");
+    pinButton.focus(); // this button hides itself
+  });
 
   pinButton.addEventListener("click", function () {
     if (!form.checkValidity()) {
@@ -405,6 +431,7 @@
     // Leave room at the bottom of the page so the tray never covers the page
     document.body.style.paddingBottom = tray.hidden ? "" : tray.offsetHeight + "px";
     updateScrollArrows();
+    updatePinButton();
   }
 
   function updateScrollArrows() {
