@@ -119,3 +119,20 @@
   flex: 1 1 auto;
   accent-color: #C8102E;
 }
+
+/* ---------- Catch tray: baseplate and bin colors ----------
+
+   Baseplates are blue and bins amber, from the card colors in jdcostllo.css
+   (a pair that stays apart for every common kind of color blindness). Each
+   card's first label also names it, Baseplate or Bin. */
+.calc-tray-card.baseplate {
+  background-color: var(--blue-bg);
+  border-color: var(--blue-edge);
+  border-left-width: 5px;
+}
+
+.calc-tray-card.bin {
+  background-color: var(--amber-bg);
+  border-color: var(--amber-edge);
+  border-left-width: 5px;
+}

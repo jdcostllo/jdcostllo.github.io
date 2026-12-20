@@ -318,9 +318,18 @@ function cardFields(cut) {
   return fields;
 }
 
+// The operation's shape: a square, circle or triangle
+function opMark(mode) {
+  const mark = document.createElement("span");
+  mark.className = "op-mark " + mode;
+  mark.setAttribute("aria-hidden", "true");
+  return mark;
+}
+
 function makeCard(cut, index) {
   const card = document.createElement("div");
-  card.className = "tray-card calc-tray-card";
+  // Colored by operation, with a shape by its name (see speeds-feeds.css)
+  card.className = "tray-card calc-tray-card " + cut.mode;
   card.dataset.index = index;
   card.appendChild(makeHandle(card));
 
@@ -335,6 +344,7 @@ function makeCard(cut, index) {
     field.className = "tray-field";
     const label = document.createElement("small");
     label.textContent = item.label;
+    if (item.label === MODE_NAMES[cut.mode]) label.prepend(opMark(cut.mode));
     field.append(label, document.createTextNode(item.value));
     load.appendChild(field);
   });

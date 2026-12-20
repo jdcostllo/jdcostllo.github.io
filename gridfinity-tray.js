@@ -297,7 +297,8 @@
 
   function makeCard(design, index) {
     const card = document.createElement("div");
-    card.className = "tray-card calc-tray-card";
+    // Colored by model: baseplates blue, bins amber (see gridfinity.css)
+    card.className = "tray-card calc-tray-card " + design.values.model;
     card.dataset.index = index;
     card.appendChild(makeHandle(card));
 

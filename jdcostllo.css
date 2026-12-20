@@ -621,6 +621,27 @@ details[open] .ai-more {
 :root {
   --tray: #3D7470;
   --tray-dark: #2C5653;
+
+  /* Card colors for catch trays: a light fill and a darker edge each. Amber,
+     blue and plum come from the Okabe-Ito palette (orange, blue, reddish
+     purple), picked to stay apart for red-green (protan, deutan) and
+     blue-yellow (tritan) color blindness. The edges also differ in lightness,
+     and the card's thick left edge is a second cue besides the fill. Where
+     there are three kinds, each also gets a shape (see .op-mark in
+     speeds-feeds.css), so color is never the only cue. The fills are light
+     enough to keep red and dark text readable. */
+  --amber-bg: #FCEBCB;    /* light amber, like brass */
+  --amber-edge: #B5651D;  /* ochre */
+  --blue-bg: #DCE9F7;     /* light steel blue */
+  --blue-edge: #2B5C9E;   /* deep blue */
+  --plum-bg: #F5E1EE;     /* light rose */
+  --plum-edge: #A3487F;   /* reddish purple */
+
+  /* Tap drill chart: inch vs metric */
+  --inch-bg: var(--amber-bg);
+  --inch-edge: var(--amber-edge);
+  --metric-bg: var(--blue-bg);
+  --metric-edge: var(--blue-edge);
 }
 
 /* Chart rows can be clicked to pin them */
@@ -960,6 +981,38 @@ details[open] .ai-more {
 
 .tray-card.sixteenth {
   color: #C8102E;
+}
+
+/* Inch and metric cards: a tinted fill plus a thick left edge */
+.tray-card.inch {
+  background-color: var(--inch-bg);
+  border-color: var(--inch-edge);
+  border-left-width: 5px;
+}
+
+.tray-card.metric {
+  background-color: var(--metric-bg);
+  border-color: var(--metric-edge);
+  border-left-width: 5px;
+}
+
+/* The inch / metric key in the chart's notes */
+.tray-key {
+  padding: 0 5px;
+  border: 1px solid;
+  border-left-width: 4px;
+  border-radius: 3px;
+  font-weight: 700;
+}
+
+.tray-key.inch {
+  background-color: var(--inch-bg);
+  border-color: var(--inch-edge);
+}
+
+.tray-key.metric {
+  background-color: var(--metric-bg);
+  border-color: var(--metric-edge);
 }
 
 .tray-field small {
