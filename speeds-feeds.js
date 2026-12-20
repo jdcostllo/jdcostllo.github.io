@@ -27,7 +27,27 @@ const MATERIALS = [
   { name: "Alloy Steel (4140)", hss: 70, carbide: 300, feed: 0.85, power: 1.4, chip: "#B48EAD" },
   { name: "Stainless Steel (304)", hss: 50, carbide: 250, feed: 0.7, power: 1.5, chip: "#D08770" },
   { name: "Titanium (6Al-4V)", hss: 30, carbide: 150, feed: 0.6, power: 1.3, chip: "#C9A66B" },
+  // For anything not listed: pick one, then type the material's name. "other"
+  // is the placeholder for the name box. The numbers are cautious guesses for
+  // the group, so the results carry a note saying so.
+  { name: "Other Plastic", other: "e.g. UHMW, HDPE, Nylon", hss: 400, carbide: 800, feed: 1.3, power: 0.15, chip: "#FFFFFF" },
+  { name: "Other Metal", other: "e.g. Copper, 6Al-4V, Tool Steel", hss: 60, carbide: 250, feed: 0.8, power: 1.3, chip: "#A3ACB9" },
+  { name: "Something Else", other: "e.g. Hardwood, G10, Graphite", hss: 60, carbide: 250, feed: 0.8, power: 1.0, chip: "#C2B49A" },
 ];
+
+// The name typed for an "Other" material, or "" for a listed one
+function otherName(form) {
+  const material = MATERIALS[form.elements.material.value];
+  return material && material.other ? form.elements.materialName.value.trim() : "";
+}
+
+// Show the name box only when an "Other" material is picked
+function syncOther(form) {
+  const material = MATERIALS[form.elements.material.value];
+  const field = form.elements.materialName;
+  field.closest("label").hidden = !(material && material.other);
+  if (material && material.other) field.placeholder = material.other;
+}
 
 // Fill in a suggested cutting speed and feed for the form's material, tool and
 // diameter. Feeds are worked out in inches, then shown in the current units.
@@ -172,6 +192,7 @@ function readForm(form) {
     len: toMetric("length", readNumber(form, "len")), // length of cut, mm
     teeth: readNumber(form, "teeth"),
     maxRpm: readNumber(form, "maxRpm"),
+    materialName: otherName(form),
   };
 }
 
@@ -179,6 +200,13 @@ function readForm(form) {
 function calculate(v) {
   const out = { notes: [] };
   if (!(v.vc > 0 && v.d > 0 && v.feed > 0)) return null;
+
+  if (v.material.other) {
+    out.notes.push(
+      (v.materialName || v.material.name) + " uses cautious, generic starting values for " +
+        v.material.name.toLowerCase() + ". Check them against your tooling maker's numbers for this material."
+    );
+  }
 
   out.rpm = (1000 * v.vc) / (Math.PI * v.d);
   out.vc = v.vc;
@@ -318,16 +346,32 @@ function update() {
   announce();
 }
 
-// Fill each material list, and set up suggestions and live updates
+// Fill each material list, add the name box for "Other" materials under it,
+// and set up suggestions and live updates
 Object.values(forms).forEach(function (form) {
   const select = form.elements.material;
   MATERIALS.forEach(function (material, i) {
     select.add(new Option(material.name, i));
   });
   select.value = "0";
+
+  const nameLabel = document.createElement("label");
+  nameLabel.className = "calc-material-name";
+  nameLabel.append("Material Name");
+  const nameField = document.createElement("input");
+  nameField.name = "materialName";
+  nameField.type = "text";
+  nameField.maxLength = 60;
+  nameLabel.appendChild(nameField);
+  select.closest("label").after(nameLabel);
+  syncOther(form);
   suggest(form);
 
   form.addEventListener("input", function (event) {
+    if (event.target === select) {
+      syncOther(form);
+      if (!nameLabel.hidden) nameField.focus();
+    }
     if (event.target.tagName === "SELECT") suggest(form);
     update();
   });

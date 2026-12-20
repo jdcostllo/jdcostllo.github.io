@@ -76,6 +76,27 @@
   border-bottom: 1px solid #E5E7EA;
 }
 
+.calc-form label[hidden] {
+  display: none;
+}
+
+/* The name box for an "Other" material: a text box styled like the selects */
+.calc-material-name input {
+  flex: 0 0 52%;
+  max-width: 52%;
+  min-width: 0;
+  border: 1px solid #A9ADB2;
+  border-radius: 3px;
+  padding: 3px 6px;
+  font-weight: 400;
+}
+
+.calc-material-name input:focus {
+  outline: none;
+  border-color: #C8102E;
+  box-shadow: 0 0 0 2px rgba(200, 16, 46, 0.2);
+}
+
 .calc-form label small {
   font-weight: 400;
   color: #6C7178;
