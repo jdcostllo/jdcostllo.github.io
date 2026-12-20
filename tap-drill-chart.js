@@ -168,7 +168,8 @@ function downloadDrillList() {
   const blob = new Blob([drillListText()], { type: "text/plain;charset=utf-8" });
   const link = document.createElement("a");
   link.href = URL.createObjectURL(blob);
-  link.download = "drill-list.txt";
+  // Named after the tray, if it has a name
+  link.download = trayFile.fileName(".txt", "drill-list.txt");
   document.body.appendChild(link);
   link.click();
   link.remove();
@@ -344,7 +345,7 @@ function showStatus(text) {
   }, 2500);
 }
 
-TrayFile.setup({
+const trayFile = TrayFile.setup({
   format: "tap-drill-catch-tray",
   noun: "row",
   getItems: function () { return pins; },
@@ -367,6 +368,7 @@ TrayFile.setup({
     return rowCells(id).filter(Boolean).join(" | ");
   },
   status: showStatus,
+  namesDownload: true,
   saveButton: traySave,
   loadButton: trayLoad,
 });

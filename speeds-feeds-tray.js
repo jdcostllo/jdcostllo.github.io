@@ -186,11 +186,11 @@ function fileName(cuts) {
   return "speeds-feeds-" + slug + ".txt";
 }
 
-function download(cuts) {
+function download(cuts, name) {
   const blob = new Blob([fileText(cuts)], { type: "text/plain;charset=utf-8" });
   const link = document.createElement("a");
   link.href = URL.createObjectURL(blob);
-  link.download = fileName(cuts);
+  link.download = name || fileName(cuts);
   document.body.appendChild(link);
   link.click();
   link.remove();
@@ -459,8 +459,9 @@ trayClear.addEventListener("click", function () {
   render();
 });
 
+// The whole tray downloads under the tray's name, if it has one
 trayDownload.addEventListener("click", function () {
-  if (pins.length) download(pins);
+  if (pins.length) download(pins, trayFile.fileName(".txt", fileName(pins)));
 });
 
 // ---------- Tray file: save and load (see tray-file.js) ----------
@@ -516,7 +517,7 @@ function cleanCut(raw) {
   };
 }
 
-TrayFile.setup({
+const trayFile = TrayFile.setup({
   format: "speeds-feeds-catch-tray",
   noun: "cut",
   getItems: function () { return pins; },
@@ -533,6 +534,7 @@ TrayFile.setup({
     return cardFields(cut).map(function (f) { return f.label + " " + f.value; }).join(", ");
   },
   status: showStatus,
+  namesDownload: true,
   saveButton: traySave,
   loadButton: trayLoad,
 });
