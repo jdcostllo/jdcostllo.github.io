@@ -269,6 +269,159 @@ h2[id] {
   font-weight: 600;
 }
 
+/* ---------- Report an issue: bug button and memo in the nav bar (issue-report.js) ---------- */
+
+/* Phones: sits left of the hamburger, pushed right. Wide screens: order moves
+   it past the links to the far right of the bar. */
+.issue-report {
+  position: relative;
+  margin-left: auto;
+  margin-right: 8px;
+}
+
+@media (min-width: 992px) {
+  .issue-report {
+    order: 1;
+    margin-right: 0;
+  }
+}
+
+.issue-report-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: rgba(255, 255, 255, 0.55);
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.issue-report-toggle:hover,
+.issue-report-toggle:focus-visible,
+.issue-report.is-open .issue-report-toggle {
+  color: #EBCB8B;
+  border-color: rgba(235, 203, 139, 0.5);
+}
+
+/* The memo: a sticky-note card that grows out of the bug's corner */
+.issue-report-memo {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 1050;
+  width: min(320px, calc(100vw - 24px));
+  padding: 14px 16px 12px;
+  border-top: 6px solid #EBCB8B;
+  border-radius: 4px;
+  background-color: #FFFBEF;
+  box-shadow: 0 8px 24px rgba(46, 52, 64, 0.35);
+  color: #2E3440;
+  transform-origin: top right;
+  transform: scale(0.2);
+  opacity: 0;
+  transition: transform 0.18s ease-out, opacity 0.18s ease-out;
+}
+
+.issue-report.is-open .issue-report-memo {
+  transform: scale(1);
+  opacity: 1;
+}
+
+/* Phones and tablets: the bug sits mid-bar, so hang the memo from the nav bar
+   itself (Bootstrap makes .navbar position: relative) and keep it on screen */
+@media (max-width: 991.98px) {
+  .issue-report {
+    position: static;
+  }
+
+  .issue-report-memo {
+    top: calc(100% - 4px);
+    right: max(12px, env(safe-area-inset-right));
+    width: min(360px, calc(100vw - 24px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .issue-report-memo {
+    transition: none;
+  }
+}
+
+.issue-report-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  font-size: 1.05rem;
+}
+
+.issue-report-head .btn-close {
+  font-size: 0.75rem;
+}
+
+.issue-report-page {
+  margin-bottom: 8px;
+  color: #4C566A;
+  font-size: 0.8rem;
+  word-break: break-all;
+}
+
+.issue-report-memo label {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.issue-report-memo input,
+.issue-report-memo textarea {
+  display: block;
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 4px 8px;
+  border: 1px solid #D8DEE9;
+  border-radius: 4px;
+  background-color: #FFFFFF;
+  font-size: 0.9rem;
+}
+
+.issue-report-memo textarea {
+  resize: vertical;
+}
+
+.issue-report-memo input:focus,
+.issue-report-memo textarea:focus {
+  outline: 2px solid #88C0D0;
+  outline-offset: 0;
+  border-color: #5E81AC;
+}
+
+.issue-report-send {
+  width: 100%;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 4px;
+  background-color: #5E81AC;
+  color: #ECEFF4;
+  font-weight: 600;
+}
+
+.issue-report-send:hover,
+.issue-report-send:focus-visible {
+  background-color: #4C6A92;
+}
+
+.issue-report-note {
+  margin: 8px 0 0;
+  color: #4C566A;
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
 /* ---------- Technical Resources page ---------- */
 
 /* AI-generated content disclaimer, shown at the very top of the page */
