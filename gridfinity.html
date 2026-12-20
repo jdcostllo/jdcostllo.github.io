@@ -234,6 +234,24 @@
                                     </label>
                                 </div>
                             </div>
+
+                            <!-- Your printer: a bed under the preview to compare against, and
+                                 (baseplates) cutting the plate into pieces that each fit it.
+                                 The bed size is remembered in this browser. -->
+                            <h3 class="chart-subtitle gf-subhead">Print Bed</h3>
+                            <label>Show Print Bed
+                                <input name="showBed" type="checkbox" />
+                            </label>
+                            <label data-show="model=baseplate">Split to Fit Bed
+                                <input name="split" type="checkbox" />
+                            </label>
+                            <label>Bed Width
+                                <span class="calc-input"><input name="bedX" type="number" min="50" max="1000" step="1" value="256" /><span class="unit">mm</span></span>
+                            </label>
+                            <label>Bed Depth
+                                <span class="calc-input"><input name="bedY" type="number" min="50" max="1000" step="1" value="256" /><span class="unit">mm</span></span>
+                            </label>
+                            <p class="calc-small" id="gf-bed-fit" aria-live="polite"></p>
                         </form>
                     </div>
 
@@ -283,6 +301,16 @@
                                     it sits: 0% is centered, with even padding on both sides; -100%
                                     puts it against the left or front, and +100% against the right
                                     or back, with all the padding on the other side.
+                                </li>
+                                <li>
+                                    Show Print Bed puts your printer's bed (the gold PEI sheet)
+                                    under the model, so you can see whether it fits. For a
+                                    baseplate too big for the bed, Split to Fit Bed cuts it along
+                                    the grid lines into as few pieces as fit, as evenly sized as it
+                                    can make them. The preview spreads the pieces apart, and
+                                    Download STL saves one file per piece. The pieces butt together
+                                    in the drawer. Leave a few millimetres off the bed size if your
+                                    printer can't print right to its edges.
                                 </li>
                                 <li>
                                     Each compartment (with its fillets and scoop) and each label tab is

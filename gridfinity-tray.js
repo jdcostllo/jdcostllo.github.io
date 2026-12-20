@@ -56,15 +56,21 @@
   // Only the fields that shape this model count; a bin's magnet size doesn't
   // matter when it has no magnet holes, and a baseplate is just its grid, or
   // its drawer and where the grid sits in it
+  // A split baseplate is also the bed it was split for
   function activeValues(design) {
     const v = design.values;
-    if (v.model === "baseplate" && v.fit === "drawer") {
-      const out = { model: v.model, fit: v.fit };
-      ["drawerX", "drawerY", "clearance", "alignX", "alignY"].forEach(function (k) { out[k] = v[k]; });
+    if (v.model === "baseplate") {
+      const out = { model: v.model, fit: v.fit === "drawer" ? "drawer" : "grid" };
+      const keys = out.fit === "drawer" ? ["drawerX", "drawerY", "clearance", "alignX", "alignY"] : ["gridX", "gridY"];
+      keys.forEach(function (k) { out[k] = v[k]; });
+      if (v.split) {
+        out.split = true;
+        out.bedX = v.bedX;
+        out.bedY = v.bedY;
+      }
       return out;
     }
     const out = { model: v.model, gridX: v.gridX, gridY: v.gridY };
-    if (v.model !== "bin") return out;
     ["height", "lip", "style", "magnets"].forEach(function (k) { out[k] = v[k]; });
     if (v.magnets === "holes") {
       ["cornersOnly", "magnetD", "magnetDepth"].forEach(function (k) { out[k] = v[k]; });
@@ -87,9 +93,14 @@
   function loadDesign(design) {
     // Designs pinned before drawer fitting have no fit: they were grid sized
     if (design.values.model === "baseplate" && !design.values.fit) form.elements.fit.value = "grid";
-    Object.keys(design.values).forEach(function (name) {
+    // The bed is the printer's, not the design's: keep the one in the form,
+    // unless this is a plate split to fit its own bed
+    const v = design.values;
+    const keepBed = !(v.model === "baseplate" && v.split);
+    Object.keys(v).forEach(function (name) {
       const el = form.elements[name];
       if (!el) return;
+      if (name === "showBed" || (keepBed && (name === "bedX" || name === "bedY"))) return;
       if (el.type === "checkbox") el.checked = Boolean(design.values[name]);
       else el.value = design.values[name];
     });
@@ -111,27 +122,33 @@
     return o.model === "baseplate" ? Gridfinity.baseplate(o) : Gridfinity.bin(o);
   }
 
-  function downloadSTL(design) {
-    const model = build(design);
-    const blob = new Blob([Gridfinity.toSTL(model.mesh)], { type: "model/stl" });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = model.name + ".stl";
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(function () {
-      URL.revokeObjectURL(link.href);
-    }, 1000);
-  }
-
-  // One file at a time, a moment apart, so the browser doesn't drop any
-  function downloadAll(designs) {
-    designs.forEach(function (design, i) {
+  // One file at a time, a moment apart, so the browser doesn't drop any. A
+  // split baseplate is a file per piece.
+  function downloadFiles(files) {
+    files.forEach(function (file, i) {
       setTimeout(function () {
-        downloadSTL(design);
+        const blob = new Blob([Gridfinity.toSTL(file.mesh)], { type: "model/stl" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = file.name + ".stl";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(function () {
+          URL.revokeObjectURL(link.href);
+        }, 1000);
       }, i * 400);
     });
+  }
+
+  function downloadSTL(design) {
+    downloadFiles(Gridfinity.files(build(design)));
+  }
+
+  function downloadAll(designs) {
+    downloadFiles([].concat.apply([], designs.map(function (design) {
+      return Gridfinity.files(build(design));
+    })));
   }
 
   // ---------- Pins ----------
@@ -225,17 +242,16 @@
   // The few values worth seeing at a glance
   function cardFields(design) {
     const v = design.values;
-    if (v.model === "baseplate" && v.fit === "drawer") {
-      const grid = build(design).grid;
-      return [
+    if (v.model === "baseplate") {
+      const model = build(design);
+      const fields = v.fit === "drawer" ? [
         { label: "Drawer", value: v.drawerX + " \u00d7 " + v.drawerY + " mm" },
-        { label: "Grid", value: grid[0] + " \u00d7 " + grid[1] },
+        { label: "Grid", value: model.grid[0] + " \u00d7 " + model.grid[1] },
         { label: "Left \u2194 Right", value: alignText(v.alignX) },
         { label: "Front \u2194 Back", value: alignText(v.alignY) },
-      ];
-    }
-    if (v.model === "baseplate") {
-      return [{ label: "Baseplate", value: v.gridX + " \u00d7 " + v.gridY }];
+      ] : [{ label: "Baseplate", value: v.gridX + " \u00d7 " + v.gridY }];
+      if (model.pieces) fields.push({ label: "Pieces", value: model.pieces.length + " for " + v.bedX + " \u00d7 " + v.bedY + " mm" });
+      return fields;
     }
     const fields = [
       { label: "Bin", value: v.gridX + " \u00d7 " + v.gridY + " \u00d7 " + v.height + "u" },
