@@ -14,7 +14,7 @@
 // from tray-file.js; this file checks each loaded cut against the forms.
 //
 // Loaded after speeds-feeds.js and tray-file.js, and uses its forms, mode,
-// units, setMode, setUnits and update.
+// units, setMode, setUnits, update, otherName and syncOther.
 
 const PINS_KEY = "speedsFeedsPins";
 const PAGE_URL = "https://jdcostllo.github.io/speeds-feeds.html";
@@ -47,11 +47,14 @@ function captureCut() {
   const inputs = [];
   form.querySelectorAll("label").forEach(function (label) {
     const control = label.querySelector("input, select");
-    if (!control) return;
+    if (!control || label.hidden) return; // the name box when no "Other" is picked
     values[control.name] = control.value;
-    const text = control.tagName === "SELECT"
+    if (control.name === "materialName") return; // shown with the material, below
+    let text = control.tagName === "SELECT"
       ? control.options[control.selectedIndex].text
       : control.value.trim();
+    // "UHMW (Other Plastic)"
+    if (control.name === "material" && otherName(form)) text = otherName(form) + " (" + text + ")";
     if (!text) return; // skip empty optional fields, like Max RPM
     const unit = label.querySelector(".unit");
     inputs.push({
@@ -93,9 +96,11 @@ function sameCut(a, b) {
 function loadCut(cut) {
   setUnits(cut.units); // first, so the values go into fields in the right units
   const form = forms[cut.mode];
+  form.elements.materialName.value = ""; // cuts with a listed material have no name
   Object.keys(cut.values).forEach(function (name) {
     if (form.elements[name]) form.elements[name].value = cut.values[name];
   });
+  syncOther(form);
   setMode(cut.mode); // also recalculates
 
   // Bring the inputs into view if they've been scrolled away
@@ -478,6 +483,8 @@ function cleanCut(raw) {
     if (el.tagName === "SELECT") {
       const ok = Array.from(el.options).some(function (o) { return o.value === v; });
       values[el.name] = ok ? v : el.options[0].value;
+    } else if (el.type === "text") {
+      values[el.name] = TrayFile.text(v, el.maxLength > 0 ? el.maxLength : 60);
     } else {
       const n = typeof v === "string" ? Number(v) : NaN;
       const min = el.min === "" ? -Infinity : parseFloat(el.min);

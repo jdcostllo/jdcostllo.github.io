@@ -50,6 +50,7 @@ const MAX_SCALE = 400;
 
 const view = { scale: 4, x: 0, y: 0 };
 const zoomText = document.getElementById("viz-zoom");
+const realButton = document.getElementById("viz-real");
 
 // How much taller than wide a real square is, in screen pixels
 function aspect() {
@@ -103,10 +104,12 @@ function realScale() {
   zoomAt(ppi.x / 25.4 / view.scale, c.x, c.y);
 }
 
+// Also lights up the Real Scale button while the view shows 100%
 function updateZoomText() {
   const percent = (view.scale / (ppi.x / 25.4)) * 100;
   zoomText.textContent =
     (percent < 10 ? trimmed(percent, 1) : formatted(percent, 0)) + "% of real size";
+  realButton.setAttribute("aria-pressed", String(Math.round(percent) === 100));
 }
 
 // ----- Screen calibration -----
@@ -390,7 +393,7 @@ if (debugMode) {
 // ----- Buttons, dragging, scrolling and pinching -----
 
 document.getElementById("viz-home").addEventListener("click", home);
-document.getElementById("viz-real").addEventListener("click", realScale);
+realButton.addEventListener("click", realScale);
 document.getElementById("viz-zoom-in").addEventListener("click", function () {
   const c = plotCenter();
   zoomAt(1.5, c.x, c.y);
@@ -790,15 +793,27 @@ function moveChips(dt) {
   });
 }
 
+// Mix a "#RRGGBB" color toward white (amount > 0) or black (amount < 0)
+function shade(hex, amount) {
+  const target = amount > 0 ? 255 : 0;
+  const mix = Math.abs(amount);
+  const rgb = [1, 3, 5].map(function (i) {
+    const c = parseInt(hex.slice(i, i + 2), 16);
+    return Math.round(c + (target - c) * mix).toString(16).padStart(2, "0");
+  });
+  return "#" + rgb.join("");
+}
+
+// Each chip is drawn twice: a dark outline, then its color on top, so a chip
+// stands out against stock of its own color as well as the dark background
 function drawChips(color) {
-  ctx.strokeStyle = color;
   ctx.lineCap = "round";
   sim.chips.forEach(function (chip) {
     ctx.save();
     ctx.globalAlpha = Math.min(1, chip.life * 1.5);
     ctx.translate(chip.x, chip.y);
     ctx.rotate(chip.turn);
-    ctx.lineWidth = Math.max(px(1.5), chip.size / 4);
+    const width = Math.max(px(1.5), chip.size / 4);
     // A short spiral, like a curled chip
     ctx.beginPath();
     for (let t = 0; t <= 1; t += 0.08) {
@@ -807,6 +822,11 @@ function drawChips(color) {
       if (t === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
       else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
     }
+    ctx.strokeStyle = "rgba(25, 29, 36, 0.75)";
+    ctx.lineWidth = width + px(2);
+    ctx.stroke();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
     ctx.stroke();
     ctx.restore();
   });
@@ -901,9 +921,9 @@ const mill = {
     const x = this.toolX(s);
 
     // The block, then the strip already cut behind the cutter
-    ctx.fillStyle = "#A7AFB9";
+    ctx.fillStyle = latest.stock;
     ctx.fillRect(0, s.top, s.L, s.bottom - s.top);
-    ctx.fillStyle = "#7D858F";
+    ctx.fillStyle = shade(latest.stock, -0.25);
     ctx.fillRect(0, 0, clamp(x, 0, s.L), s.ae);
     ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
     ctx.fillRect(0, s.top, s.L, px(2));
@@ -1049,8 +1069,8 @@ const lathe = {
     ctx.globalAlpha = 1;
 
     // The part: uncut stock up to the tool, the turned section after it
-    drawCylinder(0, x, s.r, "#B9C0C9");
-    drawCylinder(x, s.stickOut, s.cutR, "#DCE1E7");
+    drawCylinder(0, x, s.r, latest.stock);
+    drawCylinder(x, s.stickOut, s.cutR, shade(latest.stock, 0.2)); // fresh cut, brighter
     // Lines along the part that sweep past as it spins
     ctx.strokeStyle = "#4C566A";
     ctx.lineWidth = px(1.5);
@@ -1092,13 +1112,14 @@ const lathe = {
 // A shaded bar from x1 to x2, centered on the spindle axis
 function drawCylinder(x1, x2, r, color) {
   if (x2 <= x1) return;
-  const shade = ctx.createLinearGradient(0, -r, 0, r);
-  shade.addColorStop(0, "#5B636E");
-  shade.addColorStop(0.35, color);
-  shade.addColorStop(0.5, "#FFFFFF");
-  shade.addColorStop(0.65, color);
-  shade.addColorStop(1, "#4B525C");
-  ctx.fillStyle = shade;
+
+  const light = ctx.createLinearGradient(0, -r, 0, r);
+  light.addColorStop(0, shade(color, -0.45));
+  light.addColorStop(0.35, color);
+  light.addColorStop(0.5, shade(color, 0.6));
+  light.addColorStop(0.65, color);
+  light.addColorStop(1, shade(color, -0.5));
+  ctx.fillStyle = light;
   ctx.fillRect(x1, -r, x2 - x1, 2 * r);
 }
 
@@ -1184,7 +1205,7 @@ const drill = {
     const b = blur((2 * Math.PI) / flutes);
 
     // The block, with the hole drilled so far
-    ctx.fillStyle = "#A7AFB9";
+    ctx.fillStyle = latest.stock;
     ctx.fillRect(-s.width / 2, 0, s.width, s.bottom);
     ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
     ctx.fillRect(-s.width / 2, 0, s.width, px(2));
