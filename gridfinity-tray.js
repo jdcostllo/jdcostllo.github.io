@@ -54,10 +54,15 @@
   }
 
   // Only the fields that shape this model count; a bin's magnet size doesn't
-  // matter when it has no magnet holes, and nothing but the grid matters for
-  // a baseplate
+  // matter when it has no magnet holes, and a baseplate is just its grid, or
+  // its drawer and where the grid sits in it
   function activeValues(design) {
     const v = design.values;
+    if (v.model === "baseplate" && v.fit === "drawer") {
+      const out = { model: v.model, fit: v.fit };
+      ["drawerX", "drawerY", "clearance", "alignX", "alignY"].forEach(function (k) { out[k] = v[k]; });
+      return out;
+    }
     const out = { model: v.model, gridX: v.gridX, gridY: v.gridY };
     if (v.model !== "bin") return out;
     ["height", "lip", "style", "magnets"].forEach(function (k) { out[k] = v[k]; });
@@ -80,6 +85,8 @@
 
   // Put a pinned design back into the generator
   function loadDesign(design) {
+    // Designs pinned before drawer fitting have no fit: they were grid sized
+    if (design.values.model === "baseplate" && !design.values.fit) form.elements.fit.value = "grid";
     Object.keys(design.values).forEach(function (name) {
       const el = form.elements[name];
       if (!el) return;
@@ -198,17 +205,32 @@
   const STYLE_NAMES = { standard: "Hollow", solid: "Solid" };
   const TAB_NAMES = { none: "None", full: "Full", left: "Left", center: "Center", right: "Right" };
 
-  // "Bin 2 × 1 × 6"
+  // "Bin 2 × 1 × 6", "Baseplate 3 × 3", "Baseplate 175 × 150 mm"
   function designTitle(design) {
     const v = design.values;
+    if (v.model === "baseplate" && v.fit === "drawer") {
+      return "Baseplate " + v.drawerX + " \u00d7 " + v.drawerY + " mm";
+    }
     return v.model === "baseplate"
       ? "Baseplate " + v.gridX + " \u00d7 " + v.gridY
       : "Bin " + v.gridX + " \u00d7 " + v.gridY + " \u00d7 " + v.height;
   }
 
+  const ALIGN_NAMES = { left: "Left", right: "Right", front: "Front", back: "Back", center: "Center" };
+
   // The few values worth seeing at a glance
   function cardFields(design) {
     const v = design.values;
+    if (v.model === "baseplate" && v.fit === "drawer") {
+      const grid = build(design).grid;
+      const at = v.alignX === "center" && v.alignY === "center" ? "Center"
+        : ALIGN_NAMES[v.alignY] + " " + ALIGN_NAMES[v.alignX].toLowerCase();
+      return [
+        { label: "Drawer", value: v.drawerX + " \u00d7 " + v.drawerY + " mm" },
+        { label: "Grid", value: grid[0] + " \u00d7 " + grid[1] },
+        { label: "Grid at", value: at },
+      ];
+    }
     if (v.model === "baseplate") {
       return [{ label: "Baseplate", value: v.gridX + " \u00d7 " + v.gridY }];
     }
