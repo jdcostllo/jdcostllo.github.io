@@ -610,8 +610,10 @@
   // The "Add to Catch Tray" button on gridfinity.html and speeds-feeds.html
   // shows whether the design or cut on screen is in the tray yet: "new" pulses
   // gently to invite a pin, "in" reads "Already in Tray" with a check, and
-  // "off" (the inputs aren't valid yet) is the plain button.
-  function pinState(button, state) {
+  // "off" (the inputs aren't valid yet) is the plain button. The page's
+  // Remove from Tray button shows only while it's "in".
+  function pinState(button, state, removeButton) {
+    if (removeButton) removeButton.hidden = state !== "in";
     button.classList.toggle("pin-new", state === "new");
     button.classList.toggle("pin-in", state === "in");
     const label = button.lastChild;

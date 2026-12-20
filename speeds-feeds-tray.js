@@ -30,6 +30,7 @@ const trayDownload = document.getElementById("catch-tray-download");
 const trayUp = document.getElementById("catch-tray-up");
 const trayDown = document.getElementById("catch-tray-down");
 const pinButton = document.getElementById("calc-pin");
+const unpinButton = document.getElementById("calc-unpin");
 const downloadButton = document.getElementById("calc-download");
 const pinStatus = document.getElementById("calc-pin-status");
 const traySave = document.getElementById("catch-tray-save");
@@ -234,12 +235,12 @@ function showStatus(text) {
 // Pulse the pin button while the cut on screen isn't in the tray yet
 function updatePinButton() {
   if (!latest) {
-    TrayFile.pinState(pinButton, "off");
+    TrayFile.pinState(pinButton, "off", unpinButton);
     return;
   }
   const cut = captureCut();
   const inTray = pins.some(function (pin) { return sameCut(pin, cut); });
-  TrayFile.pinState(pinButton, inTray ? "in" : "new");
+  TrayFile.pinState(pinButton, inTray ? "in" : "new", unpinButton);
 }
 document.addEventListener("calc:update", updatePinButton);
 
@@ -251,6 +252,18 @@ function flashCard(index) {
   void card.offsetWidth; // restart the animation
   card.classList.add("flash");
 }
+
+// Remove from Tray: the same as the x on this cut's card
+unpinButton.addEventListener("click", function () {
+  const cut = captureCut();
+  const index = pins.findIndex(function (pin) { return sameCut(pin, cut); });
+  if (index < 0) return;
+  pins.splice(index, 1);
+  savePins();
+  render();
+  showStatus("Removed.");
+  pinButton.focus(); // this button hides itself
+});
 
 pinButton.addEventListener("click", function () {
   if (!latest) {
