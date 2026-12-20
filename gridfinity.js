@@ -172,7 +172,7 @@
 
             gl.useProgram(solid);
             gl.uniformMatrix4fv(gl.getUniformLocation(solid, "mvp"), false, mvp);
-            gl.uniform3f(gl.getUniformLocation(solid, "col"), 0.86, 0.13, 0.22);
+            gl.uniform3f(gl.getUniformLocation(solid, "col"), 0.8, 0.33, 0.3);
             attrib(solid, "p", posBuf);
             attrib(solid, "n", nrmBuf);
             gl.drawArrays(gl.TRIANGLES, 0, count);
