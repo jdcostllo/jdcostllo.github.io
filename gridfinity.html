@@ -215,8 +215,8 @@
 
                         <!-- Keep this design: pin it to the catch tray (see gridfinity-tray.js) -->
                         <div class="calc-actions gf-actions">
-                            <button type="button" class="calc-button" id="gf-pin"><span class="pin-icon" aria-hidden="true"></span>Add to Catch Tray</button>
-                            <button type="button" class="calc-tool" id="gf-tray-load" title="Load a tray file saved with Save Tray (or drop it on the page)">Load Tray File</button>
+                            <button type="button" class="calc-button tray-action" id="gf-pin"><span class="pin-icon" aria-hidden="true"></span>Add to Catch Tray</button>
+                            <button type="button" class="calc-tool tray-action" id="gf-tray-load" title="Load a tray file saved with Save Tray (or drop it on the page)"><svg class="tray-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M8 14.5v-10M4 8.5l4-4 4 4M2.5 1.5h11"/></svg>Load Tray File</button>
                             <span class="calc-small" id="gf-pin-status" aria-live="polite"></span>
                         </div>
                         <p class="calc-small">Drag to turn the model, right-drag or shift-drag (two fingers on a phone) to pan, and scroll or pinch to zoom. The home button puts the view back. Grid lines are 42 mm apart.</p>
@@ -265,8 +265,8 @@
         <div class="catch-tray" id="catch-tray" hidden>
             <div class="catch-tray-header">
                 <span class="catch-tray-title"><span class="catch-tray-word">Catch </span>Tray (<span id="catch-tray-count">0</span>)</span>
-                <button type="button" id="catch-tray-download" title="Download an STL for every pinned design">Download STL(s)</button>
-                <button type="button" id="catch-tray-save" title="Save the whole tray as a .tray file you can load again later">Save Tray</button>
+                <button type="button" id="catch-tray-download" title="Download an STL for every pinned design"><svg class="tray-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M8 1.5v10M4 7.5l4 4 4-4M2.5 14.5h11"/></svg>Download STL(s)</button>
+                <button type="button" id="catch-tray-save" title="Save the whole tray as a .tray file you can load again later"><svg class="tray-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M2 1h10l3 3v10a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1zm2 1.5v3.5h7V2.5zm4.5.6h1.6v2.3H8.5zM3.5 9v4.5h9V9z"/></svg>Save Tray</button>
                 <button type="button" id="catch-tray-toggle" aria-expanded="true">Hide</button>
                 <button type="button" id="catch-tray-clear">Clear</button>
             </div>

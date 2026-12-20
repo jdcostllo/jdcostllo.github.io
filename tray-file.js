@@ -182,6 +182,10 @@
   //   describe(item) one line about the item for the file's # notes
   //   status(text) show a short message on the page
   //   saveButton, loadButton  the Save Tray and Load Tray File buttons
+  //   namesDownload  true if the tray's Download button also uses the tray name
+  //
+  // Returns { fileName(ext, fallback) }: the tray's name made file-safe, plus
+  // ext, for the page's own Download button; fallback when the tray has no name.
 
   function setup(options) {
     const page = PAGES[options.format];
@@ -239,7 +243,10 @@
       buttons.push({ label: "Save Name", value: "save", primary: true });
 
       ask("Name this tray", [
-        "Save Tray uses this name for the file it saves. Leave it blank for the default name.",
+        (options.namesDownload
+          ? "Save Tray and Download use this name for the files they save."
+          : "Save Tray uses this name for the file it saves.") +
+          " Leave it blank for the default name.",
       ], buttons, field).then(function (answer) {
         if (answer === "default") setName("");
         else if (answer === "save") setName(field.value);
@@ -438,7 +445,9 @@
       pencil.className = "tray-rename";
       pencil.dataset.menuLabel = "Rename Tray";
       pencil.setAttribute("aria-label", "Rename tray");
-      pencil.title = "Name this tray (used as the Save Tray file name)";
+      pencil.title = options.namesDownload
+        ? "Name this tray (used as the Save Tray and Download file names)"
+        : "Name this tray (used as the Save Tray file name)";
       pencil.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">' +
         '<path fill="currentColor" d="M11.7 1.3a1 1 0 0 1 1.4 0l1.6 1.6a1 1 0 0 1 0 1.4L5.5 13.5 ' +
         '1.7 14.3l.8-3.8zM3.4 11.2l-.4 1.8 1.8-.4L12.2 5.2l-1.4-1.4z"/></svg>';
@@ -509,6 +518,13 @@
 
     phoneMenu();
     takeHandoff();
+
+    return {
+      fileName: function (ext, fallback) {
+        const stem = fileSafe(trayName);
+        return stem ? stem + ext : fallback;
+      },
+    };
   }
 
   // ---------- Phone menu ----------
@@ -547,7 +563,14 @@
     actions.forEach(function (action) {
       const item = document.createElement("button");
       item.type = "button";
-      item.textContent = action.dataset.menuLabel || action.textContent;
+      // Copy the button's icon along with its words, unless it names its own menu label
+      if (action.dataset.menuLabel) {
+        item.textContent = action.dataset.menuLabel;
+      } else {
+        action.childNodes.forEach(function (node) {
+          item.appendChild(node.cloneNode(true));
+        });
+      }
       item.addEventListener("click", function () {
         close();
         action.click();

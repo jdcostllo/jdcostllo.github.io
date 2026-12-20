@@ -272,7 +272,7 @@
     save.className = "tray-save";
     save.setAttribute("aria-label", "Download " + designTitle(design) + " as an STL");
     save.title = "Download STL";
-    save.textContent = "\u21e9";
+    save.innerHTML = '<svg class="tray-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M8 1.5v10M4 7.5l4 4 4-4M2.5 14.5h11"/></svg>';
     save.addEventListener("click", function () {
       downloadSTL(design);
     });
