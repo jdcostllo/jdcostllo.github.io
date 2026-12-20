@@ -277,7 +277,8 @@
 }
 
 .calc-tool:hover,
-.calc-tool[aria-expanded="true"] {
+.calc-tool[aria-expanded="true"],
+.calc-tool[aria-pressed="true"] {
   background-color: #C8102E;
   color: #FFFFFF;
 }

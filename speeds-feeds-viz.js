@@ -50,6 +50,7 @@ const MAX_SCALE = 400;
 
 const view = { scale: 4, x: 0, y: 0 };
 const zoomText = document.getElementById("viz-zoom");
+const realButton = document.getElementById("viz-real");
 
 // How much taller than wide a real square is, in screen pixels
 function aspect() {
@@ -103,10 +104,12 @@ function realScale() {
   zoomAt(ppi.x / 25.4 / view.scale, c.x, c.y);
 }
 
+// Also lights up the Real Scale button while the view shows 100%
 function updateZoomText() {
   const percent = (view.scale / (ppi.x / 25.4)) * 100;
   zoomText.textContent =
     (percent < 10 ? trimmed(percent, 1) : formatted(percent, 0)) + "% of real size";
+  realButton.setAttribute("aria-pressed", String(Math.round(percent) === 100));
 }
 
 // ----- Screen calibration -----
@@ -390,7 +393,7 @@ if (debugMode) {
 // ----- Buttons, dragging, scrolling and pinching -----
 
 document.getElementById("viz-home").addEventListener("click", home);
-document.getElementById("viz-real").addEventListener("click", realScale);
+realButton.addEventListener("click", realScale);
 document.getElementById("viz-zoom-in").addEventListener("click", function () {
   const c = plotCenter();
   zoomAt(1.5, c.x, c.y);
