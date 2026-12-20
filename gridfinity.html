@@ -113,7 +113,8 @@
 
                 <div class="row g-3 chart-body">
                     <!-- Inputs. Fields are read by name in gridfinity.js; data-show hides
-                         a field unless every name=value rule in it matches the form. -->
+                         a field unless every name=value rule in it matches the form, and
+                         data-hide hides it when every rule matches. -->
                     <div class="col-lg-5">
                         <h3 class="chart-subtitle">Model</h3>
                         <form class="calc-panel calc-form" id="gf-form" autocomplete="off">
@@ -123,12 +124,51 @@
                                     <option value="baseplate">Baseplate</option>
                                 </select>
                             </label>
-                            <label>Grid Width
+                            <label data-show="model=baseplate">Size By
+                                <select name="fit">
+                                    <option value="grid">Grid units</option>
+                                    <option value="drawer">Drawer size</option>
+                                </select>
+                            </label>
+                            <label data-hide="model=baseplate fit=drawer">Grid Width
                                 <span class="calc-input"><input name="gridX" type="number" min="1" max="10" step="1" value="2" /><span class="unit">units</span></span>
                             </label>
-                            <label>Grid Depth
+                            <label data-hide="model=baseplate fit=drawer">Grid Depth
                                 <span class="calc-input"><input name="gridY" type="number" min="1" max="10" step="1" value="1" /><span class="unit">units</span></span>
                             </label>
+
+                            <!-- Fill a drawer: as many whole grid units as fit, padding for the rest -->
+                            <div data-show="model=baseplate fit=drawer">
+                                <label>Drawer Width
+                                    <span class="calc-input"><input name="drawerX" type="number" min="42" max="1260" step="0.5" value="175" /><span class="unit">mm</span></span>
+                                </label>
+                                <label>Drawer Depth
+                                    <span class="calc-input"><input name="drawerY" type="number" min="42" max="1260" step="0.5" value="150" /><span class="unit">mm</span></span>
+                                </label>
+                                <label>Clearance
+                                    <span class="calc-input"><input name="clearance" type="number" min="0" max="5" step="0.1" value="0.5" /><span class="unit">mm / side</span></span>
+                                </label>
+                                <!-- Where the grid sits: -100% against the left or front, 0 centered,
+                                     +100% against the right or back. Each slider (no name, so it isn't
+                                     saved) moves the number box named in its data-for, and follows it -->
+                                <label>Grid Left to Right
+                                    <span class="calc-input"><input name="alignX" type="number" min="-100" max="100" step="1" value="0" /><span class="unit">%</span></span>
+                                </label>
+                                <div class="gf-slider">
+                                    <span>Left</span>
+                                    <input type="range" min="-100" max="100" step="1" value="0" data-for="alignX" aria-label="Grid Left to Right, percent" />
+                                    <span>Right</span>
+                                </div>
+                                <label>Grid Front to Back
+                                    <span class="calc-input"><input name="alignY" type="number" min="-100" max="100" step="1" value="0" /><span class="unit">%</span></span>
+                                </label>
+                                <div class="gf-slider">
+                                    <span>Front</span>
+                                    <input type="range" min="-100" max="100" step="1" value="0" data-for="alignY" aria-label="Grid Front to Back, percent" />
+                                    <span>Back</span>
+                                </div>
+                                <p class="calc-small" id="gf-fit" aria-live="polite"></p>
+                            </div>
 
                             <div data-show="model=bin">
                                 <label>Height
@@ -234,6 +274,15 @@
                                     The standard magnets are 6 &times; 2 mm discs, in 6.5 mm holes
                                     2.4 mm deep, set 8 mm in from each corner. Your printer may need a
                                     tenth or two more for a press fit.
+                                </li>
+                                <li>
+                                    To fill a drawer, set the baseplate's Size By to Drawer size.
+                                    It fits as many whole grid units as it can inside the drawer,
+                                    less the clearance on each side, and pads out the rest with
+                                    solid plate. Slide the grid, or type a percent, to choose where
+                                    it sits: 0% is centered, with even padding on both sides; -100%
+                                    puts it against the left or front, and +100% against the right
+                                    or back, with all the padding on the other side.
                                 </li>
                                 <li>
                                     Each compartment (with its fillets and scoop) and each label tab is

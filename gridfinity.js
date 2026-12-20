@@ -8,6 +8,7 @@
     const canvas = document.getElementById("gf-canvas");
     const sizeOut = document.getElementById("gf-size");
     const download = document.getElementById("gf-download");
+    const fitOut = document.getElementById("gf-fit");
 
     // ---------- Reading the form ----------
 
@@ -24,29 +25,50 @@
 
     // Show only the fields that apply to the chosen model and options
     function updateVisibility(o) {
-        form.querySelectorAll("[data-show]").forEach(function (el) {
-            const ok = el.dataset.show.split(" ").every(function (rule) {
-                const m = rule.split("=");
-                return String(o[m[0]]) === m[1];
-            });
-            el.hidden = !ok;
+        const matches = (rules) => rules.split(" ").every(function (rule) {
+            const m = rule.split("=");
+            return String(o[m[0]]) === m[1];
         });
+        form.querySelectorAll("[data-show]").forEach(function (el) { el.hidden = !matches(el.dataset.show); });
+        form.querySelectorAll("[data-hide]").forEach(function (el) { el.hidden = matches(el.dataset.hide); });
+    }
+
+    // What the drawer fit came to: the grid, where it sits, and the padding
+    // on each side
+    function describeFit(m, o) {
+        const p = m.pad, f = (v) => v.toFixed(1);
+        const pct = (v) => { v = Math.round(v) || 0; return (v > 0 ? "+" : "") + v + "%"; };
+        return m.grid[0] + " \u00d7 " + m.grid[1] + " grid at " + pct(o.alignX) + " left to right, " +
+            pct(o.alignY) + " front to back. Padding: left " + f(p.left) + ", right " + f(p.right) +
+            ", front " + f(p.front) + ", back " + f(p.back) + " mm.";
     }
 
     let current = null;
 
+    // Sliders follow the number boxes they belong to
+    function syncSliders() {
+        form.querySelectorAll("input[type=range][data-for]").forEach(function (r) {
+            const v = parseFloat(form.elements[r.dataset.for].value);
+            r.value = isFinite(v) ? v : 0;
+        });
+    }
+
     function rebuild() {
+        syncSliders();
         const o = readForm();
         updateVisibility(o);
         o.magnetR = o.magnetD / 2; // the form asks for the diameter
         current = o.model === "baseplate" ? Gridfinity.baseplate(o) : Gridfinity.bin(o);
         const s = current.size;
         sizeOut.textContent = s.map((v) => v.toFixed(1)).join(" \u00d7 ") + " mm";
-        viewer.setMesh(current.mesh, s);
+        if (current.pad) fitOut.textContent = describeFit(current, o);
+        viewer.setMesh(current.mesh, s, current.gridOrigin);
     }
 
     let pending = 0;
-    form.addEventListener("input", function () {
+    form.addEventListener("input", function (e) {
+        // A slider moves its number box (which is what gets read and saved)
+        if (e.target.type === "range" && e.target.dataset.for) form.elements[e.target.dataset.for].value = e.target.value;
         cancelAnimationFrame(pending);
         pending = requestAnimationFrame(rebuild);
     });
@@ -116,7 +138,9 @@
         const cam = Object.assign({ pan: [0, 0, 0] }, HOME);
         const FOV = 0.6;
 
-        function setMesh(mesh, size) {
+        // gridAt: a point where grid lines cross (a baseplate's grid corner);
+        // without one, the model is taken to be centered on the grid
+        function setMesh(mesh, size, gridAt) {
             const t = mesh.tris;
             const nrm = new Float32Array(t.length);
             for (let i = 0; i < t.length; i += 9) {
@@ -137,7 +161,9 @@
             // 42 mm grid, a little past the model
             const lines = [];
             const nx = Math.ceil(size[0] / 42 / 2) + 1, ny = Math.ceil(size[1] / 42 / 2) + 1;
-            const ox = Math.round(size[0] / 42) % 2 ? 21 : 0, oy = Math.round(size[1] / 42) % 2 ? 21 : 0;
+            const wrap = (v) => v - Math.round(v / 42) * 42;
+            const ox = gridAt ? wrap(gridAt[0]) : Math.round(size[0] / 42) % 2 ? 21 : 0;
+            const oy = gridAt ? wrap(gridAt[1]) : Math.round(size[1] / 42) % 2 ? 21 : 0;
             for (let i = -nx; i <= nx; i++) lines.push(i * 42 + ox, -ny * 42 + oy, -0.05, i * 42 + ox, ny * 42 + oy, -0.05);
             for (let j = -ny; j <= ny; j++) lines.push(-nx * 42 + ox, j * 42 + oy, -0.05, nx * 42 + ox, j * 42 + oy, -0.05);
             gl.bindBuffer(gl.ARRAY_BUFFER, gridBuf);

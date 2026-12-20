@@ -773,21 +773,50 @@
 
     // ---------- Baseplate ----------
 
+    // A baseplate is either a set number of grid units, or (fit: "drawer") as
+    // many whole units as fit a drawer, with padding filling the rest. alignX
+    // and alignY say where the grid sits in the drawer, as a percent from -100
+    // (against the left / front) through 0 (centered) to 100 (against the
+    // right / back). Clearance comes off every side of the drawer.
+    const MAX_PLATE = 30;
+
     function baseplate(opts) {
-        const o = Object.assign({ gridX: 3, gridY: 3 }, opts);
-        const gx = Math.round(clamp(o.gridX, 1, 20));
-        const gy = Math.round(clamp(o.gridY, 1, 20));
+        const o = Object.assign({ gridX: 3, gridY: 3, fit: "grid", drawerX: 175, drawerY: 150, clearance: 0.5, alignX: 0, alignY: 0 }, opts);
+        let gx, gy;
+        const pad = { left: 0, right: 0, front: 0, back: 0 };
+        if (o.fit === "drawer") {
+            const c = clamp(o.clearance, 0, 10);
+            const w = clamp(o.drawerX, 1, 2000) - 2 * c, d = clamp(o.drawerY, 1, 2000) - 2 * c;
+            gx = clamp(Math.floor(w / PITCH + 1e-9), 1, MAX_PLATE);
+            gy = clamp(Math.floor(d / PITCH + 1e-9), 1, MAX_PLATE);
+            [pad.left, pad.right] = splitPad(w - gx * PITCH, o.alignX);
+            [pad.front, pad.back] = splitPad(d - gy * PITCH, o.alignY);
+        } else {
+            gx = Math.round(clamp(o.gridX, 1, MAX_PLATE));
+            gy = Math.round(clamp(o.gridY, 1, MAX_PLATE));
+        }
+        const padded = pad.left || pad.right || pad.front || pad.back;
+
+        // The whole plate is centered on the origin; the grid sits inside it.
+        // Pads are rounded to 1/1024 mm so every coordinate below is exact and
+        // cells and padding meet at identical points.
+        const W = gx * PITCH + pad.left + pad.right, D = gy * PITCH + pad.front + pad.back;
+        const L = -W / 2 + pad.left, F = -D / 2 + pad.front;
+        const cellX = (i) => L + PITCH / 2 + i * PITCH;
+        const cellY = (j) => F + PITCH / 2 + j * PITCH;
+
         const mesh = new Mesh();
         mesh.solid(); // the whole plate is one solid
         const h = PITCH / 2, top = PLATE_HEIGHT;
 
         for (let i = 0; i < gx; i++) {
             for (let j = 0; j < gy; j++) {
-                const cx = (i - (gx - 1) / 2) * PITCH;
-                const cy = (j - (gy - 1) / 2) * PITCH;
-                // Which of this cell's corners (in roundedRect order) are the plate's
-                // own outside corners, which get rounded
-                const right = i === gx - 1, left = i === 0, back = j === gy - 1, front = j === 0;
+                const cx = cellX(i), cy = cellY(j);
+                // Which sides of this cell are the plate's outside edges (no
+                // padding there), and which corners (in roundedRect order) are the
+                // plate's own outside corners, which get rounded
+                const right = i === gx - 1 && !pad.right, left = i === 0 && !pad.left;
+                const back = j === gy - 1 && !pad.back, front = j === 0 && !pad.front;
                 const round = [right && back, left && back, left && front, right && front];
                 // The opening: walking down its wall keeps the plate on the left
                 const rings = sweep(mesh, cx, cy, h, h, PLATE_R, PLATE_PROFILE);
@@ -828,7 +857,120 @@
                 });
             }
         }
-        return { mesh: mesh, size: [gx * PITCH, gy * PITCH, top], name: "gridfinity-baseplate-" + gx + "x" + gy };
+        if (padded) paddingRing(mesh, gx, gy, cellX, cellY, pad, top);
+
+        const name = "gridfinity-baseplate-" + gx + "x" + gy + (padded ? "-" + mm(W) + "x" + mm(D) + "mm" : "");
+        return {
+            mesh: mesh,
+            size: [W, D, top],
+            name: name,
+            grid: [gx, gy],
+            gridOrigin: [L, F], // a corner of the grid, for the preview's grid lines
+            pad: pad,
+        };
+    }
+
+    function mm(v) {
+        return String(Math.round(v * 10) / 10);
+    }
+
+    // Share out the space left over beside the grid, as [low side, high side]
+    // (left and right, or front and back). align is a percent: -100 puts the
+    // grid against the low side, so all the padding goes on the high side.
+    const ALIGN_WORDS = { left: -100, front: -100, center: 0, right: 100, back: 100 }; // older designs
+
+    function splitPad(extra, align) {
+        if (typeof align === "string" && align in ALIGN_WORDS) align = ALIGN_WORDS[align];
+        const t = (clamp(align, -100, 100) + 100) / 200; // share on the low side
+        const q = (v) => Math.round(v * 1024) / 1024;
+        const total = q(Math.max(0, extra));
+        let lo = q(total * t), hi = total - lo;
+        // Leave no slivers of padding a hundredth of a millimetre thick
+        if (lo < 0.01) lo = 0;
+        if (hi < 0.01) hi = 0;
+        return [lo, hi];
+    }
+
+    /* The padding: a flat ring between the grid's edge and the plate's outside
+     * edge, as thick as the plate. It is a list of [inner, outer] point pairs
+     * walked counter-clockwise around the grid. Inner points are on the grid's
+     * edge, at every point where a cell's top face meets that edge, so the ring
+     * and the cells share edges exactly. Each outer point is its inner point
+     * pushed straight out to the plate's edge; at each grid corner one inner
+     * point fans out to the plate's rounded corner. Where a side has no
+     * padding the pairs collapse to single points, make no faces, and the
+     * cells' own walls are the outside wall there. */
+    function paddingRing(mesh, gx, gy, cellX, cellY, pad, top) {
+        const h = PITCH / 2, s = h - PLATE_R;
+        const L = cellX(0) - h, R = cellX(gx - 1) + h, F = cellY(0) - h, B = cellY(gy - 1) + h;
+        const OL = L - pad.left, OR = R + pad.right, OF = F - pad.front, OB = B + pad.back;
+        const mid = [(OL + OR) / 2, (OF + OB) / 2];
+
+        // Points along the grid's edge between its corners, as the cells make them
+        function along(cell, n) {
+            const pts = [];
+            for (let i = 0; i < n; i++) {
+                const c = cell(i);
+                if (i) pts.push(c - h);
+                pts.push(c - s, c + s);
+            }
+            return pts;
+        }
+        const xs = along(cellX, gx), ys = along(cellY, gy);
+
+        const pairs = [];
+        // A grid corner (cx, cy), with the plate's outside to the (sx, sy) side
+        // and pads px across x and py across y. xFirst: the walk reaches it
+        // along the side that faces x (the left or right side).
+        function corner(cx, cy, sx, sy, px, py, xFirst) {
+            const C = [cx, cy];
+            const r = Math.min(PLATE_R, Math.max(px, py));
+            if (r === 0) { pairs.push([C, C]); return; }
+            const ox = cx + sx * px, oy = cy + sy * py; // the square corner
+            const ac = [ox - sx * r, oy - sy * r]; // center of the rounded corner
+            const pts = [];
+            if (r <= px) pts.push([cx, oy]); // on the y-facing side, level with the grid's corner
+            for (let j = 0; j <= ARC_SEG; j++) {
+                // From the y-facing side round to the x-facing side
+                const t = (j / ARC_SEG) * (Math.PI / 2);
+                const sn = j === ARC_SEG ? 1 : Math.sin(t), cs = j === ARC_SEG ? 0 : Math.cos(t);
+                pts.push([ac[0] + sx * r * sn, ac[1] + sy * r * cs]);
+            }
+            if (r <= py) pts.push([ox, cy]); // on the x-facing side, level with the grid's corner
+            if (xFirst) pts.reverse();
+            pts.forEach((p) => pairs.push([C, p]));
+        }
+
+        corner(L, F, -1, -1, pad.left, pad.front, true);
+        xs.forEach((x) => pairs.push([[x, F], [x, OF]]));
+        corner(R, F, 1, -1, pad.right, pad.front, false);
+        ys.forEach((y) => pairs.push([[R, y], [OR, y]]));
+        corner(R, B, 1, 1, pad.right, pad.back, true);
+        xs.slice().reverse().forEach((x) => pairs.push([[x, B], [x, OB]]));
+        corner(L, B, -1, 1, pad.left, pad.back, false);
+        ys.slice().reverse().forEach((y) => pairs.push([[L, y], [OL, y]]));
+
+        const flat = (p) => p[0][0] === p[1][0] && p[0][1] === p[1][1];
+        const at = (p, z) => [p[0], p[1], z];
+        for (let k = 0; k < pairs.length; k++) {
+            const a = pairs[k], b = pairs[(k + 1) % pairs.length];
+            // Top and bottom faces
+            [[top, [0, 0, 1]], [0, [0, 0, -1]]].forEach(function (f) {
+                const z = f[0];
+                mesh.triFacing(at(a[0], z), at(b[0], z), at(b[1], z), f[1]);
+                mesh.triFacing(at(a[0], z), at(b[1], z), at(a[1], z), f[1]);
+            });
+            // Outside wall, unless a cell's wall is already there
+            if (flat(a) && flat(b)) continue;
+            const p = a[1], q = b[1];
+            const out = [q[1] - p[1], p[0] - q[0], 0];
+            if (out[0] * ((p[0] + q[0]) / 2 - mid[0]) + out[1] * ((p[1] + q[1]) / 2 - mid[1]) < 0) {
+                out[0] = -out[0];
+                out[1] = -out[1];
+            }
+            mesh.triFacing(at(p, 0), at(q, 0), at(q, top), out);
+            mesh.triFacing(at(p, 0), at(q, top), at(p, top), out);
+        }
     }
 
     // The flat face between a square cell outline and a rounded-rectangle ring
