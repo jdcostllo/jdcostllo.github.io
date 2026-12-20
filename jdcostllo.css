@@ -463,6 +463,13 @@ details[open] .ai-more {
 
 /* ---------- Catch tray: rows pinned from the tap drill chart ---------- */
 
+/* The catch tray and everything that feeds it (pins, Load Tray File, Add to
+   Catch Tray) use a muted teal, so they stand apart from the site's red */
+:root {
+  --tray: #3D7470;
+  --tray-dark: #2C5653;
+}
+
 /* Chart rows can be clicked to pin them */
 .tap-chart tbody tr {
   cursor: pointer;
@@ -491,7 +498,7 @@ details[open] .ai-more {
   left: 2px;
   width: 12px;
   height: 12px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 9.5V15.5' stroke='%234C566A' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M4.5 0.8H11.5V3.2H10.5L11 7.6H5L5.5 3.2H4.5Z' fill='%23C8102E'/%3E%3Crect x='2.8' y='7.6' width='10.4' height='2' rx='0.6' fill='%23C8102E'/%3E%3C/svg%3E") no-repeat center / contain;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 9.5V15.5' stroke='%234C566A' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M4.5 0.8H11.5V3.2H10.5L11 7.6H5L5.5 3.2H4.5Z' fill='%233D7470'/%3E%3Crect x='2.8' y='7.6' width='10.4' height='2' rx='0.6' fill='%233D7470'/%3E%3C/svg%3E") no-repeat center / contain;
   opacity: 0;
   transform: rotate(45deg);
   transition: opacity 0.15s, transform 0.15s;
@@ -522,10 +529,10 @@ details[open] .ai-more {
 /* Load Tray File, at the end of the hint */
 .chart-hint-button {
   margin-left: 6px;
-  border: 1px solid #C8102E;
+  border: 1px solid var(--tray);
   border-radius: 4px;
   background-color: #FFFFFF;
-  color: #C8102E;
+  color: var(--tray);
   font-size: 0.8rem;
   font-style: normal;
   font-weight: 700;
@@ -536,11 +543,11 @@ details[open] .ai-more {
   margin-left: 6px;
   font-style: normal;
   font-weight: 700;
-  color: #C8102E;
+  color: var(--tray);
 }
 
 .chart-hint-button:hover {
-  background-color: #C8102E;
+  background-color: var(--tray);
   color: #FFFFFF;
 }
 
@@ -552,7 +559,7 @@ details[open] .ai-more {
   bottom: 0;
   z-index: 1000;
   background-color: #EEEFF0;
-  border-top: 3px solid #C8102E;
+  border-top: 3px solid var(--tray);
   box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.3);
   /* Keep clear of an iPhone's rounded corners and home bar. These insets are
      only nonzero on pages whose viewport tag has viewport-fit=cover. */
@@ -563,7 +570,7 @@ details[open] .ai-more {
   display: flex;
   align-items: center;
   gap: 10px;
-  background-color: #C8102E;
+  background-color: var(--tray);
   color: #FFFFFF;
   padding: 4px max(15px, env(safe-area-inset-right)) 4px max(15px, env(safe-area-inset-left));
   font-weight: 700;
@@ -599,12 +606,12 @@ details[open] .ai-more {
 .catch-tray-header .tray-rename:hover,
 .catch-tray-header .tray-rename:focus-visible {
   background-color: #FFFFFF;
-  color: #C8102E;
+  color: var(--tray);
 }
 
 .catch-tray-header button {
   background-color: #FFFFFF;
-  color: #C8102E;
+  color: var(--tray);
   border: none;
   border-radius: 4px;
   font-size: 0.8rem;
@@ -653,7 +660,7 @@ details[open] .ai-more {
 }
 
 .catch-tray-items::-webkit-scrollbar-thumb {
-  background-color: #C8102E;
+  background-color: var(--tray);
   border-radius: 4px;
 }
 
@@ -663,13 +670,13 @@ details[open] .ai-more {
    which is why the tray also has scroll arrows. */
 @supports not selector(::-webkit-scrollbar) {
   .catch-tray-items {
-    scrollbar-color: #C8102E #D8DADC;
+    scrollbar-color: var(--tray) #D8DADC;
   }
 }
 
 @supports (-webkit-touch-callout: none) {
   .catch-tray-items {
-    scrollbar-color: #C8102E #D8DADC;
+    scrollbar-color: var(--tray) #D8DADC;
   }
 }
 
@@ -693,7 +700,7 @@ details[open] .ai-more {
   padding: 0;
   border: none;
   border-radius: 50%;
-  background-color: #C8102E;
+  background-color: var(--tray);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
   cursor: pointer;
   animation: tray-scroll-nudge 1.6s ease-in-out 2;
@@ -737,7 +744,7 @@ details[open] .ai-more {
 
 .tray-scroll:hover,
 .tray-scroll:focus-visible {
-  background-color: #9E0C24;
+  background-color: var(--tray-dark);
 }
 
 /* When an arrow first appears it bobs twice toward the hidden cards */
@@ -822,7 +829,7 @@ details[open] .ai-more {
 }
 
 .tray-remove:hover {
-  color: #C8102E;
+  color: var(--tray);
 }
 
 /* ---------- Tray files: Save Tray and Load Tray File (tray-file.js) ---------- */
@@ -835,10 +842,10 @@ details[open] .ai-more {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 4px dashed #C8102E;
+  border: 4px dashed var(--tray);
   border-radius: 10px;
   background-color: rgba(255, 255, 255, 0.88);
-  color: #C8102E;
+  color: var(--tray);
   font-size: 1.5rem;
   font-weight: 700;
   pointer-events: none; /* the drop lands on the page underneath */
@@ -853,7 +860,7 @@ details[open] .ai-more {
   width: min(460px, calc(100vw - 32px));
   padding: 0 0 16px 0;
   border: none;
-  border-top: 6px solid #C8102E;
+  border-top: 6px solid var(--tray);
   border-radius: 6px;
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
 }
@@ -886,15 +893,15 @@ details[open] .ai-more {
 }
 
 .tray-dialog-input:focus {
-  outline: 2px solid #C8102E;
-  border-color: #C8102E;
+  outline: 2px solid var(--tray);
+  border-color: var(--tray);
 }
 
 /* "Will I lose my work?" - closed until clicked */
 .tray-dialog-note {
   margin: 0 20px 12px 20px;
   padding: 6px 12px;
-  border-left: 4px solid #C8102E;
+  border-left: 4px solid var(--tray);
   background-color: #F4F4F5;
   border-radius: 4px;
   font-size: 0.9rem;
@@ -902,7 +909,7 @@ details[open] .ai-more {
 
 .tray-dialog-note summary {
   font-weight: 700;
-  color: #C8102E;
+  color: var(--tray);
   cursor: pointer;
 }
 
@@ -929,16 +936,16 @@ details[open] .ai-more {
 }
 
 .tray-dialog-buttons button {
-  border: 2px solid #C8102E;
+  border: 2px solid var(--tray);
   border-radius: 4px;
   background-color: #FFFFFF;
-  color: #C8102E;
+  color: var(--tray);
   font-weight: 700;
   padding: 4px 14px;
 }
 
 .tray-dialog-buttons .tray-dialog-primary {
-  background-color: #C8102E;
+  background-color: var(--tray);
   color: #FFFFFF;
 }
 
@@ -970,7 +977,7 @@ details[open] .ai-more {
   min-width: 180px;
   padding: 4px 0;
   background-color: #FFFFFF;
-  border: 1px solid #C8102E;
+  border: 1px solid var(--tray);
   border-radius: 6px;
   box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.25);
 }
@@ -993,7 +1000,7 @@ details[open] .ai-more {
 
 .catch-tray-header .tray-menu button:hover,
 .catch-tray-header .tray-menu button:focus-visible {
-  background-color: #C8102E;
+  background-color: var(--tray);
   color: #FFFFFF;
 }
 
