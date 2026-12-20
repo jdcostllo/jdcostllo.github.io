@@ -805,25 +805,143 @@
         const cellX = (i) => L + PITCH / 2 + i * PITCH;
         const cellY = (j) => F + PITCH / 2 + j * PITCH;
 
-        const mesh = new Mesh();
-        mesh.solid(); // the whole plate is one solid
-        const h = PITCH / 2, top = PLATE_HEIGHT;
+        const name = "gridfinity-baseplate-" + gx + "x" + gy + (padded ? "-" + mm(W) + "x" + mm(D) + "mm" : "");
+        const model = {
+            size: [W, D, PLATE_HEIGHT],
+            name: name,
+            grid: [gx, gy],
+            gridOrigin: [L, F], // a corner of the grid, for the preview's grid lines
+            pad: pad,
+        };
 
-        for (let i = 0; i < gx; i++) {
-            for (let j = 0; j < gy; j++) {
+        const whole = { i0: 0, i1: gx - 1, j0: 0, j1: gy - 1 };
+        if (!(o.split && o.bedX > 0 && o.bedY > 0)) {
+            model.mesh = platePiece(new Mesh(), whole, gx, gy, cellX, cellY, pad);
+            return model;
+        }
+
+        // Split to fit a print bed: cut along grid lines into columns and rows
+        // that each fit the bed, then lay the pieces out with a gap between
+        // them for the preview. Each piece is also kept on its own, centered
+        // on the origin, for its own STL.
+        const cols = splitLine(gx, pad.left, pad.right, o.bedX);
+        const rows = splitLine(gy, pad.front, pad.back, o.bedY);
+        const GAP_VIEW = 10;
+        const pieces = [];
+        const all = new Mesh();
+        const n = cols.length * rows.length;
+        let fits = true;
+        rows.forEach(function (row, r) {
+            cols.forEach(function (col, c) {
+                const b = { i0: col[0], i1: col[1], j0: row[0], j1: row[1] };
+                const mesh = platePiece(new Mesh(), b, gx, gy, cellX, cellY, pad);
+                // The piece's outline in plate coordinates
+                const x0 = cellX(b.i0) - PITCH / 2 - (b.i0 === 0 ? pad.left : 0);
+                const x1 = cellX(b.i1) + PITCH / 2 + (b.i1 === gx - 1 ? pad.right : 0);
+                const y0 = cellY(b.j0) - PITCH / 2 - (b.j0 === 0 ? pad.front : 0);
+                const y1 = cellY(b.j1) + PITCH / 2 + (b.j1 === gy - 1 ? pad.back : 0);
+                const shift = [GAP_VIEW * (c - (cols.length - 1) / 2), GAP_VIEW * (r - (rows.length - 1) / 2)];
+                const mid = [(x0 + x1) / 2, (y0 + y1) / 2];
+                const size = [x1 - x0, y1 - y0, PLATE_HEIGHT];
+                if (size[0] > o.bedX + 1e-6 || size[1] > o.bedY + 1e-6) fits = false;
+                all.solid();
+                translateInto(all, mesh, shift[0], shift[1]);
+                pieces.push({
+                    mesh: translateInto(new Mesh(), mesh, -mid[0], -mid[1]),
+                    size: size,
+                    at: [mid[0] + shift[0], mid[1] + shift[1]], // its center in the preview
+                    name: name + "-piece-" + (pieces.length + 1) + "of" + n,
+                });
+            });
+        });
+        model.mesh = all;
+        model.plateSize = model.size; // the whole plate, put back together
+        model.size = [W + GAP_VIEW * (cols.length - 1), D + GAP_VIEW * (rows.length - 1), PLATE_HEIGHT];
+        model.gridOrigin = null; // the gaps break up the grid, so the preview leaves it out
+        model.pieces = pieces;
+        model.split = { cols: cols.length, rows: rows.length, fits: fits };
+        return model;
+    }
+
+    /* Cut a row of n grid units into runs that each fit `limit` mm, using as
+     * few runs as possible and keeping the longest one as short as it can be.
+     * The first run carries padLo and the last padHi. Returns [first, last]
+     * unit indices for each run. If even one unit with its padding is too
+     * long, that run is left too long (the caller reports it). */
+    function splitLine(n, padLo, padHi, limit) {
+        const len = (a, b) => (b - a) * PITCH + (a === 0 ? padLo : 0) + (b === n ? padHi : 0); // units a..b-1
+        for (let k = 1; k < n; k++) {
+            const r = runs(k, n, len);
+            if (r.every((run) => len(run[0], run[1] + 1) <= limit + 1e-6)) return r;
+        }
+        return runs(n, n, len);
+    }
+
+    // Units 0..n-1 split into k runs, with the longest run as short as it
+    // can be. len(a, b) is the length of units a..b-1.
+    function runs(k, n, len) {
+        // cost[kk][b]: the shortest longest run over units 0..b-1 in kk runs;
+        // cut[kk][b]: where that split's last run starts
+        const cost = [[0].concat(new Array(n).fill(Infinity))], cut = [[]];
+        for (let kk = 1; kk <= k; kk++) {
+            const c = new Array(n + 1).fill(Infinity), w = new Array(n + 1).fill(-1);
+            for (let b = kk; b <= n; b++) {
+                for (let a = kk - 1; a < b; a++) {
+                    const v = Math.max(cost[kk - 1][a], len(a, b));
+                    if (v < c[b]) { c[b] = v; w[b] = a; }
+                }
+            }
+            cost.push(c);
+            cut.push(w);
+        }
+        const out = [];
+        for (let kk = k, b = n; kk > 0; kk--) {
+            const a = cut[kk][b];
+            out.unshift([a, b - 1]);
+            b = a;
+        }
+        return out;
+    }
+
+    // Copy a mesh's triangles into `into`, moved across by (dx, dy)
+    function translateInto(into, mesh, dx, dy) {
+        const t = mesh.tris;
+        for (let i = 0; i < t.length; i += 3) into.tris.push(t[i] + dx, t[i + 1] + dy, t[i + 2]);
+        return into;
+    }
+
+    /* One piece of baseplate: the cells i0..i1 by j0..j1 (b), with the
+     * plate's padding on whichever of its sides are the plate's outside
+     * edges. Sides inside the plate are cuts: they get a plain straight wall
+     * and square corners, so neighbouring pieces butt together. */
+    function platePiece(mesh, b, gx, gy, cellX, cellY, platePad) {
+        mesh.solid(); // each piece is one solid
+        const h = PITCH / 2, top = PLATE_HEIGHT;
+        const cut = { left: b.i0 > 0, right: b.i1 < gx - 1, front: b.j0 > 0, back: b.j1 < gy - 1 };
+        const pad = {
+            left: cut.left ? 0 : platePad.left,
+            right: cut.right ? 0 : platePad.right,
+            front: cut.front ? 0 : platePad.front,
+            back: cut.back ? 0 : platePad.back,
+        };
+
+        for (let i = b.i0; i <= b.i1; i++) {
+            for (let j = b.j0; j <= b.j1; j++) {
                 const cx = cellX(i), cy = cellY(j);
-                // Which sides of this cell are the plate's outside edges (no
+                // Which sides of this cell are the piece's outside edges (no
                 // padding there), and which corners (in roundedRect order) are the
-                // plate's own outside corners, which get rounded
-                const right = i === gx - 1 && !pad.right, left = i === 0 && !pad.left;
-                const back = j === gy - 1 && !pad.back, front = j === 0 && !pad.front;
-                const round = [right && back, left && back, left && front, right && front];
+                // plate's own outside corners, which get rounded; corners on a
+                // cut stay square
+                const right = i === b.i1 && !pad.right, left = i === b.i0 && !pad.left;
+                const back = j === b.j1 && !pad.back, front = j === b.j0 && !pad.front;
+                const rR = right && !cut.right, rL = left && !cut.left, rB = back && !cut.back, rF = front && !cut.front;
+                const round = [rR && rB, rL && rB, rL && rF, rR && rF];
                 // The opening: walking down its wall keeps the plate on the left
                 const rings = sweep(mesh, cx, cy, h, h, PLATE_R, PLATE_PROFILE);
                 squareAnnulus(mesh, rings[0], cx, cy, h, [0, 0, 1], round);
                 squareAnnulus(mesh, rings[rings.length - 1], cx, cy, h, [0, 0, -1], round);
 
-                // Outside walls on the plate's edges, split where the faces above meet
+                // Outside walls on the piece's edges, split where the faces above meet
                 // them; a rounded corner replaces the piece of wall at its end
                 const s = h - PLATE_R; // straight part of the opening's sides (same at every inset)
                 const ts = [-h, -s, s, h];
@@ -838,8 +956,8 @@
                     for (let k = 0; k < 3; k++) {
                         if ((k === 0 && sd[1]) || (k === 2 && sd[2])) continue;
                         const p = (tt, z) => n[0] ? [cx + n[0] * h, cy + tt, z] : [cx + tt, cy + n[1] * h, z];
-                        const a = p(ts[k], 0), b = p(ts[k + 1], 0), c = p(ts[k + 1], top), d = p(ts[k], top);
-                        mesh.triFacing(a, b, c, [n[0], n[1], 0]);
+                        const a = p(ts[k], 0), bb = p(ts[k + 1], 0), c = p(ts[k + 1], top), d = p(ts[k], top);
+                        mesh.triFacing(a, bb, c, [n[0], n[1], 0]);
                         mesh.triFacing(a, c, d, [n[0], n[1], 0]);
                     }
                 });
@@ -849,25 +967,21 @@
                     const o = roundedRect(cx, cy, h, h, PLATE_R, ARC_SEG).slice(k * (ARC_SEG + 1), (k + 1) * (ARC_SEG + 1));
                     const c = [cx + QUARTER_SIGNS[k][0] * s, cy + QUARTER_SIGNS[k][1] * s];
                     for (let m = 0; m < ARC_SEG; m++) {
-                        const a = o[m], b = o[m + 1];
-                        const out = [(a[0] + b[0]) / 2 - c[0], (a[1] + b[1]) / 2 - c[1], 0];
-                        mesh.triFacing([a[0], a[1], 0], [b[0], b[1], 0], [b[0], b[1], top], out);
-                        mesh.triFacing([a[0], a[1], 0], [b[0], b[1], top], [a[0], a[1], top], out);
+                        const a = o[m], bb = o[m + 1];
+                        const out = [(a[0] + bb[0]) / 2 - c[0], (a[1] + bb[1]) / 2 - c[1], 0];
+                        mesh.triFacing([a[0], a[1], 0], [bb[0], bb[1], 0], [bb[0], bb[1], top], out);
+                        mesh.triFacing([a[0], a[1], 0], [bb[0], bb[1], top], [a[0], a[1], top], out);
                     }
                 });
             }
         }
-        if (padded) paddingRing(mesh, gx, gy, cellX, cellY, pad, top);
-
-        const name = "gridfinity-baseplate-" + gx + "x" + gy + (padded ? "-" + mm(W) + "x" + mm(D) + "mm" : "");
-        return {
-            mesh: mesh,
-            size: [W, D, top],
-            name: name,
-            grid: [gx, gy],
-            gridOrigin: [L, F], // a corner of the grid, for the preview's grid lines
-            pad: pad,
-        };
+        if (pad.left || pad.right || pad.front || pad.back) {
+            // Square corners wherever a cut meets the padding: [left-front,
+            // right-front, right-back, left-back]
+            const square = [cut.left || cut.front, cut.right || cut.front, cut.right || cut.back, cut.left || cut.back];
+            paddingRing(mesh, b.i1 - b.i0 + 1, b.j1 - b.j0 + 1, (i) => cellX(b.i0 + i), (j) => cellY(b.j0 + j), pad, top, square);
+        }
+        return mesh;
     }
 
     function mm(v) {
@@ -899,12 +1013,15 @@
      * pushed straight out to the plate's edge; at each grid corner one inner
      * point fans out to the plate's rounded corner. Where a side has no
      * padding the pairs collapse to single points, make no faces, and the
-     * cells' own walls are the outside wall there. */
-    function paddingRing(mesh, gx, gy, cellX, cellY, pad, top) {
+     * cells' own walls are the outside wall there. square: corners (left-front,
+     * right-front, right-back, left-back) that stay square, where a piece of a
+     * split plate was cut. */
+    function paddingRing(mesh, gx, gy, cellX, cellY, pad, top, square) {
         const h = PITCH / 2, s = h - PLATE_R;
         const L = cellX(0) - h, R = cellX(gx - 1) + h, F = cellY(0) - h, B = cellY(gy - 1) + h;
         const OL = L - pad.left, OR = R + pad.right, OF = F - pad.front, OB = B + pad.back;
         const mid = [(OL + OR) / 2, (OF + OB) / 2];
+        const sq = square || [false, false, false, false];
 
         // Points along the grid's edge between its corners, as the cells make them
         function along(cell, n) {
@@ -922,11 +1039,22 @@
         // A grid corner (cx, cy), with the plate's outside to the (sx, sy) side
         // and pads px across x and py across y. xFirst: the walk reaches it
         // along the side that faces x (the left or right side).
-        function corner(cx, cy, sx, sy, px, py, xFirst) {
+        function corner(cx, cy, sx, sy, px, py, xFirst, sq) {
             const C = [cx, cy];
             const r = Math.min(PLATE_R, Math.max(px, py));
             if (r === 0) { pairs.push([C, C]); return; }
             const ox = cx + sx * px, oy = cy + sy * py; // the square corner
+            if (sq) {
+                // On a cut one pad is 0, so some of these points are the same
+                const pts = [];
+                [[cx, oy], [ox, oy], [ox, cy]].forEach(function (p) {
+                    const last = pts[pts.length - 1];
+                    if (!last || last[0] !== p[0] || last[1] !== p[1]) pts.push(p);
+                });
+                if (xFirst) pts.reverse();
+                pts.forEach((p) => pairs.push([C, p]));
+                return;
+            }
             const ac = [ox - sx * r, oy - sy * r]; // center of the rounded corner
             const pts = [];
             if (r <= px) pts.push([cx, oy]); // on the y-facing side, level with the grid's corner
@@ -941,13 +1069,13 @@
             pts.forEach((p) => pairs.push([C, p]));
         }
 
-        corner(L, F, -1, -1, pad.left, pad.front, true);
+        corner(L, F, -1, -1, pad.left, pad.front, true, sq[0]);
         xs.forEach((x) => pairs.push([[x, F], [x, OF]]));
-        corner(R, F, 1, -1, pad.right, pad.front, false);
+        corner(R, F, 1, -1, pad.right, pad.front, false, sq[1]);
         ys.forEach((y) => pairs.push([[R, y], [OR, y]]));
-        corner(R, B, 1, 1, pad.right, pad.back, true);
+        corner(R, B, 1, 1, pad.right, pad.back, true, sq[2]);
         xs.slice().reverse().forEach((x) => pairs.push([[x, B], [x, OB]]));
-        corner(L, B, -1, 1, pad.left, pad.back, false);
+        corner(L, B, -1, 1, pad.left, pad.back, false, sq[3]);
         ys.slice().reverse().forEach((y) => pairs.push([[L, y], [OL, y]]));
 
         const flat = (p) => p[0][0] === p[1][0] && p[0][1] === p[1][1];
@@ -1009,6 +1137,12 @@
 
     // ---------- STL export ----------
 
+    // The STL files a model downloads as: one per piece of a split baseplate,
+    // otherwise just the one
+    function files(model) {
+        return model.pieces ? model.pieces.map((p) => ({ name: p.name, mesh: p.mesh })) : [{ name: model.name, mesh: model.mesh }];
+    }
+
     function toSTL(mesh) {
         const t = mesh.tris, n = t.length / 9;
         const buf = new ArrayBuffer(84 + n * 50);
@@ -1034,7 +1168,7 @@
         return buf;
     }
 
-    const api = { bin: bin, baseplate: baseplate, toSTL: toSTL, BIN_DEFAULTS: BIN_DEFAULTS, _triangulate: triangulate };
+    const api = { bin: bin, baseplate: baseplate, toSTL: toSTL, files: files, BIN_DEFAULTS: BIN_DEFAULTS, _triangulate: triangulate };
     if (typeof module === "object" && module.exports) module.exports = api;
     else root.Gridfinity = api;
 })(typeof self !== "undefined" ? self : this);

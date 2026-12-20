@@ -9,6 +9,29 @@
     const sizeOut = document.getElementById("gf-size");
     const download = document.getElementById("gf-download");
     const fitOut = document.getElementById("gf-fit");
+    const bedOut = document.getElementById("gf-bed-fit");
+
+    // The print bed belongs to the printer, not the design, so this browser
+    // remembers it from visit to visit
+    const BED_KEY = "gridfinity-bed";
+    const BED_FIELDS = ["showBed", "bedX", "bedY"];
+    try {
+        const saved = JSON.parse(localStorage.getItem(BED_KEY)) || {};
+        BED_FIELDS.forEach(function (k) {
+            const el = form.elements[k];
+            if (!(k in saved)) return;
+            if (el.type === "checkbox") el.checked = Boolean(saved[k]);
+            else if (isFinite(saved[k])) el.value = saved[k];
+        });
+    } catch (err) { /* nothing saved, or storage is off */ }
+
+    function saveBed(o) {
+        try {
+            const out = {};
+            BED_FIELDS.forEach((k) => { out[k] = o[k]; });
+            localStorage.setItem(BED_KEY, JSON.stringify(out));
+        } catch (err) { /* storage is off: the bed resets next visit */ }
+    }
 
     // ---------- Reading the form ----------
 
@@ -43,6 +66,37 @@
             ", front " + f(p.front) + ", back " + f(p.back) + " mm.";
     }
 
+    // How the model sits on the bed: whole, turned 90 degrees, too big, or
+    // (split) how many pieces it took
+    function describeBed(m, o) {
+        const f = (v) => Math.round(v * 10) / 10;
+        const bed = f(o.bedX) + " \u00d7 " + f(o.bedY) + " mm bed";
+        if (m.split) {
+            const n = m.pieces.length;
+            const big = m.pieces.reduce((a, p) => (p.size[0] * p.size[1] > a.size[0] * a.size[1] ? p : a));
+            const what = n === 1 ? "Fits the " + bed + " in one piece." :
+                "Split into " + n + " pieces (" + m.split.cols + " \u00d7 " + m.split.rows + "), the largest " +
+                f(big.size[0]) + " \u00d7 " + f(big.size[1]) + " mm.";
+            return m.split.fits ? what : what + " Some pieces are still bigger than the " + bed +
+                ": one grid unit with its padding won't fit.";
+        }
+        const s = m.size;
+        if (s[0] <= o.bedX && s[1] <= o.bedY) return "Fits the " + bed + ".";
+        if (s[1] <= o.bedX && s[0] <= o.bedY) return "Fits the " + bed + " turned 90\u00b0.";
+        return "Too big for the " + bed + (o.model === "baseplate" ? " - turn on Split to Fit Bed." : ".");
+    }
+
+    // Where the bed goes: under the whole model, or under a split plate's
+    // largest piece
+    function bedFor(m, o) {
+        if (!o.showBed || !(o.bedX > 0 && o.bedY > 0)) return null;
+        let at = [0, 0];
+        if (m.pieces) {
+            at = m.pieces.reduce((a, p) => (p.size[0] * p.size[1] > a.size[0] * a.size[1] ? p : a)).at;
+        }
+        return { w: o.bedX, d: o.bedY, at: at };
+    }
+
     let current = null;
 
     // Sliders follow the number boxes they belong to
@@ -57,12 +111,18 @@
         syncSliders();
         const o = readForm();
         updateVisibility(o);
+        saveBed(o);
         o.magnetR = o.magnetD / 2; // the form asks for the diameter
+        if (o.model !== "baseplate") o.split = false;
         current = o.model === "baseplate" ? Gridfinity.baseplate(o) : Gridfinity.bin(o);
-        const s = current.size;
+        // A split plate's size is still the whole plate's (its pieces are spread out)
+        const s = current.plateSize || current.size;
         sizeOut.textContent = s.map((v) => v.toFixed(1)).join(" \u00d7 ") + " mm";
         if (current.pad) fitOut.textContent = describeFit(current, o);
-        viewer.setMesh(current.mesh, s, current.gridOrigin);
+        bedOut.textContent = o.showBed || o.split ? describeBed(current, o) : "";
+        const n = Gridfinity.files(current).length;
+        download.textContent = n > 1 ? "Download " + n + " STLs" : "Download STL";
+        viewer.setMesh(current.mesh, current.size, current.gridOrigin, bedFor(current, o));
     }
 
     let pending = 0;
@@ -76,14 +136,19 @@
 
     download.addEventListener("click", function () {
         if (!current) return;
-        const blob = new Blob([Gridfinity.toSTL(current.mesh)], { type: "model/stl" });
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = current.name + ".stl";
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        // One file at a time, a moment apart, so the browser doesn't drop any
+        Gridfinity.files(current).forEach(function (file, i) {
+            setTimeout(function () {
+                const blob = new Blob([Gridfinity.toSTL(file.mesh)], { type: "model/stl" });
+                const a = document.createElement("a");
+                a.href = URL.createObjectURL(blob);
+                a.download = file.name + ".stl";
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+            }, i * 400);
+        });
     });
 
     // ---------- WebGL viewer ----------
@@ -132,16 +197,15 @@
         );
 
         const posBuf = gl.createBuffer(), nrmBuf = gl.createBuffer(), gridBuf = gl.createBuffer();
-        let count = 0, gridCount = 0;
+        const bedPos = gl.createBuffer(), bedNrm = gl.createBuffer();
+        let count = 0, gridCount = 0, bedCount = 0;
         let center = [0, 0, 0], radius = 50;
         const HOME = { yaw: -2.2, pitch: 0.55, zoom: 1 };
         const cam = Object.assign({ pan: [0, 0, 0] }, HOME);
         const FOV = 0.6;
 
-        // gridAt: a point where grid lines cross (a baseplate's grid corner);
-        // without one, the model is taken to be centered on the grid
-        function setMesh(mesh, size, gridAt) {
-            const t = mesh.tris;
+        // Triangles into a position and a (flat) normal buffer
+        function upload(t, pBuf, nBuf) {
             const nrm = new Float32Array(t.length);
             for (let i = 0; i < t.length; i += 9) {
                 const ux = t[i + 3] - t[i], uy = t[i + 4] - t[i + 1], uz = t[i + 5] - t[i + 2];
@@ -149,23 +213,56 @@
                 const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
                 for (let k = 0; k < 9; k += 3) { nrm[i + k] = nx; nrm[i + k + 1] = ny; nrm[i + k + 2] = nz; }
             }
-            gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+            gl.bindBuffer(gl.ARRAY_BUFFER, pBuf);
             gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(t), gl.STATIC_DRAW);
-            gl.bindBuffer(gl.ARRAY_BUFFER, nrmBuf);
+            gl.bindBuffer(gl.ARRAY_BUFFER, nBuf);
             gl.bufferData(gl.ARRAY_BUFFER, nrm, gl.STATIC_DRAW);
-            count = t.length / 3;
+            return t.length / 3;
+        }
+
+        // The print bed: a thin slab just under z = 0, its top face the
+        // build surface. bed: { w, d, at: [x, y] center }
+        function bedSlab(bed) {
+            const x0 = bed.at[0] - bed.w / 2, x1 = bed.at[0] + bed.w / 2;
+            const y0 = bed.at[1] - bed.d / 2, y1 = bed.at[1] + bed.d / 2;
+            const z0 = -3, z1 = -0.15; // under the grid lines at -0.05
+            const t = [];
+            const quad = (a, b, c, d) => t.push(...a, ...b, ...c, ...a, ...c, ...d);
+            quad([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]); // top
+            quad([x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [x1, y0, z0]); // bottom
+            quad([x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]); // front
+            quad([x1, y1, z0], [x0, y1, z0], [x0, y1, z1], [x1, y1, z1]); // back
+            quad([x0, y1, z0], [x0, y0, z0], [x0, y0, z1], [x0, y1, z1]); // left
+            quad([x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]); // right
+            return t;
+        }
+
+        // gridAt: a point where grid lines cross (a baseplate's grid corner);
+        // without one, the model is taken to be centered on the grid, and
+        // null leaves the grid out. bed: the print bed to show under the
+        // model, or null.
+        function setMesh(mesh, size, gridAt, bed) {
+            count = upload(mesh.tris, posBuf, nrmBuf);
+            bedCount = bed ? upload(bedSlab(bed), bedPos, bedNrm) : 0;
 
             center = [0, 0, size[2] / 2];
             radius = Math.hypot(size[0], size[1], size[2]) / 2;
+            // Half the width and depth to cover: the model, and the bed if shown
+            let reachX = size[0] / 2, reachY = size[1] / 2;
+            if (bed) {
+                reachX = Math.max(reachX, Math.abs(bed.at[0]) + bed.w / 2);
+                reachY = Math.max(reachY, Math.abs(bed.at[1]) + bed.d / 2);
+                radius = Math.max(radius, Math.hypot(reachX, reachY, size[2] / 2));
+            }
 
-            // 42 mm grid, a little past the model
+            // 42 mm grid, a little past the model (and the bed)
             const lines = [];
-            const nx = Math.ceil(size[0] / 42 / 2) + 1, ny = Math.ceil(size[1] / 42 / 2) + 1;
+            const nx = Math.ceil(reachX / 42) + 1, ny = Math.ceil(reachY / 42) + 1;
             const wrap = (v) => v - Math.round(v / 42) * 42;
             const ox = gridAt ? wrap(gridAt[0]) : Math.round(size[0] / 42) % 2 ? 21 : 0;
             const oy = gridAt ? wrap(gridAt[1]) : Math.round(size[1] / 42) % 2 ? 21 : 0;
-            for (let i = -nx; i <= nx; i++) lines.push(i * 42 + ox, -ny * 42 + oy, -0.05, i * 42 + ox, ny * 42 + oy, -0.05);
-            for (let j = -ny; j <= ny; j++) lines.push(-nx * 42 + ox, j * 42 + oy, -0.05, nx * 42 + ox, j * 42 + oy, -0.05);
+            if (gridAt !== null) for (let i = -nx; i <= nx; i++) lines.push(i * 42 + ox, -ny * 42 + oy, -0.05, i * 42 + ox, ny * 42 + oy, -0.05);
+            if (gridAt !== null) for (let j = -ny; j <= ny; j++) lines.push(-nx * 42 + ox, j * 42 + oy, -0.05, nx * 42 + ox, j * 42 + oy, -0.05);
             gl.bindBuffer(gl.ARRAY_BUFFER, gridBuf);
             gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(lines), gl.STATIC_DRAW);
             gridCount = lines.length / 3;
@@ -189,6 +286,16 @@
                 target[2] + dist * Math.sin(cam.pitch),
             ];
             const mvp = mul(perspective(FOV, w / Math.max(h, 1), dist / 50, dist * 4), lookAt(eye, target, [0, 0, 1]));
+
+            if (bedCount) {
+                // Gold PEI sheet
+                gl.useProgram(solid);
+                gl.uniformMatrix4fv(gl.getUniformLocation(solid, "mvp"), false, mvp);
+                gl.uniform3f(gl.getUniformLocation(solid, "col"), 1.0, 0.8, 0.45);
+                attrib(solid, "p", bedPos);
+                attrib(solid, "n", bedNrm);
+                gl.drawArrays(gl.TRIANGLES, 0, bedCount);
+            }
 
             gl.useProgram(flat);
             gl.uniformMatrix4fv(gl.getUniformLocation(flat, "mvp"), false, mvp);
