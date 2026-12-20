@@ -231,6 +231,18 @@ function showStatus(text) {
   }, 2500);
 }
 
+// Pulse the pin button while the cut on screen isn't in the tray yet
+function updatePinButton() {
+  if (!latest) {
+    TrayFile.pinState(pinButton, "off");
+    return;
+  }
+  const cut = captureCut();
+  const inTray = pins.some(function (pin) { return sameCut(pin, cut); });
+  TrayFile.pinState(pinButton, inTray ? "in" : "new");
+}
+document.addEventListener("calc:update", updatePinButton);
+
 function flashCard(index) {
   const card = trayItems.children[index];
   if (!card) return;
@@ -429,6 +441,7 @@ function render() {
   // Leave room at the bottom of the page so the tray never covers the page
   document.body.style.paddingBottom = tray.hidden ? "" : tray.offsetHeight + "px";
   updateScrollArrows();
+  updatePinButton();
 }
 
 function updateScrollArrows() {

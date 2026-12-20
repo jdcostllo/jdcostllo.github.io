@@ -193,6 +193,19 @@
     card.classList.add("flash");
   }
 
+  // Pulse the pin button while the design on screen isn't in the tray yet
+  function updatePinButton() {
+    if (!form.checkValidity()) {
+      TrayFile.pinState(pinButton, "off");
+      return;
+    }
+    const design = captureDesign();
+    const inTray = pins.some(function (pin) { return sameDesign(pin, design); });
+    TrayFile.pinState(pinButton, inTray ? "in" : "new");
+  }
+  form.addEventListener("input", updatePinButton);
+  form.addEventListener("change", updatePinButton);
+
   pinButton.addEventListener("click", function () {
     if (!form.checkValidity()) {
       showStatus("Check the inputs first.");
@@ -405,6 +418,7 @@
     // Leave room at the bottom of the page so the tray never covers the page
     document.body.style.paddingBottom = tray.hidden ? "" : tray.offsetHeight + "px";
     updateScrollArrows();
+    updatePinButton();
   }
 
   function updateScrollArrows() {
