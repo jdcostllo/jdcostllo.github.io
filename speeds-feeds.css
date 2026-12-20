@@ -643,25 +643,13 @@
   animation: pin-heartbeat 1.6s ease-in-out infinite;
 }
 
-/* Each beat brightens the button a little and throws off a ring in a
-   lighter, more saturated version of the tray teal */
+/* Each beat throws off a ring in a lighter, more saturated version of the
+   tray teal */
 @keyframes pin-heartbeat {
-  0%, 40%, 100% {
-    background-color: var(--tray);
-    box-shadow: 0 0 0 0 rgba(58, 168, 158, 0.9);
-  }
-  8%, 48% { background-color: #4E9590; }
-  20% {
-    background-color: var(--tray);
-    box-shadow: 0 0 0 10px rgba(58, 168, 158, 0);
-  }
+  0%, 40%, 100% { box-shadow: 0 0 0 0 rgba(58, 168, 158, 0.9); }
+  20% { box-shadow: 0 0 0 10px rgba(58, 168, 158, 0); }
   55% { box-shadow: 0 0 0 0 rgba(58, 168, 158, 0.8); }
   75% { box-shadow: 0 0 0 10px rgba(58, 168, 158, 0); }
-}
-
-/* Hovering stops the beat so the usual darker hover shows */
-.calc-button.tray-action.pin-new:hover {
-  animation: none;
 }
 
 .calc-button.tray-action.pin-in,
