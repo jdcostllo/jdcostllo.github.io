@@ -45,9 +45,9 @@
 
     // Inside the bin, measured from a Gridfinity Rebuilt bin
     const LIP_FILLET = 2.4; // where the lip's 45-degree support meets the wall
-    const FLOOR_FILLET = 2.85; // where the floor meets the walls
+    const FLOOR_FILLET = 2.8; // every edge of a pocket: floor, corners, scoop ends
     const SCOOP_WALL = 1.4; // extra front wall thickness above the finger scoop
-    const SCOOP_RATIO = 18 / 35.05; // scoop radius per mm of cavity height (18 mm at 6 units)
+    const SCOOP_RATIO = 0.5; // scoop radius per mm of height above the feet (18.625 mm at 6 units)
     const TAB_DEPTH = 14.2; // label tab, out from the wall it hangs on
     const TAB_EDGE = 1.2; // thickness of the tab's front edge
     const TAB_SLOPE = Math.tan((36 * Math.PI) / 180); // its support, 36 degrees
@@ -611,7 +611,6 @@
         const ny = Math.round(clamp(o.divY, 1, Math.max(1, Math.floor((2 * iy) / 4))));
         const scoop = clamp(o.scoop, 0, 1);
         const hd = DIVIDER / 2, ov = t / 2, ovl = 0.01;
-        const rc = Math.max(0.3, R_OUT - t); // pocket corner radius, as the bin's inside corners
         const mr = R_OUT - ov; // mid-wall corner radius
         const wallX = (y) => halfWidthAt(A - ov, B - ov, mr, y);
         const zTab = zLiner - 0.01; // just under the divider tops, so no faces coincide
@@ -635,11 +634,11 @@
                 if (scoop > 0 && outer[3]) base[3] += SCOOP_WALL;
                 const w = cell.x1 - cell.x0 - base[0] - base[2], d = cell.y1 - cell.y0 - base[1] - base[3];
                 const rf = Math.max(0, Math.min(FLOOR_FILLET, w / 2 - 0.5, d / 2 - 0.5));
-                let rs = scoop * Math.min(SCOOP_RATIO * (zTop - Z_FLOOR), 0.5 * d, d - rf - 0.5, zLiner - Z_FLOOR - 1);
-                if (rs < 0.5) rs = 0;
+                let rs = scoop * Math.min(SCOOP_RATIO * (zTop - Z_FEET_TOP), 0.5 * d, d - rf - 0.5, zLiner - Z_FLOOR - 1);
+                if (rs < rf + 0.5) rs = 0;
                 // Outer corners of the bin are rounded like the body; others are square
                 const round = [outer[0] && outer[1], outer[1] && outer[2], outer[2] && outer[3], outer[3] && outer[0]].map((r) => (r ? mr : 0));
-                liner(mesh, cell, round, base, [rf, rf, rf, rs || rf], rs > 0, rc, zLiner);
+                liner(mesh, cell, round, base, rf, rs, zLiner);
 
                 if (o.tab !== "none" && (o.tabAll || (i === 0 && j === ny - 1))) {
                     const c = {
@@ -656,30 +655,58 @@
 
     /* A compartment liner: the cell (a rectangle, `round` giving each
      * corner's radius) from just under the floor up to zTop, with a pocket
-     * swept down into it. The pocket's sides are inset `base` from the cell,
-     * each with a fillet of radius `fil` into the floor; with `scoop`, the
-     * front's (fil[3]) is the finger scoop. Pocket corners have radius rc,
-     * shrinking as the fillets grow. */
-    function liner(mesh, cell, round, base, fil, scoop, rc, zTop) {
+     * swept down into it. The pocket's walls are inset `base` from the cell.
+     *
+     * Like Gridfinity Rebuilt, the pocket is a core rolled round by a ball of
+     * radius `rho`: the core is a profile across y (floor, back wall, and a
+     * front that is the finger scoop when rs > 0) pushed along x between flat
+     * ends. Every point of the pocket's surface is rho from the core, so the
+     * floor, the upright corners and the scoop all get the same fillet, and
+     * where the scoop meets a side wall the fillet turns into a torus around
+     * the scoop's axis: seen from above, those corners stretch along y where
+     * the scoop slopes. (Rounding each level's corners by a circle instead
+     * leaves a crease where the scoop runs into the side walls.) */
+    function liner(mesh, cell, round, base, rho, rs, zTop) {
         const zf = Z_FLOOR, zb = Z_FLOOR - 0.3;
-        // Inset of each side above the floor (circular fillets)
-        const extra = (r, z) => (z >= zf + r ? 0 : r - Math.sqrt(Math.max(0, r * r - (zf + r - z) * (zf + r - z))));
+        const R = [rho, rho, rho, rs > rho ? rs : rho]; // each side's floor radius: right, back, left, front
+        // How far a side sits in from its wall, at height z, where the pocket is
+        // q from the core across y (a fillet of radius r about an axis along x)
+        function inset(r, q, z) {
+            const zc = zf + r;
+            if (z >= zc) return rho - q;
+            const k = r - rho + q, h = zc - z;
+            return r - Math.sqrt(Math.max(0, k * k - h * h));
+        }
         let zs = [zTop, zf];
-        fil.forEach(function (r, k) {
-            const seg = k === 3 && scoop ? 24 : 12;
+        R.forEach(function (r, k) {
+            const seg = k === 3 && rs > rho ? 24 : 12;
             for (let m = 0; m <= seg; m++) zs.push(zf + r * (1 - Math.cos(((Math.PI / 2) * m) / seg)));
         });
         zs = zs.filter((z) => z <= zTop && z >= zf).sort((a, b) => b - a)
             .filter((z, i, a) => i === 0 || a[i - 1] - z >= 1e-3);
         if (zs[zs.length - 1] !== zf) zs[zs.length - 1] = zf;
 
+        const X0 = cell.x0 + base[2], X1 = cell.x1 - base[0];
+        const Y0 = cell.y0 + base[3], Y1 = cell.y1 - base[1];
         const pocket = zs.map(function (z) {
-            const e = fil.map((r) => extra(r, z));
-            const x0 = cell.x0 + base[2] + e[2], x1 = cell.x1 - base[0] - e[0];
-            const y0 = cell.y0 + base[3] + e[3], y1 = cell.y1 - base[1] - e[1];
-            const lim = Math.min(x1 - x0, y1 - y0) / 2 - 1e-3;
-            const radii = [0, 1, 2, 3].map((k) => Math.max(Math.min(0.3, lim), Math.min(lim, rc - Math.min(e[k], e[(k + 1) % 4]))));
-            return rectRing(x0, x1, y0, y1, radii, ARC_SEG).map((p) => [p[0], p[1], z]);
+            const h = Math.max(0, zf + rho - z); // depth into the floor fillet
+            // The farthest a side reaches past the core: none on the floor, where
+            // each corner closes to a point
+            const D = z <= zf ? 0 : Math.sqrt(Math.max(0, rho * rho - h * h));
+            const pts = [];
+            for (let k = 0; k < 4; k++) {
+                // Corner k runs from side k to side k + 1. Along it, dx is how far
+                // the ball reaches past the core's end, q how far across y.
+                for (let j = 0; j <= ARC_SEG; j++) {
+                    const cs = cosSin(0, j, ARC_SEG);
+                    const dx = D * (k % 2 === 0 ? cs[0] : cs[1]);
+                    const q = Math.sqrt(Math.max(0, rho * rho - dx * dx));
+                    const x = k === 0 || k === 3 ? X1 - (rho - dx) : X0 + (rho - dx);
+                    const y = k < 2 ? Y1 - inset(R[1], q, z) : Y0 + inset(R[3], q, z);
+                    pts.push([x, y, z]);
+                }
+            }
+            return pts;
         });
         const ring = rectRing(cell.x0, cell.x1, cell.y0, cell.y1, round, ARC_SEG);
         const top = ring.map((p) => [p[0], p[1], zTop]), bot = ring.map((p) => [p[0], p[1], zb]);
