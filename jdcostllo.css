@@ -613,6 +613,19 @@ details[open] .ai-more {
   padding: 2px 10px;
 }
 
+/* Small inline icon (the Save Tray floppy) sized to sit in a line of button text */
+.tray-icon {
+  width: 1em;
+  height: 1em;
+  margin-right: 5px;
+  vertical-align: -0.12em;
+}
+
+/* The per-card download arrow is the whole button, so no gap after it */
+.tray-save .tray-icon {
+  margin-right: 0;
+}
+
 .catch-tray-items {
   display: flex;
   flex-wrap: wrap;

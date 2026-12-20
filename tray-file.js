@@ -547,7 +547,14 @@
     actions.forEach(function (action) {
       const item = document.createElement("button");
       item.type = "button";
-      item.textContent = action.dataset.menuLabel || action.textContent;
+      // Copy the button's icon along with its words, unless it names its own menu label
+      if (action.dataset.menuLabel) {
+        item.textContent = action.dataset.menuLabel;
+      } else {
+        action.childNodes.forEach(function (node) {
+          item.appendChild(node.cloneNode(true));
+        });
+      }
       item.addEventListener("click", function () {
         close();
         action.click();

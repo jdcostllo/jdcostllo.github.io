@@ -337,7 +337,7 @@ function makeCard(cut, index) {
   save.className = "tray-save";
   save.setAttribute("aria-label", "Download this cut as a text file");
   save.title = "Download as a text file";
-  save.textContent = "⇩";
+  save.innerHTML = '<svg class="tray-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M8 1.5v10M4 7.5l4 4 4-4M2.5 14.5h11"/></svg>';
   save.addEventListener("click", function () {
     download([cut]);
   });
