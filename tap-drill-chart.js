@@ -4,7 +4,10 @@
 // rows are copied into a tray fixed to the bottom of the window, so the values
 // stay in view while you scroll the long chart. Click the row again, or the x on
 // its card, to unpin it. Pins are saved in this browser (localStorage), so they
-// survive a page reload. Drag a card by its six-dot handle to reorder the tray.
+// survive a page reload. Drag a card by its six-dot handle to reorder the tray,
+// or press Sort to list inch drills small to large, then metric taps small to
+// large. Inch and metric cards are colored apart (see --inch-* and --metric-*
+// in jdcostllo.css).
 // The tray's Download button saves the pinned rows as a text file, a drill
 // list to print or keep. Save Tray and Load Tray File (or dropping a tray file
 // on the page) come from tray-file.js; a tray file keeps each row's cells, and
@@ -20,6 +23,7 @@ const trayCount = document.getElementById("catch-tray-count");
 const trayToggle = document.getElementById("catch-tray-toggle");
 const trayClear = document.getElementById("catch-tray-clear");
 const trayDownload = document.getElementById("catch-tray-download");
+const traySort = document.getElementById("catch-tray-sort");
 const trayUp = document.getElementById("catch-tray-up");
 const trayDown = document.getElementById("catch-tray-down");
 const traySave = document.getElementById("catch-tray-save");
@@ -32,10 +36,13 @@ document.querySelectorAll(".tap-chart").forEach(function (table, t) {
   const labels = Array.from(table.querySelectorAll("thead th")).map(function (th) {
     return th.textContent;
   });
+  // The metric chart starts with a "Metric Tap" column; the rest are inch charts
+  const system = labels[0] === "Metric Tap" ? "metric" : "inch";
   table.querySelectorAll("tbody tr").forEach(function (row, r) {
     const id = "t" + t + "-r" + r;
     row.dataset.pinId = id;
     row.dataset.labels = JSON.stringify(labels);
+    row.dataset.system = system;
     row.tabIndex = 0; // reachable with the Tab key
     row.setAttribute("aria-pressed", "false");
     rowsById[id] = row;
@@ -80,7 +87,7 @@ function makeCard(id) {
   const row = rowsById[id];
   const labels = JSON.parse(row.dataset.labels);
   const card = document.createElement("div");
-  card.className = "tray-card";
+  card.className = "tray-card " + row.dataset.system;
   card.dataset.pinId = id;
   if (row.classList.contains("sixteenth")) card.classList.add("sixteenth");
   card.appendChild(makeHandle(card));
@@ -112,6 +119,32 @@ function makeCard(id) {
 // A cell's text on one line: a cell with two tap sizes reads "1/4 - 20, 28"
 function cellText(cell) {
   return cell.innerText.trim().replace(/\n/g, ", ");
+}
+
+// ---------- Sorting ----------
+//
+// Inch rows first, smallest drill to largest (by the Decimal (in) column, so
+// number, letter and fractional drills fall in true size order). Then metric
+// rows, smallest tap to largest: by major diameter ("M8" in "M8 x 1.25"), and
+// for the same diameter by tap drill, so a fine pitch follows the coarse one.
+
+function sortKey(id) {
+  const cells = rowCells(id);
+  if (rowsById[id].dataset.system === "inch") {
+    return [0, parseFloat(cells[1]), 0];
+  }
+  const major = parseFloat(cells[0].replace(/^M/i, ""));
+  return [1, major, parseFloat(cells[1])];
+}
+
+function sortPins() {
+  pins.sort(function (a, b) {
+    const ka = sortKey(a);
+    const kb = sortKey(b);
+    return ka[0] - kb[0] || ka[1] - kb[1] || ka[2] - kb[2];
+  });
+  savePins();
+  render();
 }
 
 // ---------- Downloading a drill list ----------
@@ -317,6 +350,8 @@ trayClear.addEventListener("click", function () {
   savePins();
   render();
 });
+
+traySort.addEventListener("click", sortPins);
 
 trayDownload.addEventListener("click", function () {
   if (pins.length) downloadDrillList();

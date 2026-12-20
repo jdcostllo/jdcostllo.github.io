@@ -703,8 +703,61 @@
 }
 
 .calc-tray-card:hover {
-  border-color: var(--tray);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* ---------- Operation colors and shapes ----------
+
+   Each operation has a color (see the card colors in jdcostllo.css) and a
+   shape, so cards read apart without color: milling a square (a pocket),
+   turning a circle (round stock) and drilling a downward triangle (a drill
+   point). The shape sits by the operation's name on each card and tab. */
+.calc-tray-card.milling,
+.op-mark.milling {
+  --op-bg: var(--blue-bg);
+  --op-edge: var(--blue-edge);
+}
+
+.calc-tray-card.turning,
+.op-mark.turning {
+  --op-bg: var(--amber-bg);
+  --op-edge: var(--amber-edge);
+}
+
+.calc-tray-card.drilling,
+.op-mark.drilling {
+  --op-bg: var(--plum-bg);
+  --op-edge: var(--plum-edge);
+}
+
+.calc-tray-card.milling,
+.calc-tray-card.turning,
+.calc-tray-card.drilling {
+  background-color: var(--op-bg);
+  border-color: var(--op-edge);
+  border-left-width: 5px;
+}
+
+.op-mark {
+  display: inline-block;
+  width: 0.75em;
+  height: 0.75em;
+  margin-right: 4px;
+  vertical-align: -0.05em;
+  background-color: var(--op-edge);
+}
+
+.op-mark.turning {
+  border-radius: 50%;
+}
+
+.op-mark.drilling {
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+/* The selected tab is red with white text, so its shape turns white too */
+.calc-tabs [aria-selected="true"] .op-mark {
+  background-color: currentColor;
 }
 
 .tray-load {
@@ -751,7 +804,7 @@
 
 @keyframes tray-card-flash {
   0% { background-color: #FFE08A; }
-  100% { background-color: #FFFFFF; }
+  /* ends on the card's own fill */
 }
 
 @media (prefers-reduced-motion: reduce) {
