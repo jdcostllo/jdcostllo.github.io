@@ -17,22 +17,25 @@
 // Rough, middle-of-the-road cutting speeds in surface feet per minute for HSS
 // and carbide tools. "feed" scales the suggested feed (1 = mild steel), "power"
 // is the unit power in hp per cubic inch per minute (how hard the material is
-// to cut), and "chip" is the color of the chips in the visualizer.
+// to cut). "stock" is the color of the part in the visualizer and "chip" the
+// color of its chips: a fresh-cut chip is brighter than the stock, and steels
+// and titanium often come off straw or blue from the heat. Every chip color is
+// light enough to show on the visualizer's dark background.
 const MATERIALS = [
-  { name: "Aluminum (6061)", hss: 300, carbide: 800, feed: 1.5, power: 0.3, chip: "#D8DEE9" },
-  { name: "Brass / Bronze (Free-Cutting)", hss: 200, carbide: 500, feed: 1.3, power: 0.7, chip: "#EBCB8B" },
-  { name: "Plastic (Acetal / Delrin)", hss: 500, carbide: 1000, feed: 1.5, power: 0.1, chip: "#FFFFFF" },
-  { name: "Cast Iron (Gray)", hss: 80, carbide: 300, feed: 1.1, power: 0.8, chip: "#7B818C" },
-  { name: "Mild Steel (1018)", hss: 100, carbide: 400, feed: 1.0, power: 1.1, chip: "#8FA9C9" },
-  { name: "Alloy Steel (4140)", hss: 70, carbide: 300, feed: 0.85, power: 1.4, chip: "#B48EAD" },
-  { name: "Stainless Steel (304)", hss: 50, carbide: 250, feed: 0.7, power: 1.5, chip: "#D08770" },
-  { name: "Titanium (6Al-4V)", hss: 30, carbide: 150, feed: 0.6, power: 1.3, chip: "#C9A66B" },
+  { name: "Aluminum (6061)", hss: 300, carbide: 800, feed: 1.5, power: 0.3, stock: "#BCC3CB", chip: "#E4E8ED" },
+  { name: "Brass / Bronze (Free-Cutting)", hss: 200, carbide: 500, feed: 1.3, power: 0.7, stock: "#C5A04A", chip: "#E6C76E" },
+  { name: "Plastic (Acetal / Delrin)", hss: 500, carbide: 1000, feed: 1.5, power: 0.1, stock: "#2C6DB8", chip: "#6AA6EC" },
+  { name: "Cast Iron (Gray)", hss: 80, carbide: 300, feed: 1.1, power: 0.8, stock: "#6E7175", chip: "#A3A6AA" },
+  { name: "Mild Steel (1018)", hss: 100, carbide: 400, feed: 1.0, power: 1.1, stock: "#959BA2", chip: "#C3C8CE" },
+  { name: "Alloy Steel (4140)", hss: 70, carbide: 300, feed: 0.85, power: 1.4, stock: "#6C727A", chip: "#9A90C4" },
+  { name: "Stainless Steel (304)", hss: 50, carbide: 250, feed: 0.7, power: 1.5, stock: "#B6BBC0", chip: "#D6B56C" },
+  { name: "Titanium (6Al-4V)", hss: 30, carbide: 150, feed: 0.6, power: 1.3, stock: "#8C8984", chip: "#C9B48A" },
   // For anything not listed: pick one, then type the material's name. "other"
   // is the placeholder for the name box. The numbers are cautious guesses for
   // the group, so the results carry a note saying so.
-  { name: "Other Plastic", other: "e.g. UHMW, HDPE, Nylon", hss: 400, carbide: 800, feed: 1.3, power: 0.15, chip: "#FFFFFF" },
-  { name: "Other Metal", other: "e.g. Copper, 6Al-4V, Tool Steel", hss: 60, carbide: 250, feed: 0.8, power: 1.3, chip: "#A3ACB9" },
-  { name: "Something Else", other: "e.g. Hardwood, G10, Graphite", hss: 60, carbide: 250, feed: 0.8, power: 1.0, chip: "#C2B49A" },
+  { name: "Other Plastic", other: "e.g. UHMW, HDPE, Nylon", hss: 400, carbide: 800, feed: 1.3, power: 0.15, stock: "#2C6DB8", chip: "#6AA6EC" },
+  { name: "Other Metal", other: "e.g. Copper, 6Al-4V, Tool Steel", hss: 60, carbide: 250, feed: 0.8, power: 1.3, stock: "#969CA3", chip: "#C3C8CE" },
+  { name: "Something Else", other: "e.g. Hardwood, G10, Graphite", hss: 60, carbide: 250, feed: 0.8, power: 1.0, stock: "#A2865F", chip: "#CDB48C" },
 ];
 
 // The name typed for an "Other" material, or "" for a listed one
@@ -252,6 +255,7 @@ function calculate(v) {
   out.power = out.mrr * v.material.power * (0.7457 / 16.387);
   out.time = v.len > 0 ? v.len / out.feedRate : NaN; // minutes
   out.chip = v.material.chip;
+  out.stock = v.material.stock;
   out.geo = v; // the inputs in mm, for drawing the scene to scale
   return out;
 }
