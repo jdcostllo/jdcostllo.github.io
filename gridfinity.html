@@ -148,20 +148,25 @@
                                 <label>Clearance
                                     <span class="calc-input"><input name="clearance" type="number" min="0" max="5" step="0.1" value="0.5" /><span class="unit">mm / side</span></span>
                                 </label>
+                                <!-- Where the grid sits: -100% against the left or front, 0 centered,
+                                     +100% against the right or back. Each slider (no name, so it isn't
+                                     saved) moves the number box named in its data-for, and follows it -->
                                 <label>Grid Left to Right
-                                    <select name="alignX">
-                                        <option value="left">Left</option>
-                                        <option value="center" selected>Center</option>
-                                        <option value="right">Right</option>
-                                    </select>
+                                    <span class="calc-input"><input name="alignX" type="number" min="-100" max="100" step="1" value="0" /><span class="unit">%</span></span>
                                 </label>
+                                <div class="gf-slider">
+                                    <span>Left</span>
+                                    <input type="range" min="-100" max="100" step="1" value="0" data-for="alignX" aria-label="Grid Left to Right, percent" />
+                                    <span>Right</span>
+                                </div>
                                 <label>Grid Front to Back
-                                    <select name="alignY">
-                                        <option value="front">Front</option>
-                                        <option value="center" selected>Center</option>
-                                        <option value="back">Back</option>
-                                    </select>
+                                    <span class="calc-input"><input name="alignY" type="number" min="-100" max="100" step="1" value="0" /><span class="unit">%</span></span>
                                 </label>
+                                <div class="gf-slider">
+                                    <span>Front</span>
+                                    <input type="range" min="-100" max="100" step="1" value="0" data-for="alignY" aria-label="Grid Front to Back, percent" />
+                                    <span>Back</span>
+                                </div>
                                 <p class="calc-small" id="gf-fit" aria-live="polite"></p>
                             </div>
 
@@ -274,9 +279,10 @@
                                     To fill a drawer, set the baseplate's Size By to Drawer size.
                                     It fits as many whole grid units as it can inside the drawer,
                                     less the clearance on each side, and pads out the rest with
-                                    solid plate. Choose where the grid sits: centered leaves even
-                                    padding on both sides, and left, right, front or back puts the
-                                    grid against that side with all the padding opposite.
+                                    solid plate. Slide the grid, or type a percent, to choose where
+                                    it sits: 0% is centered, with even padding on both sides; -100%
+                                    puts it against the left or front, and +100% against the right
+                                    or back, with all the padding on the other side.
                                 </li>
                                 <li>
                                     Each compartment (with its fillets and scoop) and each label tab is

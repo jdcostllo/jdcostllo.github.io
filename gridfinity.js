@@ -33,28 +33,42 @@
         form.querySelectorAll("[data-hide]").forEach(function (el) { el.hidden = matches(el.dataset.hide); });
     }
 
-    // What the drawer fit came to: the grid, and the padding on each side
-    function describeFit(m) {
+    // What the drawer fit came to: the grid, where it sits, and the padding
+    // on each side
+    function describeFit(m, o) {
         const p = m.pad, f = (v) => v.toFixed(1);
-        return m.grid[0] + " \u00d7 " + m.grid[1] + " grid. Padding: left " + f(p.left) + ", right " + f(p.right) +
+        const pct = (v) => { v = Math.round(v) || 0; return (v > 0 ? "+" : "") + v + "%"; };
+        return m.grid[0] + " \u00d7 " + m.grid[1] + " grid at " + pct(o.alignX) + " left to right, " +
+            pct(o.alignY) + " front to back. Padding: left " + f(p.left) + ", right " + f(p.right) +
             ", front " + f(p.front) + ", back " + f(p.back) + " mm.";
     }
 
     let current = null;
 
+    // Sliders follow the number boxes they belong to
+    function syncSliders() {
+        form.querySelectorAll("input[type=range][data-for]").forEach(function (r) {
+            const v = parseFloat(form.elements[r.dataset.for].value);
+            r.value = isFinite(v) ? v : 0;
+        });
+    }
+
     function rebuild() {
+        syncSliders();
         const o = readForm();
         updateVisibility(o);
         o.magnetR = o.magnetD / 2; // the form asks for the diameter
         current = o.model === "baseplate" ? Gridfinity.baseplate(o) : Gridfinity.bin(o);
         const s = current.size;
         sizeOut.textContent = s.map((v) => v.toFixed(1)).join(" \u00d7 ") + " mm";
-        if (current.pad) fitOut.textContent = describeFit(current);
+        if (current.pad) fitOut.textContent = describeFit(current, o);
         viewer.setMesh(current.mesh, s, current.gridOrigin);
     }
 
     let pending = 0;
-    form.addEventListener("input", function () {
+    form.addEventListener("input", function (e) {
+        // A slider moves its number box (which is what gets read and saved)
+        if (e.target.type === "range" && e.target.dataset.for) form.elements[e.target.dataset.for].value = e.target.value;
         cancelAnimationFrame(pending);
         pending = requestAnimationFrame(rebuild);
     });

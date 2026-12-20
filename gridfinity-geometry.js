@@ -775,12 +775,13 @@
 
     // A baseplate is either a set number of grid units, or (fit: "drawer") as
     // many whole units as fit a drawer, with padding filling the rest. alignX
-    // and alignY say where the grid sits in the drawer: left / center / right
-    // and front / center / back. Clearance comes off every side of the drawer.
+    // and alignY say where the grid sits in the drawer, as a percent from -100
+    // (against the left / front) through 0 (centered) to 100 (against the
+    // right / back). Clearance comes off every side of the drawer.
     const MAX_PLATE = 30;
 
     function baseplate(opts) {
-        const o = Object.assign({ gridX: 3, gridY: 3, fit: "grid", drawerX: 175, drawerY: 150, clearance: 0.5, alignX: "center", alignY: "center" }, opts);
+        const o = Object.assign({ gridX: 3, gridY: 3, fit: "grid", drawerX: 175, drawerY: 150, clearance: 0.5, alignX: 0, alignY: 0 }, opts);
         let gx, gy;
         const pad = { left: 0, right: 0, front: 0, back: 0 };
         if (o.fit === "drawer") {
@@ -788,8 +789,8 @@
             const w = clamp(o.drawerX, 1, 2000) - 2 * c, d = clamp(o.drawerY, 1, 2000) - 2 * c;
             gx = clamp(Math.floor(w / PITCH + 1e-9), 1, MAX_PLATE);
             gy = clamp(Math.floor(d / PITCH + 1e-9), 1, MAX_PLATE);
-            [pad.left, pad.right] = splitPad(w - gx * PITCH, o.alignX, "left", "right");
-            [pad.front, pad.back] = splitPad(d - gy * PITCH, o.alignY, "front", "back");
+            [pad.left, pad.right] = splitPad(w - gx * PITCH, o.alignX);
+            [pad.front, pad.back] = splitPad(d - gy * PITCH, o.alignY);
         } else {
             gx = Math.round(clamp(o.gridX, 1, MAX_PLATE));
             gy = Math.round(clamp(o.gridY, 1, MAX_PLATE));
@@ -873,15 +874,21 @@
         return String(Math.round(v * 10) / 10);
     }
 
-    // Share out the space left over beside the grid. "left" or "front" puts the
-    // grid against that side, so all the padding goes on the other one.
-    function splitPad(extra, align, lo, hi) {
-        extra = Math.max(0, extra);
-        const q = (v) => (v < 0.01 ? 0 : Math.round(v * 1024) / 1024);
-        if (align === lo) return [0, q(extra)];
-        if (align === hi) return [q(extra), 0];
-        const half = q(extra / 2);
-        return [half, half];
+    // Share out the space left over beside the grid, as [low side, high side]
+    // (left and right, or front and back). align is a percent: -100 puts the
+    // grid against the low side, so all the padding goes on the high side.
+    const ALIGN_WORDS = { left: -100, front: -100, center: 0, right: 100, back: 100 }; // older designs
+
+    function splitPad(extra, align) {
+        if (typeof align === "string" && align in ALIGN_WORDS) align = ALIGN_WORDS[align];
+        const t = (clamp(align, -100, 100) + 100) / 200; // share on the low side
+        const q = (v) => Math.round(v * 1024) / 1024;
+        const total = q(Math.max(0, extra));
+        let lo = q(total * t), hi = total - lo;
+        // Leave no slivers of padding a hundredth of a millimetre thick
+        if (lo < 0.01) lo = 0;
+        if (hi < 0.01) hi = 0;
+        return [lo, hi];
     }
 
     /* The padding: a flat ring between the grid's edge and the plate's outside

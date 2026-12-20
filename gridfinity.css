@@ -95,3 +95,27 @@
   padding: 4px 12px;
 }
 
+
+/* A slider for where the grid sits in the drawer, under its percent box */
+.gf-slider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0 8px;
+  font-size: 0.85em;
+  color: #4C566A;
+}
+
+/* Same width ends, so both sliders are the same length */
+.gf-slider span {
+  flex: 0 0 2.6em;
+}
+
+.gf-slider span:last-child {
+  text-align: right;
+}
+
+.gf-slider input[type="range"] {
+  flex: 1 1 auto;
+  accent-color: #C8102E;
+}

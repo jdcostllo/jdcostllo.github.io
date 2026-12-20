@@ -216,19 +216,22 @@
       : "Bin " + v.gridX + " \u00d7 " + v.gridY + " \u00d7 " + v.height;
   }
 
-  const ALIGN_NAMES = { left: "Left", right: "Right", front: "Front", back: "Back", center: "Center" };
+  // A grid position as a signed percent: "-50%", "0%", "+20%"
+  function alignText(v) {
+    v = Math.round(Number(v)) || 0;
+    return (v > 0 ? "+" : "") + v + "%";
+  }
 
   // The few values worth seeing at a glance
   function cardFields(design) {
     const v = design.values;
     if (v.model === "baseplate" && v.fit === "drawer") {
       const grid = build(design).grid;
-      const at = v.alignX === "center" && v.alignY === "center" ? "Center"
-        : ALIGN_NAMES[v.alignY] + " " + ALIGN_NAMES[v.alignX].toLowerCase();
       return [
         { label: "Drawer", value: v.drawerX + " \u00d7 " + v.drawerY + " mm" },
         { label: "Grid", value: grid[0] + " \u00d7 " + grid[1] },
-        { label: "Grid at", value: at },
+        { label: "Left \u2194 Right", value: alignText(v.alignX) },
+        { label: "Front \u2194 Back", value: alignText(v.alignY) },
       ];
     }
     if (v.model === "baseplate") {
