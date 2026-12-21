@@ -622,5 +622,104 @@
     }
   }
 
-  window.TrayFile = { setup: setup, text: text, date: date, pinState: pinState };
+  // Dragging a tray card by its six-dot handle: move the dragged card to the
+  // spot under the pointer. The cards wrap into rows, so the spot is found in
+  // reading order: the dragged card goes before the first card that the
+  // pointer hasn't passed yet. A card is passed once the pointer is below its
+  // row, right of it, or in its row and past its middle: its left/right
+  // middle when the row holds several cards, its top/bottom middle when the
+  // card has the row to itself (the speeds & feeds cards are a full row wide,
+  // and the handle is at the left, so left/right would never pass them). Past
+  // every card, even in the tray's empty space, it goes to the end. This looks
+  // at the whole tray, not just the card under the pointer, so every spot is
+  // reachable, the last one included.
+  function dragCard(container, dragged, x, y) {
+    const cards = Array.from(container.children).filter(function (card) {
+      return card !== dragged;
+    });
+    const boxes = cards.map(function (card) { return card.getBoundingClientRect(); });
+    let before = null;
+    for (let i = 0; i < cards.length; i++) {
+      const box = boxes[i];
+      const alone = boxes.every(function (other, j) {
+        return j === i || other.bottom <= box.top || other.top >= box.bottom;
+      });
+      const notPassed = y < box.top || (y <= box.bottom && x <= box.right && (alone
+        ? y < box.top + box.height / 2
+        : x < box.left + box.width / 2));
+      if (notPassed) {
+        before = cards[i];
+        break;
+      }
+    }
+    if (dragged.nextSibling !== before) container.insertBefore(dragged, before);
+  }
+
+  // While a card is dragged, scroll the tray when the pointer nears its top or
+  // bottom edge. The browser's own edge scrolling only reacts in a sliver a
+  // few pixels tall, and the bottom one sits on the edge of the window, where
+  // the Mac Dock pops up. These zones are invisible (the tray looks the same)
+  // but much easier to hit: the top and bottom 3/16 of the tray (30-52px),
+  // plus everything beyond each edge - anywhere above the tray scrolls up, and
+  // anywhere below it scrolls down, even after the pointer leaves the window
+  // (into the Dock, say), since the scrolling keeps going from the last spot
+  // the pointer was seen. The closer to the edge (or past it), the faster.
+  // While it scrolls, the dragged card follows to the card at that edge.
+  // Call it on dragstart; it returns the function to call on dragend.
+  function dragScroll(container, dragged) {
+    let x = null;
+    let y = null;
+    let frame = 0;
+    let last = 0;
+    let carry = 0; // the fraction of a pixel left over from the last frame
+
+    function onDragOver(event) {
+      // Firefox can report 0, 0 for drags outside the page; keep the last spot
+      if (event.clientX === 0 && event.clientY === 0) return;
+      x = event.clientX;
+      y = event.clientY;
+    }
+
+    function step(now) {
+      frame = requestAnimationFrame(step);
+      const seconds = last ? Math.min(0.1, (now - last) / 1000) : 0;
+      last = now;
+      if (y === null) return;
+      const box = container.getBoundingClientRect();
+      const zone = Math.min(52, Math.max(30, box.height * 3 / 16));
+      let depth = 0; // -1 (all the way up) to 1 (all the way down)
+      if (y < box.top + zone) depth = -Math.min(1, (box.top + zone - y) / zone);
+      else if (y > box.bottom - zone) depth = Math.min(1, (y - (box.bottom - zone)) / zone);
+      if (!depth) {
+        carry = 0;
+        return;
+      }
+      // From 150 px/s at the zone's inner edge up to 900 px/s at (or past)
+      // the tray's edge, the same on any screen's frame rate
+      const speed = Math.sign(depth) * (150 + 750 * Math.abs(depth));
+      carry += speed * seconds;
+      const pixels = Math.trunc(carry);
+      if (!pixels) return;
+      carry -= pixels;
+      const before = container.scrollTop;
+      container.scrollTop += pixels;
+      if (container.scrollTop === before) return; // already at the end
+      // Keep the dragged card under the pointer's edge of the tray
+      const edgeY = Math.min(Math.max(y, box.top + 1), box.bottom - 1);
+      const edgeX = Math.min(Math.max(x, box.left + 1), box.right - 1);
+      dragCard(container, dragged, edgeX, edgeY);
+    }
+
+    window.addEventListener("dragover", onDragOver);
+    frame = requestAnimationFrame(step);
+    return function stop() {
+      window.removeEventListener("dragover", onDragOver);
+      cancelAnimationFrame(frame);
+    };
+  }
+
+  window.TrayFile = {
+    setup: setup, text: text, date: date, pinState: pinState,
+    dragCard: dragCard, dragScroll: dragScroll,
+  };
 })();

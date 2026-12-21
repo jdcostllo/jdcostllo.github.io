@@ -415,11 +415,14 @@ function makeHandle(card) {
 }
 
 let draggedCard = null;
+let stopDragScroll = null;
+
 
 trayItems.addEventListener("dragstart", function (event) {
   draggedCard = event.target.closest(".tray-card");
   if (!draggedCard) return;
   event.dataTransfer.effectAllowed = "move";
+  stopDragScroll = TrayFile.dragScroll(trayItems, draggedCard);
   event.dataTransfer.setData("text/plain", draggedCard.dataset.index); // needed by Firefox
   setTimeout(function () {
     if (draggedCard) draggedCard.classList.add("dragging");
@@ -430,11 +433,7 @@ trayItems.addEventListener("dragover", function (event) {
   if (!draggedCard) return;
   event.preventDefault();
   event.dataTransfer.dropEffect = "move";
-  const over = event.target.closest(".tray-card");
-  if (!over || over === draggedCard) return;
-  const box = over.getBoundingClientRect();
-  const after = event.clientX > box.left + box.width / 2;
-  trayItems.insertBefore(draggedCard, after ? over.nextSibling : over);
+  TrayFile.dragCard(trayItems, draggedCard, event.clientX, event.clientY);
 });
 
 trayItems.addEventListener("drop", function (event) {
@@ -443,6 +442,8 @@ trayItems.addEventListener("drop", function (event) {
 
 // Save the order the cards are in now (each card remembers its old index)
 trayItems.addEventListener("dragend", function () {
+  if (stopDragScroll) stopDragScroll();
+  stopDragScroll = null;
   if (!draggedCard) return;
   draggedCard = null;
   pins = Array.from(trayItems.children).map(function (card) {
