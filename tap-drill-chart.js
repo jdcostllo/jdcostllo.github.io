@@ -249,11 +249,14 @@ function makeHandle(card) {
 }
 
 let draggedCard = null;
+let stopDragScroll = null;
+
 
 trayItems.addEventListener("dragstart", function (event) {
   draggedCard = event.target.closest(".tray-card");
   if (!draggedCard) return;
   event.dataTransfer.effectAllowed = "move";
+  stopDragScroll = TrayFile.dragScroll(trayItems, draggedCard);
   event.dataTransfer.setData("text/plain", draggedCard.dataset.pinId); // needed by Firefox
   // Fade the original a moment later, so the ghost is drawn unfaded
   setTimeout(function () {
@@ -275,6 +278,8 @@ trayItems.addEventListener("drop", function (event) {
 
 // The drag is over (dropped or cancelled): save the order the cards are in now
 trayItems.addEventListener("dragend", function () {
+  if (stopDragScroll) stopDragScroll();
+  stopDragScroll = null;
   if (!draggedCard) return;
   draggedCard = null;
   pins = Array.from(trayItems.children).map(function (card) {

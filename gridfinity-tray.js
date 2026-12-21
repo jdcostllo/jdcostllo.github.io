@@ -383,11 +383,14 @@
   }
 
   let draggedCard = null;
+  let stopDragScroll = null;
+
 
   trayItems.addEventListener("dragstart", function (event) {
     draggedCard = event.target.closest(".tray-card");
     if (!draggedCard) return;
     event.dataTransfer.effectAllowed = "move";
+    stopDragScroll = TrayFile.dragScroll(trayItems, draggedCard);
     event.dataTransfer.setData("text/plain", draggedCard.dataset.index); // needed by Firefox
     setTimeout(function () {
       if (draggedCard) draggedCard.classList.add("dragging");
@@ -407,6 +410,8 @@
 
   // Save the order the cards are in now (each card remembers its old index)
   trayItems.addEventListener("dragend", function () {
+    if (stopDragScroll) stopDragScroll();
+    stopDragScroll = null;
     if (!draggedCard) return;
     draggedCard = null;
     pins = Array.from(trayItems.children).map(function (card) {
