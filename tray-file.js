@@ -659,7 +659,7 @@
   // bottom edge. The browser's own edge scrolling only reacts in a sliver a
   // few pixels tall, and the bottom one sits on the edge of the window, where
   // the Mac Dock pops up. These zones are invisible (the tray looks the same)
-  // but much easier to hit: the top and bottom quarter of the tray (40-70px),
+  // but much easier to hit: the top and bottom 3/16 of the tray (30-52px),
   // plus everything beyond each edge - anywhere above the tray scrolls up, and
   // anywhere below it scrolls down, even after the pointer leaves the window
   // (into the Dock, say), since the scrolling keeps going from the last spot
@@ -686,7 +686,7 @@
       last = now;
       if (y === null) return;
       const box = container.getBoundingClientRect();
-      const zone = Math.min(70, Math.max(40, box.height / 4));
+      const zone = Math.min(52, Math.max(30, box.height * 3 / 16));
       let depth = 0; // -1 (all the way up) to 1 (all the way down)
       if (y < box.top + zone) depth = -Math.min(1, (box.top + zone - y) / zone);
       else if (y > box.bottom - zone) depth = Math.min(1, (y - (box.bottom - zone)) / zone);
