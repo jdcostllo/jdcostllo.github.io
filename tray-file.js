@@ -622,5 +622,38 @@
     }
   }
 
-  window.TrayFile = { setup: setup, text: text, date: date, pinState: pinState };
+  // Dragging a tray card by its six-dot handle: move the dragged card to the
+  // spot under the pointer. The cards wrap into rows, so the spot is found in
+  // reading order: the dragged card goes before the first card that the
+  // pointer hasn't passed yet. A card is passed once the pointer is below its
+  // row, right of it, or in its row and past its middle: its left/right
+  // middle when the row holds several cards, its top/bottom middle when the
+  // card has the row to itself (the speeds & feeds cards are a full row wide,
+  // and the handle is at the left, so left/right would never pass them). Past
+  // every card, even in the tray's empty space, it goes to the end. This looks
+  // at the whole tray, not just the card under the pointer, so every spot is
+  // reachable, the last one included.
+  function dragCard(container, dragged, x, y) {
+    const cards = Array.from(container.children).filter(function (card) {
+      return card !== dragged;
+    });
+    const boxes = cards.map(function (card) { return card.getBoundingClientRect(); });
+    let before = null;
+    for (let i = 0; i < cards.length; i++) {
+      const box = boxes[i];
+      const alone = boxes.every(function (other, j) {
+        return j === i || other.bottom <= box.top || other.top >= box.bottom;
+      });
+      const notPassed = y < box.top || (y <= box.bottom && x <= box.right && (alone
+        ? y < box.top + box.height / 2
+        : x < box.left + box.width / 2));
+      if (notPassed) {
+        before = cards[i];
+        break;
+      }
+    }
+    if (dragged.nextSibling !== before) container.insertBefore(dragged, before);
+  }
+
+  window.TrayFile = { setup: setup, text: text, date: date, pinState: pinState, dragCard: dragCard };
 })();

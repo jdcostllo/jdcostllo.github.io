@@ -430,11 +430,7 @@ trayItems.addEventListener("dragover", function (event) {
   if (!draggedCard) return;
   event.preventDefault();
   event.dataTransfer.dropEffect = "move";
-  const over = event.target.closest(".tray-card");
-  if (!over || over === draggedCard) return;
-  const box = over.getBoundingClientRect();
-  const after = event.clientX > box.left + box.width / 2;
-  trayItems.insertBefore(draggedCard, after ? over.nextSibling : over);
+  TrayFile.dragCard(trayItems, draggedCard, event.clientX, event.clientY);
 });
 
 trayItems.addEventListener("drop", function (event) {

@@ -261,16 +261,12 @@ trayItems.addEventListener("dragstart", function (event) {
   }, 0);
 });
 
-// While dragging over another card, move the dragged card before or after it
+// While dragging, move the dragged card to the spot under the pointer
 trayItems.addEventListener("dragover", function (event) {
   if (!draggedCard) return;
   event.preventDefault(); // allow the drop
   event.dataTransfer.dropEffect = "move";
-  const over = event.target.closest(".tray-card");
-  if (!over || over === draggedCard) return;
-  const box = over.getBoundingClientRect();
-  const after = event.clientX > box.left + box.width / 2;
-  trayItems.insertBefore(draggedCard, after ? over.nextSibling : over);
+  TrayFile.dragCard(trayItems, draggedCard, event.clientX, event.clientY);
 });
 
 trayItems.addEventListener("drop", function (event) {
